@@ -99,27 +99,36 @@
     transform: translate(-50%, -50%);
     pointer-events: none;
   }
-  #cross {
-    position: fixed; left: 50%; top: 50%; z-index: 5; pointer-events: none;
-    width: 46px; height: 46px; transform: translate(-50%, -50%);
-    transition: transform .12s ease;
+  #rotate {
+    position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 52px);
+    transform: translateX(-50%); z-index: 5; pointer-events: none; display: none;
+    background: rgba(24, 46, 20, .5); color: #fff; font-size: 12.5px; font-weight: 700;
+    padding: 6px 13px; border-radius: 999px; white-space: nowrap;
   }
-  #cross .ring {
-    position: absolute; inset: 6px; border-radius: 50%;
-    border: 2px solid rgba(255,255,255,.75);
-    box-shadow: 0 0 6px rgba(20,50,10,.45), inset 0 0 6px rgba(20,50,10,.3);
-    transition: border-color .12s ease;
+  @media (orientation: landscape) and (max-height: 500px) {
+    #rotate { display: block; }
+    #hint { display: none; }
   }
-  #cross .dot {
-    position: absolute; left: 50%; top: 50%; width: 5px; height: 5px;
-    border-radius: 50%; background: rgba(255,255,255,.9);
-    transform: translate(-50%, -50%);
-    box-shadow: 0 0 5px rgba(20,50,10,.6);
-    transition: background .12s ease;
+  /* Schermo verticale: HUD compatto in alto, analogici piccoli in basso,
+     centro libero per vedere le formiche davanti alla lumaca. */
+  @media (orientation: portrait) {
+    #hud { font-size: 12.5px; gap: 9px; padding: 6px 12px; max-width: 94vw; }
+    #hpbar { width: 56px; }
+    #hint {
+      font-size: 11.5px; padding: 5px 11px; width: max-content; max-width: 92vw;
+      white-space: normal; text-align: center; line-height: 1.3;
+    }
+    #banner { font-size: 34px; top: 24%; width: 92vw; }
+    #banner small { font-size: 15px; }
+    #joy, #joyR {
+      width: 86px; height: 86px;
+      bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 24px);
+    }
+    #joy { left: calc(env(safe-area-inset-left, 0px) + 14px); }
+    #joyR { right: calc(env(safe-area-inset-right, 0px) + 14px); }
+    #knob, #knobR { width: 38px; height: 38px; }
+    #over .card { padding: 24px 22px; width: 86vw; }
   }
-  #cross.lock { transform: translate(-50%, -50%) scale(.86); }
-  #cross.lock .ring { border-color: rgba(255,70,45,.95); }
-  #cross.lock .dot { background: #ff4630; }
 
   #over {
     position: fixed; inset: 0; z-index: 8; display: none;
@@ -149,13 +158,13 @@
   <span id="wave">Ondata 1</span>
   <span id="kills">Formiche 0</span>
 </div>
-<div id="hint">Sinistro muoviti · Destro guarda · mira al centro</div>
+<div id="hint">Sinistro muoviti · Destro guarda · spara solo dritto davanti a te</div>
+<div id="rotate">Ruota il telefono in verticale</div>
 <div id="banner"></div>
 <div id="vignette"></div>
 <div id="loading">Carico il prato… <span id="pct"></span></div>
 <div id="err"></div>
 <div id="joy" aria-label="Analogico per muovere la lumaca"><div id="knob"></div></div>
-<div id="cross"><div class="ring"></div><div class="dot"></div></div>
 <div id="joyR" aria-label="Analogico per muovere la visuale"><div id="knobR"></div></div>
 <div id="over"><div class="card">
   <h1>Le formiche hanno vinto</h1>
@@ -668,7 +677,7 @@ function init() {
   var fireCooldown = 0, eyeFlare = 0, hurtFlash = 0, shake = 0;
   var joy = { x: 0, y: 0, active: false };
   var joyR = { x: 0, y: 0, active: false };
-  var lockedAnt = null;
+  var lockedAnt = null, lockedAlong = 0;
 
   var hpFill = document.getElementById("hpfill");
   var waveEl = document.getElementById("wave");
@@ -819,6 +828,9 @@ function init() {
     renderer.setSize(w, h, false);
     canvas.style.width = w + "px"; canvas.style.height = h + "px";
     camera.aspect = w / h;
+    // In verticale il campo orizzontale si stringe: allarga il FOV verticale
+    // cosi si vedono le formiche davanti e ai lati senza effetto tunnel.
+    camera.fov = camera.aspect >= 1 ? 55 : Math.min(74, 55 + (1 - camera.aspect) * 34);
     camera.updateProjectionMatrix();
   }
   window.addEventListener("resize", resize);
@@ -828,27 +840,31 @@ function init() {
   var _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
   var _c = new THREE.Color();
 
-  var crossEl = document.getElementById("cross");
-  function findLockedAnt() {
-    // Formica nel mirino: proiezione vicino al centro dello schermo, entro gittata
-    camera.updateMatrixWorld();
-    var best = null, bestScore = 1e9;
+  // Fuoco solo dritto: colpisce solo una formica davanti alla lumaca,
+  // allineata alla sua direzione (cono stretto) ed entro gittata.
+  // Niente mira laterale: se non e davanti a te, non viene colpita.
+  function findFrontAnt() {
+    var fx = Math.sin(heading), fz = -Math.cos(heading);
+    var best = null, bestAlong = 1e9;
     ants.forEach(function (a) {
       if (a.state !== "alive") return;
-      var d = Math.hypot(a.x - snailRoot.position.x, a.z - snailRoot.position.z);
-      if (d > 11) return;
-      _v3.set(a.x, 0.22, a.z).project(camera);
-      if (_v3.z > 1 || _v3.z < -1) return;
-      var score = Math.hypot(_v3.x / 0.18, _v3.y / 0.24);
-      if (Math.abs(_v3.x) < 0.18 && Math.abs(_v3.y) < 0.24 && score < bestScore) {
-        bestScore = score; best = a;
-      }
+      var rx = a.x - snailRoot.position.x, rz = a.z - snailRoot.position.z;
+      var along = rx * fx + rz * fz;          // quanto e davanti
+      var lateral = Math.abs(rx * fz - rz * fx); // quanto e di lato
+      if (along < 0.55 || along > 8.5) return;
+      if (lateral > Math.max(0.34, along * 0.055)) return;
+      if (along < bestAlong) { bestAlong = along; best = a; }
     });
+    lockedAlong = best ? bestAlong : 0;
     return best;
   }
   function shoot(target) {
     if (eyeAnchors.length < 2 || !target) return;
-    _v3.set(target.x, 0.2, target.z);
+    // Punto d'impatto dritto davanti alla lumaca, sulla sua linea di marcia:
+    // i laser non inseguono mai di lato.
+    _v3.set(
+      snailRoot.position.x + Math.sin(heading) * lockedAlong, 0.2,
+      snailRoot.position.z - Math.cos(heading) * lockedAlong);
     eyeAnchors.forEach(function (a) {
       a.getWorldPosition(_v1);
       fireBeam(_v1, _v3);
@@ -864,10 +880,9 @@ function init() {
     {
       target.hp -= 1;
       target.flash = 1;
-      // piccola spinta indietro
-      var dx = target.x - snailRoot.position.x, dz = target.z - snailRoot.position.z;
-      var d = Math.max(0.3, Math.hypot(dx, dz));
-      target.x += dx / d * 0.14; target.z += dz / d * 0.14;
+      // piccola spinta indietro, lungo la linea di fuoco
+      target.x += Math.sin(heading) * 0.14;
+      target.z += -Math.cos(heading) * 0.14;
       if (target.hp <= 0) {
         target.state = "dying"; target.deathT = 0;
         kills++; updateHud();
@@ -911,9 +926,11 @@ function init() {
         heading += Math.max(-turn, Math.min(turn, diff));
         targetSpeed = 0.95 * mag * Math.max(0.2, Math.cos(diff));
       }
-      if (!gameOver && lockedAnt && mag <= 0.12) {
+      if (!gameOver && mag <= 0.12) {
+        // Da ferma si allinea alla visuale: ruoti col destro, lei si gira
+        // con te e spara dritto dove guardi.
         var dd = angleDiff(heading, camYaw);
-        var tt = 4.0 * dt;
+        var tt = 3.4 * dt;
         heading += Math.max(-tt, Math.min(tt, dd));
       }
       speedNow += (targetSpeed - speedNow) * (1 - Math.exp(-dt * 5));
@@ -933,7 +950,7 @@ function init() {
           slimeIdx = (slimeIdx + 1) % MAX_SLIME;
         }
       }
-      snailRoot.rotation.y = heading;
+      snailRoot.rotation.y = -heading; // muso -Z allineato alla marcia (sin,-cos)
       var sf = Math.min(1, speedNow / 0.95);
       var squash = Math.sin(movePhase * 2) * 0.035 * sf;
       snailBob.scale.set(1 - squash * 0.6, 1 + squash, 1 - squash * 0.6);
@@ -941,9 +958,8 @@ function init() {
       snailBob.position.y = Math.abs(Math.sin(movePhase)) * 0.018 * sf
         + Math.sin(t * 1.8) * 0.005 * (1 - sf);
 
-      // ----- fuoco automatico: formica nel mirino = laser dagli occhi -----
-      lockedAnt = gameOver ? null : findLockedAnt();
-      crossEl.classList.toggle("lock", !!lockedAnt);
+      // ----- fuoco automatico: solo formica dritto davanti alla lumaca -----
+      lockedAnt = gameOver ? null : findFrontAnt();
       fireCooldown -= dt;
       if (lockedAnt && fireCooldown <= 0) {
         shoot(lockedAnt);
@@ -1054,7 +1070,7 @@ function init() {
           }
           var hop = an.state === "alive" ? Math.abs(Math.sin(t * 11 + an.phase * 3)) * 0.022 : 0;
           var lungeOff = an.lunge * 0.13;
-          _e.set(flip, an.heading + (an.state === "alive" ? Math.sin(t * 9 + an.phase) * 0.05 : 0), 0, "YXZ");
+          _e.set(flip, -an.heading + (an.state === "alive" ? Math.sin(t * 9 + an.phase) * 0.05 : 0), 0, "YXZ");
           _q.setFromEuler(_e);
           _p.set(
             an.x + Math.sin(an.heading) * lungeOff,
@@ -1137,8 +1153,8 @@ function init() {
 
       // ----- camera -----
       var portrait = camera.aspect < 1;
-      var dist2 = portrait ? 4.7 : 5.4;
-      var height = (portrait ? 2.55 : 2.85) * camPitch;
+      var dist2 = portrait ? 4.6 : 5.4;
+      var height = (portrait ? 3.55 : 2.85) * camPitch;
       var cx = sx - Math.sin(camYaw) * dist2;
       var cz = sz + Math.cos(camYaw) * dist2;
       var kk = 1 - Math.exp(-dt * 6);
@@ -1149,8 +1165,9 @@ function init() {
         camera.position.x += (Math.random() - 0.5) * shake * 0.12;
         camera.position.y += (Math.random() - 0.5) * shake * 0.1;
       }
-      var lx = sx + Math.sin(camYaw) * 1.45;
-      var lz = sz - Math.cos(camYaw) * 1.45;
+      var lookAhead = portrait ? 1.7 : 1.45;
+      var lx = sx + Math.sin(camYaw) * lookAhead;
+      var lz = sz - Math.cos(camYaw) * lookAhead;
       lookTarget.x += (lx - lookTarget.x) * kk;
       lookTarget.y += (0.35 - lookTarget.y) * kk;
       lookTarget.z += (lz - lookTarget.z) * kk;
