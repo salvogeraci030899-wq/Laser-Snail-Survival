@@ -518,14 +518,26 @@
     text-shadow: 1px 1px 0 rgba(0,0,0,.55);
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
+  /* Banner centrale sempre in colonna: titolo sopra,
+     targhetta sotto, entrambi centrati sullo schermo.
+     Mai affiancati (il sottotitolo inline finiva di fianco
+     al titolo, sovrapposto). Vale per ogni showBanner. */
   #banner {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    width: min(92vw, 640px); text-align: center;
     font-family: Georgia, 'Times New Roman', serif;
-    font-weight: 800; color: #f6ecd2;
+    font-weight: 800; color: #f6ecd2; line-height: 1.08;
     text-shadow: 3px 3px 0 rgba(178,44,32,.8),
       0 6px 24px rgba(0,0,0,.6);
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  #banner .banner-main {
+    display: block; max-width: 100%; text-align: center;
   }
   #banner small {
-    display: inline-block; margin-top: 9px;
+    display: block; width: fit-content; max-width: 100%;
+    margin-top: 10px; text-align: center; line-height: 1.25;
     padding: 4px 15px 5px; border-radius: 999px;
     background: linear-gradient(180deg, #f6e8c4, #e9d3a6 58%, #dec08a);
     border: 2px solid #8a6428;
@@ -5942,7 +5954,8 @@ function init() {
     }
   }
   function showBanner(main, sub) {
-    banner.innerHTML = main + (sub ? "<small>" + sub + "</small>" : "");
+    banner.innerHTML = "<span class=\"banner-main\">" + main + "</span>" +
+      (sub ? "<small>" + sub + "</small>" : "");
     banner.classList.add("show");
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(function () { banner.classList.remove("show"); }, 1900);
