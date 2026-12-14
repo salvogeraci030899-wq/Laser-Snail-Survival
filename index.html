@@ -234,8 +234,8 @@
 
   /* HUD scarafaggio: stesso medaglione del personaggio (modello 3D
      che sporge dall'anello, anello = vita, numero in basso), ma in
-     basso a sinistra. Pulsanti tondi SALI/SCENDI e FUOCO sopra i
-     medaglioni, stesso stile scuro semitrasparente. */
+     basso a sinistra. Nessun pulsante: tap per sparare, salita
+     automatica da dietro, discesa solo se lo scarafaggio muore. */
   #roachHud {
     position: fixed; z-index: 6; pointer-events: none;
     bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 12px);
@@ -253,35 +253,8 @@
   #roachHud.hp-low { animation: hudPulse .55s ease-in-out infinite alternate; }
   @media (prefers-reduced-motion: reduce) { #roachHud.hp-low { animation: none; } }
   #roachHud.dead { opacity: .72; filter: grayscale(.75) drop-shadow(0 3px 7px rgba(0,0,0,.55)); }
-  #carBtn, #fireBtn {
-    position: fixed; z-index: 7; pointer-events: auto; cursor: pointer;
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 132px);
-    border-radius: 50%;
-    border: 2px solid rgba(255,255,255,.55);
-    color: #fff; font: inherit; font-weight: 900;
-    letter-spacing: .03em; line-height: 1.05;
-    box-shadow: 0 6px 18px rgba(0,0,0,.5);
-    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-    touch-action: none; padding: 0;
-  }
-  #carBtn {
-    left: calc(env(safe-area-inset-left, 0px) + 16px);
-    width: 78px; height: 78px; font-size: 14.5px; letter-spacing: 0;
-    background: rgba(90,52,20,.55);
-  }
-  #fireBtn {
-    right: calc(env(safe-area-inset-right, 0px) + 14px);
-    width: 90px; height: 90px; font-size: 18px;
-    background: rgba(190,32,18,.55);
-  }
-  #fireBtn.firing { background: rgba(235,60,30,.85);
-    border-color: #ffd23c; transform: scale(.95); }
-  #carBtn small { display: block; margin-top: 3px; font-size: 10px; font-weight: 800; opacity: .82; letter-spacing: .01em; }
-  #carBtn:disabled { opacity: .45; }
-  #carBtn.ready { border-color: #ffd23c; box-shadow: 0 0 0 3px rgba(255,210,60,.3), 0 6px 18px rgba(0,0,0,.5); }
   @media (orientation: portrait) {
     #roachHud { width: 96px; }
-    #carBtn { width: 76px; height: 76px; }
   }
 </style>
 </head>
@@ -378,8 +351,6 @@
     </g>
   </svg>
 </div>
-<button id="carBtn" type="button" aria-label="Sali sullo scarafaggio">SALI<small>sulla blatta</small></button>
-<button id="fireBtn" type="button" aria-label="Fuoco: tieni premuto per sparare">FUOCO</button>
 <div id="weaponWheel" aria-label="Ruota delle armi">
   <div id="wheelRing">
     <button class="wheelSlot" id="slotLaser" type="button"><span class="slotIcon">━</span>LASER<small id="ammoLaser">raggi dagli occhi &middot; &#8734;</small></button>
@@ -389,7 +360,7 @@
     <div id="wheelHint">Trascina sull'arma e rilascia</div>
   </div>
 </div>
-<div id="hint">Trascina per muoverti · FUOCO per sparare · SALI sullo scarafaggio</div>
+<div id="hint">Trascina per muoverti · Tocca per sparare · Sali da dietro la blatta</div>
 <div id="rotate">Ruota il telefono in verticale</div>
 <div id="banner"></div>
 <div id="photoVignette"></div>
@@ -2332,8 +2303,8 @@ function init() {
     }
   }
   function canCollect(type) {
-    if (type === "vita") return hp < 100 ||
-      (typeof car !== "undefined" && car.driving && !car.dead && car.hp < 100);
+    // La vita raccoglibile cura solo la lumaca, mai lo scarafaggio.
+    if (type === "vita") return hp < 100;
     if (type === "ammo9") return ammo["9mm"] < AMMO_MAX["9mm"];
     if (type === "fucile") return ammo.fucile < AMMO_MAX.fucile;
     if (type === "fuel") return ammo.fuoco < AMMO_MAX.fuoco;
@@ -2345,11 +2316,6 @@ function init() {
       var healed = Math.min(30, 100 - hp);
       hp += healed; msg = "+" + Math.round(healed) + " vita";
       updateHud();
-      if (typeof car !== "undefined" && car.driving && !car.dead && car.hp < 100) {
-        car.hp = Math.min(100, car.hp + 25);
-        updateRoachHud();
-        msg += " · blatta +25";
-      }
     } else if (type === "ammo9") {
       ammo["9mm"] = Math.min(AMMO_MAX["9mm"], ammo["9mm"] + 24);
       msg = "+24 colpi 9MM"; updateAmmoHud();
@@ -3244,8 +3210,8 @@ function init() {
   }
   function updateFire(dt) {
     updateFireSmoke(dt); // il fumo sale anche a getto spento
-    // Col pulsante FUOCO le fiamme escono SEMPRE, anche senza
-    // bersaglio davanti o con il bersaglio oltre gittata (la
+    // Col tap (o dito fermo tenuto) le fiamme escono SEMPRE,
+    // anche senza bersaglio davanti o oltre gittata (la
     // vampata si ferma a FIRE_RANGE). Solo il combustibile conta.
     var active = weapon === "fuoco" && firing && !gameOver &&
       eyeAnchors.length >= 2 && ammo.fuoco > 0;
@@ -3651,8 +3617,11 @@ function init() {
   // invisibile; in sella la camera passa in terza persona bassa
   // verso il terreno, senza orizzonte (vedi frame). Ha vita
   // propria, con medaglione in basso a sinistra come quello del
-  // personaggio: le formiche lo mordono quando ci sei sopra, se
-  // muore scendi e resta a terra (si rialza alla prossima ondata).
+  // personaggio: le formiche lo mordono quando ci sei sopra.
+  // Nessun pulsante SALI/SCENDI: sali da sola spingendo dritta
+  // verso il suo culo, e scendi solo se muore. Da morto si
+  // capovolge a zampe in aria e resta li; niente cure per lui,
+  // un nuovo scarafaggio vivo arriva alla prossima ondata.
   var car = {
     x: 0.25, z: -3.45, yaw: 0.1, speed: 0, steer: 0,
     driving: false, group: null, body: null,
@@ -3667,8 +3636,6 @@ function init() {
   var camBlend = 0; // 0 prima persona, 1 terza persona in sella
   var camYaw = 0, camYawInit = false;
   var _tpPos = new THREE.Vector3(), _tpLook = new THREE.Vector3();
-  var carBtnEl = document.getElementById("carBtn");
-  var carBtnLabel = "";
 
   // Fruscio di zampe chitinose sull'erba bagnata (niente motore):
   // rumore filtrato, volume e ritmo con la velocita.
@@ -3926,40 +3893,49 @@ function init() {
   }
   var _saddle = { x: 0, y: 0, z: 0 };
   // Per salire devi essere dietro il culo dello scarafaggio,
-  // allineata al suo asse: da davanti o di lato non si sale.
-  // Corridoio dietro la coda: along = quanto sei dietro il
-  // centro (negativo), lateral = quanto sei fuori asse.
-  function mountZone() {
+  // allineata al suo asse: da davanti o di lato non si sale,
+  // resta la collisione solida. Corridoio dietro la coda:
+  // along = quanto sei dietro il centro (negativo),
+  // lateral = quanto sei fuori asse.
+  function roachRelative() {
     var fx = Math.sin(car.yaw), fz = -Math.cos(car.yaw);
     var rx = Math.cos(car.yaw), rz = Math.sin(car.yaw);
     var relX = snailRoot.position.x - car.x;
     var relZ = snailRoot.position.z - car.z;
-    var along = relX * fx + relZ * fz;
-    var lateral = relX * rx + relZ * rz;
-    return along <= -2.55 && along >= -4.2 && Math.abs(lateral) <= 0.9;
+    return {
+      along: relX * fx + relZ * fz,
+      lateral: relX * rx + relZ * rz,
+      fx: fx, fz: fz
+    };
   }
-  function updateCarButton() {
-    var dist = carDistance();
-    var label, sub, disabled = false, ready = false;
-    if (car.dead) {
-      label = "A TERRA"; sub = "scarafaggio"; disabled = true;
-    } else if (car.driving) {
-      label = "SCENDI"; sub = "dalla blatta"; ready = true;
-    } else if (mountZone()) {
-      label = "SALI"; sub = "sulla blatta"; ready = true;
-    } else if (dist <= 4.8) {
-      label = "SALI"; sub = "da dietro"; disabled = true;
-    } else {
-      label = "SALI"; sub = Math.round(dist) + " m"; disabled = true;
+  // Avvicinamento da dietro: lo scarafaggio si ferma e ti lascia
+  // arrivare, invece di scappare o girarsi mentre lo raggiungi.
+  function mountApproachZone() {
+    if (car.dead || car.driving || car.rideAnim || gameOver) return false;
+    var rel = roachRelative();
+    if (rel.along > -2.35 || rel.along < -4.8 ||
+        Math.abs(rel.lateral) > 1.05) return false;
+    var align = Math.sin(lookYaw) * rel.fx - Math.cos(lookYaw) * rel.fz;
+    return align > 0.3;
+  }
+  // Salita automatica: dietro, allineata e continui a spingere
+  // in avanti verso il culo per un attimo -> si arrampica da
+  // sola sul dorso. Passare di lato o da davanti non basta.
+  var mountPushT = 0;
+  function tryAutoMount(dt, fwdIn) {
+    if (gameOver || car.dead || car.driving || car.rideAnim) {
+      mountPushT = 0;
+      return;
     }
-    var key = label + "|" + sub + "|" + disabled + "|" + ready;
-    if (key === carBtnLabel) return;
-    carBtnLabel = key;
-    carBtnEl.innerHTML = label + "<small>" + sub + "</small>";
-    carBtnEl.disabled = disabled;
-    carBtnEl.classList.toggle("ready", ready);
-    carBtnEl.setAttribute("aria-label", car.driving
-      ? "Scendi dallo scarafaggio" : "Sali sullo scarafaggio");
+    var rel = roachRelative();
+    var align = Math.sin(lookYaw) * rel.fx - Math.cos(lookYaw) * rel.fz;
+    var ready = rel.along <= -2.45 && rel.along >= -3.2 &&
+      Math.abs(rel.lateral) <= 0.6 && fwdIn >= 0.38 && align >= 0.74;
+    mountPushT = ready ? mountPushT + dt : 0;
+    if (mountPushT >= 0.14) {
+      mountPushT = 0;
+      startMount();
+    }
   }
   // Corpo solido: ellisse sul volume vero dello scarafaggio.
   // L'origine del modello NON e il centro del corpo: testa a
@@ -4006,9 +3982,10 @@ function init() {
       }
     }
   }
-  function dismount() {
-    // Scende di lato con un piccolo salto, anche in corsa:
-    // atterra nell'erba e la visuale torna in prima persona.
+  // Discesa SOLO forzata, quando lo scarafaggio muore sotto di
+  // lei: piccolo salto di lato, atterraggio nell'erba e visuale
+  // di nuovo in prima persona. Volontariamente non si scende.
+  function forcedDismount() {
     car.driving = false;
     car.rideAnim = true; car.rideT = 0;
     car.rideFromX = snailRoot.position.x;
@@ -4021,49 +3998,33 @@ function init() {
     car.rideToZ = car.z + sideZ * 1.5;
     scuttleSound(false);
   }
-  function toggleCar() {
-    if (gameOver || car.rideAnim || car.dead) return;
+  // Arrampicata automatica da dietro, senza pulsante: prima ai
+  // piedi della coda, poi su per il posteriore e in sella.
+  function startMount() {
+    if (gameOver || car.rideAnim || car.dead || car.driving) return;
     ensureAudio();
-    if (car.driving) {
-      dismount();
-      showToast("Sei scesa dalla blatta");
-    } else {
-      if (!mountZone()) {
-        showToast("Sali da dietro lo scarafaggio");
-        return;
-      }
-      car.driving = true;
-      car.rideAnim = true; car.rideT = 0;
-      car.speed = 0; car.steer = 0;
-      car.rideFromX = snailRoot.position.x;
-      car.rideFromY = snailRoot.position.y;
-      car.rideFromZ = snailRoot.position.z;
-      car.rideFromYaw = heading;
-      // Arrampicata da dietro: prima ai piedi della coda, poi
-      // su per il posteriore e infine in sella sulle elitre.
-      var cfx2 = Math.sin(car.yaw), cfz2 = -Math.cos(car.yaw);
-      car.climbX1 = car.x - cfx2 * 2.38;
-      car.climbZ1 = car.z - cfz2 * 2.38;
-      car.climbX2 = car.x - cfx2 * 1.85;
-      car.climbZ2 = car.z - cfz2 * 1.85;
-      velX = 0; velZ = 0; fpEyeInit = false;
-      camYawInit = false;
-      scuttleSound(true);
-      showToast("In sella: trascina su per farlo correre");
-    }
-    updateCarButton();
+    car.driving = true;
+    car.rideAnim = true; car.rideT = 0;
+    car.speed = 0; car.steer = 0;
+    car.rideFromX = snailRoot.position.x;
+    car.rideFromY = snailRoot.position.y;
+    car.rideFromZ = snailRoot.position.z;
+    car.rideFromYaw = heading;
+    var cfx2 = Math.sin(car.yaw), cfz2 = -Math.cos(car.yaw);
+    car.climbX1 = car.x - cfx2 * 2.38;
+    car.climbZ1 = car.z - cfz2 * 2.38;
+    car.climbX2 = car.x - cfx2 * 1.85;
+    car.climbZ2 = car.z - cfz2 * 1.85;
+    velX = 0; velZ = 0; fpEyeInit = false;
+    camYawInit = false;
+    scuttleSound(true);
+    showToast("In sella · Tocca per sparare");
   }
-  carBtnEl.addEventListener("pointerdown", function (e) {
-    e.preventDefault(); e.stopPropagation();
-    toggleCar();
-  }, { passive: false });
-  window.addEventListener("keydown", function (e) {
-    if (e.key.toLowerCase() === "e" || e.key.toLowerCase() === "f") toggleCar();
-  });
 
   // Danno allo scarafaggio: le formiche lo mordono quando ci sei
   // sopra (la lumaca in sella prende solo una parte dei morsi).
-  // A zero vita si ribalta a terra e scendi di forza.
+  // Nessuna cura: la sua vita scende e basta. A zero si
+  // capovolge a zampe in aria e la lumaca scende di forza.
   function hurtRoach(amount, fromX, fromZ) {
     if (car.dead || gameOver) return;
     car.hp -= amount;
@@ -4077,19 +4038,36 @@ function init() {
     if (car.hp <= 0) {
       car.hp = 0; car.dead = true; car.deadT = 0;
       car.speed = 0; car.steer = 0;
-      if (car.driving) dismount();
+      if (car.driving) forcedDismount();
       scuttleSound(false);
-      showBanner("Scarafaggio a terra!", "Si rialzera alla prossima ondata");
+      showBanner("Scarafaggio a terra!",
+        "Zampe in aria · un altro alla prossima ondata");
       updateRoachHud();
-      updateCarButton();
     }
   }
-  function reviveRoach(hpNow) {
-    car.dead = false; car.deadT = 0;
-    car.hp = hpNow;
-    if (car.body) { car.body.rotation.z = 0; car.body.position.y = 0; }
+  // Un NUOVO scarafaggio vivo, non lo stesso curato: arriva nel
+  // prato a inizio ondata successiva, lontano dalla lumaca e
+  // dal cadavere ribaltato. Se quello in sella e vivo ma
+  // ferito, resta lui con la vita che ha: niente ripristini.
+  function spawnNewRoach() {
+    var a = lookYaw + 2.35;
+    car.x = snailRoot.position.x + Math.sin(a) * 8.5;
+    car.z = snailRoot.position.z - Math.cos(a) * 8.5;
+    car.yaw = Math.atan2(snailRoot.position.x - car.x,
+      -(snailRoot.position.z - car.z)) + 0.45;
+    car.speed = 0; car.steer = 0;
+    car.driving = false; car.rideAnim = false; car.rideT = 0;
+    car.hp = 100; car.dead = false; car.deadT = 0;
+    car.hurtFlash = 0; car.shuffleT = 5; mountPushT = 0;
+    if (car.group) {
+      car.group.position.set(car.x, 0, car.z);
+      car.group.rotation.y = -car.yaw;
+    }
+    if (car.body) {
+      car.body.rotation.set(0, 0, 0);
+      car.body.position.set(0, 0, 0);
+    }
     updateRoachHud();
-    updateCarButton();
   }
   function resetCar() {
     car.x = 0.25; car.z = -3.45; car.yaw = 0.1;
@@ -4102,10 +4080,12 @@ function init() {
       car.group.position.set(car.x, 0, car.z);
       car.group.rotation.y = -car.yaw;
     }
-    if (car.body) { car.body.rotation.set(0, 0, 0); car.body.position.y = 0; }
-    carBtnLabel = "";
+    if (car.body) {
+      car.body.rotation.set(0, 0, 0);
+      car.body.position.set(0, 0, 0);
+    }
+    mountPushT = 0;
     updateRoachHud();
-    updateCarButton();
   }
 
   function updateCar(dt, t) {
@@ -4115,24 +4095,37 @@ function init() {
       if ("emissiveIntensity" in m) m.emissiveIntensity = car.hurtFlash * 0.55;
     });
     if (car.dead) {
-      // Ribaltato sul dorso, zampe in aria che si spengono piano.
+      // Capovolto sul dorso, zampe in aria: rotola sul fianco in
+      // poco piu di un secondo, si assesta con un piccolo
+      // dondolio sulla corazza e le zampe si muovono sempre piu
+      // deboli finche si fermano del tutto.
       car.deadT += dt;
-      var dk = Math.min(1, car.deadT / 0.7);
+      var dk = Math.min(1, car.deadT / 1.05);
       var ease = dk * dk * (3 - 2 * dk);
+      var settle = car.deadT > 1.05
+        ? Math.sin((car.deadT - 1.05) * 7.5) * 0.055 *
+          Math.exp(-(car.deadT - 1.05) * 2.1)
+        : 0;
       if (car.body) {
-        car.body.rotation.z = ease * Math.PI * 0.92;
-        car.body.position.y = ease * 0.42;
+        car.body.rotation.z = ease * Math.PI + settle;
+        car.body.rotation.x = Math.sin(ease * Math.PI) * 0.07;
+        car.body.rotation.y = ease * 0.16;
+        car.body.position.y = ease * 1.08 +
+          Math.sin(ease * Math.PI) * 0.2 +
+          Math.abs(settle) * 0.35;
+        car.body.position.x = -Math.sin(ease * Math.PI) * 0.3;
       }
       car.speed = 0;
       if (car.mixer) {
-        if (car.action) car.action.timeScale =
-          Math.max(0, 0.35 - car.deadT * 0.12);
+        if (car.action) {
+          var legRate = 0.55 * Math.exp(-car.deadT * 1.15);
+          car.action.timeScale = legRate > 0.02 ? legRate : 0;
+        }
         car.mixer.update(dt);
       }
       car.group.position.set(car.x, 0, car.z);
       car.group.rotation.y = -car.yaw;
       if (snailBlob) snailBlob.visible = camBlend < 0.4;
-      updateCarButton();
       return;
     }
     // Da libero ogni tanto fa un passetto per i fatti suoi,
@@ -4141,7 +4134,12 @@ function init() {
     // corre a raggiungerti (lo vedi sul radar).
     if (!car.driving && !gameOver) {
       var distSnail = carDistance();
-      if (distSnail > 13 && !car.rideAnim) {
+      if (mountApproachZone()) {
+        // La lumaca sta arrivando dritta verso il suo culo:
+        // resta fermo e si lascia salire in automatico.
+        car.speed *= Math.exp(-dt * 5);
+        if (Math.abs(car.speed) < 0.01) car.speed = 0;
+      } else if (distSnail > 13 && !car.rideAnim) {
         var wantYaw = Math.atan2(snailRoot.position.x - car.x,
           -(snailRoot.position.z - car.z));
         car.yaw += Math.max(-2.4 * dt, Math.min(2.4 * dt,
@@ -4182,6 +4180,7 @@ function init() {
       // Corpo che ondeggia sulle zampe, rollio in curva,
       // beccheggio in accelerazione e frenata.
       car.body.position.y = Math.abs(Math.sin(car.gait * 2)) * 0.022 * speedF;
+      car.body.position.x = 0;
       car.body.rotation.z = -car.steer * speedF * 0.10 +
         Math.sin(car.gait) * 0.02 * speedF;
       var accelNow = dt > 0 ? (car.speed - car.prevSpeed) / dt : 0;
@@ -4237,10 +4236,8 @@ function init() {
         burst(_v3, 0x5a6b3a, 2, 0.5, 0.9);
       }
     }
-    updateCarButton();
   }
   updateRoachHud();
-  updateCarButton();
 
   // ---------- Stato di gioco ----------
   var heading = 0;
@@ -4263,30 +4260,46 @@ function init() {
   var _fpPos = new THREE.Vector3(), _fpLook = new THREE.Vector3();
   var _lookFinal = new THREE.Vector3();
   var lockedAnt = null, lockedAlong = 0;
-  var firing = false; // solo col pulsante FUOCO (o spazio)
-  (function () {
-    var fireBtn = document.getElementById("fireBtn");
-    function setFire(on, e) {
-      if (e) { e.preventDefault(); e.stopPropagation(); }
-      firing = on && !gameOver;
-      fireBtn.classList.toggle("firing", firing);
-      if (on) ensureAudio();
+  // Fuoco senza pulsante: tap breve sullo schermo = un colpo
+  // dritto in avanti, anche senza bersaglio; tap ripetuti o
+  // dito fermo tenuto = fuoco continuo (laser e lanciafiamme).
+  // Trascinare per muoversi non spara mai: appena il dito si
+  // sposta oltre la soglia il gesto diventa movimento e basta.
+  var firing = false;
+  var spaceFire = false; // tastiera, per provare da computer
+  var gestures = {}; // pointerId -> gesto in corso
+  var movementGestureId = null; // il dito che comanda il movimento
+  var TAP_MOVE_PX = 14; // oltre questo spostamento e trascinamento
+  var TAP_HOLD_MS = 210; // dito fermo oltre questo = fuoco continuo
+  var tapShotQueued = false, tapShotUntil = 0, tapPulseUntil = 0;
+  function queueTapShot() {
+    if (gameOver || !started) return;
+    var now = performance.now();
+    tapShotQueued = true;
+    tapShotUntil = now + 650; // aspetta la cadenza dell'arma
+    tapPulseUntil = now + 300; // vampata breve per il lanciafiamme
+    ensureAudio();
+    noteMoved();
+  }
+  function refreshFiring(nowMs) {
+    // La vampata del tap vale solo per il lanciafiamme: con le
+    // altre armi un tap deve fare esattamente un colpo.
+    var held = spaceFire ||
+      (weapon === "fuoco" && nowMs < tapPulseUntil);
+    if (!held) {
+      for (var id in gestures) {
+        var g = gestures[id];
+        if (!g.moved && nowMs - g.t0 >= TAP_HOLD_MS) { held = true; break; }
+      }
     }
-    fireBtn.addEventListener("pointerdown", function (e) {
-      try { fireBtn.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
-      setFire(true, e);
-    }, { passive: false });
-    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) {
-      fireBtn.addEventListener(ev, function (e) { setFire(false, e); },
-        { passive: false });
-    });
-    window.addEventListener("keydown", function (e) {
-      if (e.code === "Space") { e.preventDefault(); setFire(true); }
-    });
-    window.addEventListener("keyup", function (e) {
-      if (e.code === "Space") setFire(false);
-    });
-  })();
+    firing = held && !gameOver && started;
+  }
+  window.addEventListener("keydown", function (e) {
+    if (e.code === "Space") { e.preventDefault(); spaceFire = true; }
+  });
+  window.addEventListener("keyup", function (e) {
+    if (e.code === "Space") spaceFire = false;
+  });
 
   var hudEl = document.getElementById("hud");
   var hpRing = document.getElementById("hpring");
@@ -4337,7 +4350,12 @@ function init() {
     fpEyeInit = false; // la prima persona si riaggancia subito agli occhi
     lookYaw = 0; lookPitch = 0.78; modelYaw = 0; aimYaw = 0;
     velX = 0; velZ = 0;
-    firing = false;
+    firing = false; spaceFire = false;
+    tapShotQueued = false; tapPulseUntil = 0;
+    gestures = {}; movementGestureId = null;
+    if (typeof drag !== "undefined" && drag) {
+      drag.active = false; drag.id = null; drag.x = 0; drag.y = 0;
+    }
     resetCar();
     document.getElementById("over").classList.remove("show");
     updateHud();
@@ -4378,10 +4396,12 @@ function init() {
   function noteMoved() {
     if (!movedOnce) { movedOnce = true; hint.classList.add("gone"); }
   }
-  // Un solo comando, invisibile: tocchi ovunque sullo schermo e
-  // trascini come un analogico senza base disegnata. L'origine e il
-  // punto dove tocchi; su/giu = avanti/indietro, destra/sinistra =
-  // direzione della visuale. Quanto trascini, tanto vai/giri.
+  // Un solo comando, invisibile: tocchi ovunque sullo schermo.
+  // Trascini come un analogico senza base disegnata (su/giu =
+  // avanti/indietro, destra/sinistra = direzione della
+  // visuale); tap breve senza trascinare = sparo; dito fermo
+  // tenuto = fuoco continuo. Un secondo dito puo toccare per
+  // sparare mentre il primo trascina per muoversi.
   var drag = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
   var DRAG_RADIUS = 72; // px di trascinamento per la piena corsa
   function dragSet(e) {
@@ -4392,24 +4412,65 @@ function init() {
     drag.x = dx; drag.y = dy;
     if (len > 0.08) noteMoved();
   }
-  function dragReset(e) {
-    if (drag.id !== null && e.pointerId !== drag.id) return;
-    drag.active = false; drag.id = null; drag.x = 0; drag.y = 0;
+  function endGesture(e, cancelled) {
+    var g = gestures[e.pointerId];
+    if (!g) return;
+    delete gestures[e.pointerId];
+    if (movementGestureId === e.pointerId) {
+      movementGestureId = null;
+      drag.active = false; drag.id = null; drag.x = 0; drag.y = 0;
+    }
+    // Tap breve e fermo: un colpo. Se hai trascinato, niente
+    // sparo accidentale al rilascio.
+    if (!cancelled && !g.moved &&
+        performance.now() - g.t0 < TAP_HOLD_MS) queueTapShot();
+    refreshFiring(performance.now());
   }
   window.addEventListener("pointerdown", function (e) {
-    if (drag.active) return; // un solo dito comanda
-    if (e.target && e.target.closest && e.target.closest("#again, #weaponHud, #weaponWheel, #carBtn, #fireBtn")) return;
+    if (e.target && e.target.closest &&
+        e.target.closest("#again, #weaponHud, #weaponWheel")) return;
+    if (gestures[e.pointerId]) return;
     ensureAudio();
-    drag.active = true; drag.id = e.pointerId;
-    drag.ox = e.clientX; drag.oy = e.clientY; drag.x = 0; drag.y = 0;
+    gestures[e.pointerId] = {
+      ox: e.clientX, oy: e.clientY,
+      t0: performance.now(), moved: false
+    };
+    if (movementGestureId === null) {
+      movementGestureId = e.pointerId;
+      drag.active = true; drag.id = e.pointerId;
+      drag.ox = e.clientX; drag.oy = e.clientY; drag.x = 0; drag.y = 0;
+    }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
     e.preventDefault();
   }, { passive: false });
   window.addEventListener("pointermove", function (e) {
-    if (drag.active && e.pointerId === drag.id) { dragSet(e); e.preventDefault(); }
+    var g = gestures[e.pointerId];
+    if (!g) return;
+    if (Math.hypot(e.clientX - g.ox, e.clientY - g.oy) > TAP_MOVE_PX) {
+      g.moved = true; // da qui in poi e movimento, mai fuoco
+    }
+    // Se il dito del movimento e fermo a sparare e un altro dito
+    // trascina, il movimento passa a quello che trascina.
+    if (g.moved && movementGestureId !== e.pointerId &&
+        movementGestureId !== null &&
+        gestures[movementGestureId] &&
+        !gestures[movementGestureId].moved) {
+      movementGestureId = e.pointerId;
+      drag.active = true; drag.id = e.pointerId;
+      drag.ox = g.ox; drag.oy = g.oy;
+    }
+    if (drag.active && e.pointerId === drag.id) dragSet(e);
+    refreshFiring(performance.now());
+    e.preventDefault();
   }, { passive: false });
-  window.addEventListener("pointerup", dragReset);
-  window.addEventListener("pointercancel", dragReset);
+  window.addEventListener("pointerup", function (e) { endGesture(e, false); });
+  window.addEventListener("pointercancel", function (e) { endGesture(e, true); });
+  window.addEventListener("blur", function () {
+    gestures = {}; movementGestureId = null;
+    drag.active = false; drag.id = null; drag.x = 0; drag.y = 0;
+    spaceFire = false; tapShotQueued = false; tapPulseUntil = 0;
+    firing = false;
+  });
 
   var keys = {};
   window.addEventListener("keydown", function (e) {
@@ -4478,7 +4539,7 @@ function init() {
     lockedAlong = best ? bestAlong : 0;
     return best;
   }
-  // FUOCO spara SEMPRE, anche senza bersaglio davanti: target
+  // Il tap spara SEMPRE, anche senza bersaglio davanti: target
   // puo essere null, in quel caso lockedAlong e la gittata a
   // vuoto impostata dal frame e i colpi vanno dritti dove
   // guardi, fino a terra.
@@ -4627,6 +4688,8 @@ function init() {
         // lungo il corpo, da ogni lato, senza mai entrarci.
         snailRoachCollision();
         speedNow = Math.hypot(velX, velZ);
+        // Dritta verso il culo e continui a spingere: sale da sola.
+        tryAutoMount(dt, fwdIn);
       }
       if (speedNow > 0.004) {
         movePhase += speedNow * dt * 7.5;
@@ -4668,19 +4731,24 @@ function init() {
       snailBob.position.y = Math.abs(Math.sin(movePhase)) * 0.016 * sf
         + Math.sin(t * 1.8) * 0.005 * (1 - sf);
 
-      // ----- fuoco col pulsante: dritto davanti agli occhi -----
+      // ----- fuoco col tap: dritto davanti agli occhi -----
       // Mira: dritta nella direzione dello sguardo (in sella gli
       // occhi puntano in avanti, come lo scarafaggio)
       aimYaw = car.driving ? heading : lookYaw;
       lockedAnt = gameOver ? null : findFrontAnt();
-      // Niente sparo automatico: si spara solo col pulsante
-      // FUOCO tenuto premuto. Ma col pulsante premuto si spara
-      // SEMPRE, anche senza bersaglio davanti: laser, proiettili
-      // e fiamme partono dritti dove guardi.
+      // Niente sparo automatico e niente sparo mentre trascini:
+      // tap breve = un colpo, tap ripetuti o dito fermo tenuto =
+      // fuoco continuo. Ma quando spari, spari SEMPRE, anche
+      // senza bersaglio davanti: laser, proiettili e fiamme
+      // partono dritti dove guardi.
+      refreshFiring(nowMs);
       fireCooldown -= dt;
-      if (firing && !gameOver && weapon !== "fuoco" && fireCooldown <= 0) {
+      if (tapShotQueued && nowMs > tapShotUntil) tapShotQueued = false;
+      if ((firing || tapShotQueued) && !gameOver &&
+          weapon !== "fuoco" && fireCooldown <= 0) {
         if (!lockedAnt) lockedAlong = 6.5;
         shoot(lockedAnt);
+        tapShotQueued = false;
         fireCooldown = weapon === "fucile" ? 0.85 : (weapon === "9mm" ? 0.45 : 0.27);
       }
       if (firing && weapon === "fuoco" && ammo.fuoco <= 0) {
@@ -4705,15 +4773,14 @@ function init() {
         } else if (ants.length === 0) {
           wavePause += dt;
           if (wavePause > 1.6) {
-            hp = Math.min(100, hp + 18);
-            if (car.dead) {
-              reviveRoach(60);
-              showToast("Lo scarafaggio si rialza");
-            } else if (car.hp < 100) {
-              car.hp = Math.min(100, car.hp + 35);
-              updateRoachHud();
-            }
+            hp = Math.min(100, hp + 18); // solo la lumaca si riprende
+            // Lo scarafaggio non si cura a fine ondata: se e vivo
+            // resta con la sua vita, se e morto ne arriva uno
+            // nuovo nel prato con la nuova ondata.
+            var newRoach = car.dead;
+            if (newRoach) spawnNewRoach();
             startWave(wave + 1);
+            if (newRoach) showToast("Un nuovo scarafaggio è nel prato");
           }
         }
       }
@@ -4786,7 +4853,7 @@ function init() {
           _v3.set(sx + (a.x - sx) * 0.55, 0.42, sz + (a.z - sz) * 0.55);
           if (hp <= 0) {
             hp = 0; gameOver = true;
-            firing = false;
+            firing = false; tapShotQueued = false; tapPulseUntil = 0;
             scuttleSound(false);
             document.getElementById("overstats").textContent =
               "Sei arrivato all'ondata " + wave + " e hai eliminato " + kills + " formiche.";
@@ -5054,7 +5121,7 @@ function init() {
         var rdroop = car.dead ? 1 : (car.hp > 50 ? 0 : (car.hp > 25 ? 0.35 : 1));
         roachMedalGroup.position.y = -0.07 * rdroop;
         roachMedalGroup.rotation.y = Math.sin(t * 0.7) * 0.16;
-        roachMedalGroup.rotation.z = car.dead ? 0.5 :
+        roachMedalGroup.rotation.z = car.dead ? 0.9 :
           0.05 * rdroop + Math.sin(t * 1.3) * 0.01;
         roachMedalGroup.rotation.x = 0.08 * rdroop;
         roachMedalGroup.position.x = car.hurtFlash > 0.05
