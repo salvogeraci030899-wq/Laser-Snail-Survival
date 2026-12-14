@@ -3622,8 +3622,14 @@ function init() {
   // verso il suo culo, e scendi solo se muore. Da morto si
   // capovolge a zampe in aria e resta li; niente cure per lui,
   // un nuovo scarafaggio vivo arriva alla prossima ondata.
+  // Nasce avanti a destra, a ~6,6 dalla lumaca (il corpo si estende
+  // ~2 dietro l'origine, quindi il culo sta a ~4,7), culo verso di
+  // lei: si vede nel prato e ci arrivi da dietro per salire, ma
+  // NON copre la prima persona (a 3,45 dritto davanti, l'addome
+  // riempiva tutta la meta alta dello schermo e si fondeva col
+  // guscio in un unico ovale nero: niente erba, niente scena).
   var car = {
-    x: 0.25, z: -3.45, yaw: 0.1, speed: 0, steer: 0,
+    x: 0.65, z: -6.6, yaw: 0.14, speed: 0, steer: 0,
     driving: false, group: null, body: null,
     mixer: null, action: null, placeholder: null, mats: [],
     hp: 100, dead: false, deadT: 0, hurtFlash: 0,
@@ -4070,7 +4076,8 @@ function init() {
     updateRoachHud();
   }
   function resetCar() {
-    car.x = 0.25; car.z = -3.45; car.yaw = 0.1;
+    car.x = 0.65; car.z = -6.6; car.yaw = 0.14; // vedi nascita sopra
+    car.shuffleT = 9; // resta fermo all'inizio: la vista resta libera
     car.speed = 0; car.steer = 0; car.driving = false;
     car.rideAnim = false; car.rideT = 0; camBlend = 0;
     car.hp = 100; car.dead = false; car.deadT = 0; car.hurtFlash = 0;
@@ -5081,7 +5088,7 @@ function init() {
       // di bastoni pallidi.
       heroLight.intensity = 2.6;
       snailMats.forEach(function (m) {
-        var dk = 0.48 + camBlend * 0.62;
+        var dk = 0.56 + camBlend * 0.54;
         m.color.setRGB(1.3 * dk, 1.22 * dk, 1.12 * dk);
         m.envMapIntensity = 0.85;
         m.roughness = 0.36; // guscio bagnato di pioggia, lucido
