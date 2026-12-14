@@ -47,7 +47,7 @@
     position: fixed; z-index: 6; pointer-events: none;
     top: calc(env(safe-area-inset-top, 0px) + 8px);
     left: calc(env(safe-area-inset-left, 0px) + 10px);
-    display: block; width: 118px; height: 118px; border-radius: 50%;
+    display: block; width: 132px; height: 132px; border-radius: 50%;
     border: 2px solid rgba(220,222,214,.55);
     box-shadow: 0 3px 10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(10,12,10,.6);
     backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
@@ -55,7 +55,7 @@
   /* Ondata/formiche: testo nudo sotto il cerchio, niente targhetta */
   #stats {
     position: fixed; z-index: 6; pointer-events: none;
-    top: calc(env(safe-area-inset-top, 0px) + 132px);
+    top: calc(env(safe-area-inset-top, 0px) + 146px);
     left: calc(env(safe-area-inset-left, 0px) + 12px);
     color: rgba(242,242,238,.92);
     font-size: 11.5px; font-weight: 800; letter-spacing: .04em;
@@ -131,9 +131,9 @@
      si trascina ovunque, nessun comando disegnato. */
   @media (orientation: portrait) {
     #hud { width: 96px; }
-    #minimap { width: 108px; height: 108px; }
+    #minimap { width: 126px; height: 126px; }
     #stats { font-size: 11px;
-      top: calc(env(safe-area-inset-top, 0px) + 122px); }
+      top: calc(env(safe-area-inset-top, 0px) + 140px); }
     #hint { top: calc(env(safe-area-inset-top, 0px) + 152px);
       font-size: 11.5px; padding: 5px 11px; width: max-content;
       max-width: 94vw;
@@ -992,24 +992,47 @@ function init() {
   // alto ~90 cm e largo ~60: dal suo punto di vista e una torre
   // arrugginita alta oltre 11 volte la sua lunghezza.
   var BARREL = { x: -4.8, z: -13.5, r: 6.0, h: 17.5 };
+  // La colatura di liquido disegnata nella texture del modello
+  // scende sul lato locale -Z (angolo -94 gradi nel piano XZ) e
+  // arriva fino a terra: e da quel punto, alla base del barile,
+  // che partono luce, alone e pozza, non dal centro del barile.
+  var DRIP_DIR = { x: -0.07, z: -0.998 }; // direzione locale della colatura
+  function dripWorldDir(rotY) {
+    return {
+      x: DRIP_DIR.x * Math.cos(rotY) + DRIP_DIR.z * Math.sin(rotY),
+      z: -DRIP_DIR.x * Math.sin(rotY) + DRIP_DIR.z * Math.cos(rotY)
+    };
+  }
+  // Barile di partenza ruotato con la colatura rivolta verso la
+  // lumaca: il rivolo a terra la raggiunge e spiega i laser.
+  var BARREL_ROT = -2.87;
+  var barrelDrip = dripWorldDir(BARREL_ROT);
+  var barrelFoot = { // punto in cui la colatura tocca il suolo
+    x: BARREL.x + barrelDrip.x * (BARREL.r + 0.15),
+    z: BARREL.z + barrelDrip.z * (BARREL.r + 0.15)
+  };
   // Bagliore radioattivo contenuto: luce verde debole e a raggio
-  // corto alla base del barile, dal lato della perdita. Illumina
-  // appena erba e fianco del barile, non arriva alla lumaca e
-  // non macchia il guscio. Pulsazione lentissima.
+  // corto, bassa, proprio dove la colatura arriva a terra.
+  // Illumina appena erba e fianco del barile, non macchia il
+  // guscio. Pulsazione lentissima.
   var barrelLight = new THREE.PointLight(0x5fd63a, 11, 13, 2.0);
-  barrelLight.position.set(BARREL.x + 2.3, 1.1, BARREL.z + 6.4);
+  barrelLight.position.set(
+    barrelFoot.x + barrelDrip.x * 0.55, 0.85,
+    barrelFoot.z + barrelDrip.z * 0.55);
   scene.add(barrelLight);
   var barrelGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: glowTex, color: 0x63d63e, transparent: true, opacity: 0.13,
-    blending: THREE.AdditiveBlending, depthWrite: false
+    map: glowTex, color: 0x63d63e, transparent: true, opacity: 0.19,
+    blending: THREE.AdditiveBlending, depthWrite: false, fog: false
   }));
-  barrelGlow.scale.set(6.5, 6.5, 1);
-  barrelGlow.position.set(BARREL.x + 2.0, 1.0, BARREL.z + 5.6);
+  barrelGlow.scale.set(8.5, 8.5, 1);
+  barrelGlow.position.set(
+    barrelFoot.x + barrelDrip.x * 0.3, 0.75,
+    barrelFoot.z + barrelDrip.z * 0.3);
   scene.add(barrelGlow);
   // Sbavatura sul terreno: macchie irregolari lungo il percorso
   // dal barile alla lumaca, piu dense e luminose vicino al barile,
   // con un filo centrale che scorre verso di lei.
-  var leakTex = null, leakMat = null, puddleMat = null;
+  var leakTex = null, leakMat = null, puddleMat = null, haloMat = null;
   (function () {
     var c = document.createElement("canvas"); c.width = 256; c.height = 512;
     var ctx = c.getContext("2d");
@@ -1043,7 +1066,8 @@ function init() {
     }
     leakTex = new THREE.CanvasTexture(c);
     leakTex.wrapT = THREE.RepeatWrapping;
-    var dx = 0 - BARREL.x, dz = 0 - BARREL.z;
+    // il rivolo parte dal piede della colatura, non dal centro
+    var dx = 0 - barrelFoot.x, dz = 0 - barrelFoot.z;
     var len = Math.hypot(dx, dz);
     leakMat = new THREE.MeshBasicMaterial({
       map: leakTex, color: 0x6fae4a, transparent: true, opacity: 0.22,
@@ -1052,7 +1076,7 @@ function init() {
     var leakGeo = new THREE.PlaneGeometry(3.4, len + 2.5);
     leakGeo.rotateX(-Math.PI / 2);
     var leak = new THREE.Mesh(leakGeo, leakMat);
-    leak.position.set(BARREL.x + dx / 2, 0.02, BARREL.z + dz / 2);
+    leak.position.set(barrelFoot.x + dx / 2, 0.02, barrelFoot.z + dz / 2);
     leak.rotation.y = Math.atan2(dx, dz) + Math.PI;
     leak.renderOrder = 3;
     scene.add(leak);
@@ -1075,23 +1099,43 @@ function init() {
       transparent: true, opacity: 0.3,
       blending: THREE.AdditiveBlending, depthWrite: false
     });
-    var puddleGeo = new THREE.CircleGeometry(7.0, 48);
+    // pozza raccolta al piede della colatura, fuori dal barile
+    var puddleGeo = new THREE.CircleGeometry(5.4, 48);
     puddleGeo.rotateX(-Math.PI / 2);
     var puddle = new THREE.Mesh(puddleGeo, puddleMat);
-    puddle.position.set(BARREL.x, 0.016, BARREL.z);
+    puddle.position.set(
+      barrelFoot.x + barrelDrip.x * 1.4, 0.016,
+      barrelFoot.z + barrelDrip.z * 1.4);
     puddle.renderOrder = 2;
     scene.add(puddle);
+    // alone tenue a terra intorno a tutta la base: il liquido
+    // si allarga, e l'effetto luce si vede da qualunque lato
+    // arrivi, anche con la colatura sul fianco opposto
+    haloMat = new THREE.MeshBasicMaterial({
+      map: puddleMat.map, color: 0x5f9e42,
+      transparent: true, opacity: 0.12,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    var haloGeo = new THREE.CircleGeometry(9.2, 48);
+    haloGeo.rotateX(-Math.PI / 2);
+    var halo = new THREE.Mesh(haloGeo, haloMat);
+    halo.position.set(BARREL.x, 0.013, BARREL.z);
+    halo.renderOrder = 1;
+    scene.add(halo);
   })();
-  // Barili sparsi per il prato: stessa torre enorme, distanziati
-  // in una griglia riciclata intorno alla lumaca (cella 52), cosi
-  // in giro c'e quasi sempre un bagliore verde tenue a orientarsi.
-  // Economici: geometria e materiale condivisi, alone e pozzanghera
-  // per ciascuno, luci vere solo per i due piu vicini (pool).
-  var BARREL_CELL = 52;
+  // Barili sparsi per il prato: stessa torre enorme, in una
+  // griglia riciclata intorno alla lumaca (cella 36), cosi in
+  // giro c'e sempre un bagliore verde a orientarsi e tutti
+  // stanno dentro il raggio della minimappa alla distanza vera.
+  // Ogni barile ha il suo effetto luce visibile: alone e pozza
+  // luminosi al piede della colatura piu alone a terra intorno
+  // alla base (effetto economico per tutti); luci vere solo
+  // per i tre piu vicini (pool).
+  var BARREL_CELL = 36;
   var barrelPool = [];
   var barrelCell = { x: 9999, z: 9999 };
-  var barrelLightsPool = [0, 1].map(function () {
-    var li = new THREE.PointLight(0x5fd63a, 0, 13, 2.0);
+  var barrelLightsPool = [0, 1, 2].map(function () {
+    var li = new THREE.PointLight(0x5fd63a, 0, 15, 2.0);
     scene.add(li);
     return li;
   });
@@ -1099,13 +1143,16 @@ function init() {
     var bGroup = new THREE.Group();
     scene.add(bGroup);
     var bGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: glowTex, color: 0x63d63e, transparent: true, opacity: 0.09,
-      blending: THREE.AdditiveBlending, depthWrite: false
+      map: glowTex, color: 0x63d63e, transparent: true, opacity: 0.19,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false
     }));
-    bGlow.scale.set(6.5, 6.5, 1);
-    bGlow.position.y = 1.0;
+    bGlow.scale.set(8.5, 8.5, 1);
+    // alone basso al piede della colatura (lato locale -Z del
+    // modello), appena fuori dalla base del barile
+    bGlow.position.set(DRIP_DIR.x * 6.35, 0.75, DRIP_DIR.z * 6.35);
     bGroup.add(bGlow);
-    barrelPool.push({ group: bGroup, glow: bGlow, x: 0, z: 0, r: 6.0, active: false });
+    barrelPool.push({ group: bGroup, glow: bGlow, x: 0, z: 0, r: 6.0,
+      active: false, drip: { x: DRIP_DIR.x, z: DRIP_DIR.z } });
   }
   function layoutBarrels(cx, cz) {
     barrelCell.x = cx; barrelCell.z = cz;
@@ -1114,19 +1161,21 @@ function init() {
       for (var iz = -1; iz <= 1; iz++, idx++) {
         var tx = cx + ix, tz = cz + iz;
         var b = barrelPool[idx];
-        b.x = tx * BARREL_CELL + (hash2(tx, tz, 61) - 0.5) * 28;
-        b.z = tz * BARREL_CELL + (hash2(tx, tz, 62) - 0.5) * 28;
+        b.x = tx * BARREL_CELL + (hash2(tx, tz, 61) - 0.5) * 16;
+        b.z = tz * BARREL_CELL + (hash2(tx, tz, 62) - 0.5) * 16;
         var sc = 0.9 + hash2(tx, tz, 63) * 0.22;
         b.r = 6.0 * sc;
         // mai addosso al barile di partenza ne alla zona iniziale
-        b.active = Math.hypot(b.x - BARREL.x, b.z - BARREL.z) > 27;
+        b.active = Math.hypot(b.x - BARREL.x, b.z - BARREL.z) > 21 &&
+          Math.hypot(b.x, b.z) > 15;
         b.group.visible = b.active;
         b.group.position.set(b.x, 0, b.z);
         b.group.rotation.y = hash2(tx, tz, 64) * Math.PI * 2;
         b.group.scale.setScalar(sc);
-        // alone dal lato verso il centro della cella: si vede da lontano
-        b.glow.position.x = -Math.sign(b.x - tx * BARREL_CELL) * 2.0;
-        b.glow.position.z = -Math.sign(b.z - tz * BARREL_CELL) * 5.6;
+        // direzione mondiale della colatura di questo barile:
+        // alone e pozza sono gia al suo piede in coordinate
+        // locali, la luce vera si posiziona da qui
+        b.drip = dripWorldDir(b.group.rotation.y);
       }
     }
   }
@@ -1151,22 +1200,32 @@ function init() {
     // base affondata nell'erba.
     model.scale.setScalar(18.4);
     model.position.set(BARREL.x, -0.35, BARREL.z);
-    model.rotation.y = 0.85;
+    model.rotation.y = BARREL_ROT; // colatura verso la lumaca
     scene.add(model);
     // cloni sparsi: stessa geometria/materiale, scala piena nel gruppo
     barrelPool.forEach(function (b) {
       var clone = model.clone(true);
       clone.scale.setScalar(18.4);
       clone.position.set(0, -0.35, 0);
-      clone.rotation.y = 0;
+      clone.rotation.y = 0; // la rotazione la da il gruppo
       b.group.add(clone);
       if (puddleMat) {
-        var pg = new THREE.CircleGeometry(7.0, 40);
+        // pozza luminosa al piede della colatura, non sotto il barile
+        var pg = new THREE.CircleGeometry(5.4, 40);
         pg.rotateX(-Math.PI / 2);
         var pm = new THREE.Mesh(pg, puddleMat);
-        pm.position.y = 0.016;
+        pm.position.set(DRIP_DIR.x * 7.4, 0.016, DRIP_DIR.z * 7.4);
         pm.renderOrder = 2;
         b.group.add(pm);
+      }
+      if (haloMat) {
+        // alone a terra intorno alla base, visibile da ogni lato
+        var hg = new THREE.CircleGeometry(9.2, 40);
+        hg.rotateX(-Math.PI / 2);
+        var hm = new THREE.Mesh(hg, haloMat);
+        hm.position.y = 0.013;
+        hm.renderOrder = 1;
+        b.group.add(hm);
       }
     });
   }, undefined, function (e) { showErr("Barile non caricato: " + (e.message || e)); });
@@ -2292,10 +2351,14 @@ function init() {
     }
   }
   // Minimappa: radar orientato verso dove guarda la lumaca
-  // (avanti = in alto), raggio 15 m, raccoglibili oltre portata
-  // agganciati al bordo per indicare la direzione.
+  // (avanti = in alto). Scala unica e proporzionale al mondo
+  // per barili, formiche e cure: raggio 66 unita, cosi tutti i
+  // barili sparsi (griglia 36) stanno dentro alla loro distanza
+  // vera - se sei accanto a un barile il suo segnaposto e
+  // accanto al centro, niente anello di punti sul bordo. Solo
+  // cio che e davvero oltre portata si aggancia al bordo.
   var minimapCtx = document.getElementById("minimap").getContext("2d");
-  var MAP_RANGE = 15;
+  var MAP_RANGE = 66;
   function drawMinimap(t, sx, sz) {
     var ctx = minimapCtx, S = 264, c = S / 2, R = c - 4;
     var scale = (R - 10) / MAP_RANGE;
@@ -2307,10 +2370,10 @@ function init() {
     bg.addColorStop(1, "rgba(7,14,18,0.72)");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, S, S);
-    // anelli di distanza 5/10/15 m e croce
+    // anelli di distanza 22/44 unita e croce (bordo = 66)
     ctx.strokeStyle = "rgba(180,220,200,0.16)";
     ctx.lineWidth = 1.6;
-    [5, 10, 15].forEach(function (m) {
+    [22, 44].forEach(function (m) {
       ctx.beginPath(); ctx.arc(c, c, m * scale, 0, Math.PI * 2); ctx.stroke();
     });
     ctx.strokeStyle = "rgba(180,220,200,0.10)";
@@ -2356,33 +2419,70 @@ function init() {
         bpy = c + bvy / bvl * (R - 12);
       }
       var bpulse = 0.5 + 0.5 * Math.sin(t * 2.6);
+      // impronta vera del barile in scala mappa (raggio 6 unita):
+      // da vicino il cerchio arriva quasi a toccare il centro
+      var brr = Math.max(6, BARREL.r * scale);
       ctx.fillStyle = "rgba(110,255,58," + (0.16 + bpulse * 0.14).toFixed(3) + ")";
-      ctx.beginPath(); ctx.arc(bpx, bpy, 12 + bpulse * 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bpx, bpy, brr + 4 + bpulse * 2.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#57e83a";
-      ctx.beginPath(); ctx.arc(bpx, bpy, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bpx, bpy, brr, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(bpx, bpy, 7.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bpx, bpy, brr, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "rgba(16,42,8,0.95)";
-      ctx.beginPath(); ctx.arc(bpx, bpy, 1.9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bpx, bpy, brr * 0.24, 0, Math.PI * 2); ctx.fill();
       for (var bk = 0; bk < 3; bk++) {
         var ba = -Math.PI / 2 + bk * Math.PI * 2 / 3;
         ctx.beginPath();
-        ctx.moveTo(bpx + Math.cos(ba - 0.5) * 2.8, bpy + Math.sin(ba - 0.5) * 2.8);
-        ctx.arc(bpx, bpy, 5.6, ba - 0.5, ba + 0.5);
-        ctx.lineTo(bpx + Math.cos(ba + 0.5) * 2.8, bpy + Math.sin(ba + 0.5) * 2.8);
+        ctx.moveTo(bpx + Math.cos(ba - 0.5) * brr * 0.38,
+                   bpy + Math.sin(ba - 0.5) * brr * 0.38);
+        ctx.arc(bpx, bpy, brr * 0.74, ba - 0.5, ba + 0.5);
+        ctx.lineTo(bpx + Math.cos(ba + 0.5) * brr * 0.38,
+                   bpy + Math.sin(ba + 0.5) * brr * 0.38);
         ctx.closePath(); ctx.fill();
       }
     }
-    // barili sparsi entro portata: puntini verdi tenui
-    barrelPool.forEach(function (b) {
-      if (!b.active) return;
-      var sp2 = toMap(b.x, b.z);
-      if (sp2[2] > MAP_RANGE) return;
-      ctx.fillStyle = "rgba(87,232,58,0.75)";
-      ctx.beginPath(); ctx.arc(sp2[0], sp2[1], 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(sp2[0], sp2[1], 4.5, 0, Math.PI * 2); ctx.stroke();
-    });
+    // TUTTI i barili sparsi sulla mappa: quelli entro portata
+    // alla loro posizione vera, quelli oltre agganciati al bordo
+    // nella loro direzione (come il barile di partenza), cosi
+    // ogni barile ha il suo segnaposto e fa da punto di
+    // riferimento. I lontani piu piccoli e tenui, disegnati per
+    // primi in modo che i vicini restino sopra.
+    barrelPool
+      .filter(function (b) { return b.active; })
+      .map(function (b) { return { b: b, p: toMap(b.x, b.z) }; })
+      .sort(function (a, b2) { return b2.p[2] - a.p[2]; })
+      .forEach(function (it) {
+        var px = it.p[0], py = it.p[1], far = it.p[2] > MAP_RANGE;
+        if (far) {
+          var vx = px - c, vy = py - c, vl = Math.hypot(vx, vy) || 1;
+          px = c + vx / vl * (R - 10);
+          py = c + vy / vl * (R - 10);
+        }
+        // impronta vera in scala: vicino al barile, vicino al centro
+        var rr = far ? 6 : Math.max(6, it.b.r * scale);
+        var pulse = 0.5 + 0.5 * Math.sin(t * 2.6 + it.b.x * 0.7 + it.b.z);
+        ctx.fillStyle = "rgba(110,255,58," +
+          ((far ? 0.10 : 0.16) + pulse * 0.08).toFixed(3) + ")";
+        ctx.beginPath(); ctx.arc(px, py, rr + 3.5 + pulse * 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = far ? "rgba(87,232,58,0.85)" : "#57e83a";
+        ctx.beginPath(); ctx.arc(px, py, rr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255," + (far ? 0.65 : 0.9) + ")";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(px, py, rr, 0, Math.PI * 2); ctx.stroke();
+        // mini trefoil radioattivo, come il barile di partenza
+        ctx.fillStyle = "rgba(16,42,8,0.95)";
+        ctx.beginPath(); ctx.arc(px, py, rr * 0.24, 0, Math.PI * 2); ctx.fill();
+        for (var k2 = 0; k2 < 3; k2++) {
+          var a2 = -Math.PI / 2 + k2 * Math.PI * 2 / 3;
+          ctx.beginPath();
+          ctx.moveTo(px + Math.cos(a2 - 0.5) * rr * 0.38,
+                     py + Math.sin(a2 - 0.5) * rr * 0.38);
+          ctx.arc(px, py, rr * 0.74, a2 - 0.5, a2 + 0.5);
+          ctx.lineTo(px + Math.cos(a2 + 0.5) * rr * 0.38,
+                     py + Math.sin(a2 + 0.5) * rr * 0.38);
+          ctx.closePath(); ctx.fill();
+        }
+      });
     // cure: croci verdi, agganciate al bordo se lontane
     pickups.forEach(function (s) {
       if (!s.active || s.leaving) return;
@@ -3109,9 +3209,11 @@ function init() {
     palColor(fogBase, 0x101a1e, 0xa9c6bd, 0x8a6a72, dayF, duskF * 0.8);
     fogBase.lerp(_cTmp.setHex(dayF > 0.5 ? 0x8d9aa2 : 0x1c262e),
       Math.min(0.75, wx.cloud * 0.45 + wx.rain * 0.25 + wx.fog * 0.4));
-    scene.fog.near = (6.5 + (15 - 6.5) * dayF) * (1 - wx.fog * 0.72) *
+    // foschia notturna ma non cieca: i barili radioattivi a
+    // ~36 unita devono restare visibili col loro bagliore
+    scene.fog.near = (9 + (16 - 9) * dayF) * (1 - wx.fog * 0.72) *
       (1 - 0.30 * wx.rain);
-    scene.fog.far = (40 + (58 - 40) * dayF) * (1 - wx.fog * 0.68) *
+    scene.fog.far = (62 + (78 - 62) * dayF) * (1 - wx.fog * 0.68) *
       (1 - 0.25 * wx.rain);
     var exposureBase = 1.36 + (1.12 - 1.36) * dayF + 0.05 * wx.cloud +
       duskF * 0.20;
@@ -4712,9 +4814,9 @@ function init() {
       // percettibile; di giorno si attenua quasi del tutto.
       var radPulse = 0.5 + 0.5 * Math.sin(t * 0.85);
       var radDay = 1 - dayFactor * 0.7;
-      barrelLight.intensity = (9.5 + radPulse * 3.5) * radDay;
-      // barili sparsi: griglia riciclata e luci vere solo ai due
-      // piu vicini (gli altri vivono di alone ed emissivo)
+      barrelLight.intensity = (11 + radPulse * 4) * radDay;
+      // barili sparsi: griglia riciclata, effetto luce economico
+      // per tutti e luci vere solo ai tre piu vicini
       var bcx = Math.round(sx / BARREL_CELL), bcz = Math.round(sz / BARREL_CELL);
       if (bcx !== barrelCell.x || bcz !== barrelCell.z) layoutBarrels(bcx, bcz);
       var nearB = barrelPool.filter(function (b) { return b.active; })
@@ -4723,19 +4825,26 @@ function init() {
         });
       barrelLightsPool.forEach(function (li, liIdx) {
         var nb = nearB[liIdx];
-        if (!nb || Math.hypot(nb.x - sx, nb.z - sz) > 42) {
+        if (!nb || Math.hypot(nb.x - sx, nb.z - sz) > 48) {
           li.intensity = 0;
           return;
         }
-        var nd = Math.hypot(sx - nb.x, sz - nb.z) || 1;
+        // luce bassa al piede della colatura di quel barile,
+        // da qualunque lato sia girato rispetto alla lumaca
         li.position.set(
-          nb.x + (sx - nb.x) / nd * (nb.r + 0.8), 1.1,
-          nb.z + (sz - nb.z) / nd * (nb.r + 0.8));
-        li.intensity = (9.5 + radPulse * 3.5) * radDay;
+          nb.x + nb.drip.x * (nb.r + 0.7), 0.85,
+          nb.z + nb.drip.z * (nb.r + 0.7));
+        li.intensity = (11 + radPulse * 4) * radDay;
       });
-      barrelGlow.material.opacity = (0.085 + radPulse * 0.04) * radDay;
+      barrelGlow.material.opacity = (0.16 + radPulse * 0.07) * radDay;
+      barrelPool.forEach(function (b) {
+        if (b.active) {
+          b.glow.material.opacity = (0.15 + radPulse * 0.07) * radDay;
+        }
+      });
       if (leakMat) leakMat.opacity = (0.19 + radPulse * 0.06) * radDay;
-      if (puddleMat) puddleMat.opacity = (0.26 + radPulse * 0.08) * radDay;
+      if (puddleMat) puddleMat.opacity = (0.38 + radPulse * 0.1) * radDay;
+      if (haloMat) haloMat.opacity = (0.1 + radPulse * 0.045) * radDay;
       if (leakTex) leakTex.offset.y = (leakTex.offset.y + dt * 0.012) % 1;
 
       // ----- camera: solo prima persona da dietro gli occhi -----
