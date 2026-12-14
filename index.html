@@ -41,8 +41,8 @@
   /* Minimappa/radar in alto a sinistra: SOLO il cerchio,
      semitrasparente, bordo sottile come i medaglioni HUD.
      Il terreno si genera camminando, quindi non e una mappa
-     vera ma segna raccoglibili (munizioni, vita, combustibile,
-     domani scudo) e formiche intorno alla lumaca, al centro. */
+     vera ma segna cure, barili e formiche intorno alla
+     lumaca, al centro. */
   #minimap {
     position: fixed; z-index: 6; pointer-events: none;
     top: calc(env(safe-area-inset-top, 0px) + 8px);
@@ -164,61 +164,7 @@
     padding: 13px 34px; cursor: pointer;
   }
 
-  /* HUD armi: medaglione in basso a destra, stesso stile di quello
-     della vita; arma attuale in 3D che esce dal contorno. */
-  #weaponHud {
-    position: fixed; z-index: 6; pointer-events: auto; cursor: pointer;
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 12px);
-    right: calc(env(safe-area-inset-right, 0px) + 10px);
-    width: 104px; filter: drop-shadow(0 3px 7px rgba(0,0,0,.55));
-    touch-action: none;
-  }
-  #weaponHud svg { display: block; width: 100%; height: auto; position: relative; z-index: 0; }
-  #weaponHud svg.badgeFront { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-  #weapon3d {
-    position: absolute; z-index: 1; left: -12%; top: -12.5%;
-    width: 124%; aspect-ratio: 1; pointer-events: none;
-    filter: drop-shadow(0 5px 6px rgba(0,0,0,.6));
-  }
-  @media (orientation: portrait) { #weaponHud { width: 96px; } }
-  /* Ruota delle armi: tieni premuto il medaglione, trascina
-     sull'arma e rilascia; oppure tocca il medaglione e poi l'arma. */
-  #weaponWheel {
-    position: fixed; inset: 0; z-index: 7; display: none;
-    align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at center, rgba(4,8,6,.18) 0%, rgba(4,8,6,.55) 78%);
-    touch-action: none;
-  }
-  #weaponWheel.show { display: flex; }
-  #wheelRing {
-    position: relative; width: min(78vw, 320px); aspect-ratio: 1;
-    border-radius: 50%;
-    border: 2px solid rgba(242,242,238,.35);
-    background: radial-gradient(circle, transparent 52%, rgba(12,14,16,.45) 53%, rgba(12,14,16,.45) 78%, transparent 79%);
-  }
-  .wheelSlot {
-    position: absolute; top: 50%; width: 108px; height: 108px;
-    transform: translate(-50%, -50%);
-    border-radius: 50%; border: 3px solid rgba(242,242,238,.55);
-    background: radial-gradient(circle at 38% 30%, #46536b, #232c3d 55%, #10151f);
-    color: #fff; font: inherit; font-weight: 900; font-size: 17px;
-    letter-spacing: .04em; cursor: pointer; padding: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    box-shadow: 0 6px 16px rgba(0,0,0,.5);
-  }
-  .wheelSlot small { font-size: 10.5px; font-weight: 700; opacity: .75; letter-spacing: .02em; }
-  .wheelSlot .slotIcon { font-size: 26px; line-height: 1; font-weight: 900; }
-  #slotLaser { left: 12%; } #slotLaser .slotIcon { color: #ff2a12; }
-  #slot9mm { left: 88%; } #slot9mm .slotIcon { color: #f2c14e; }
-  #slotFucile { left: 50%; top: 12%; } #slotFucile .slotIcon { color: #e0a458; }
-  #slotFuoco { left: 50%; top: 88%; font-size: 13px; } #slotFuoco .slotIcon { color: #ff7a26; font-size: 22px; }
-  .wheelSlot.sel { border-color: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.25), 0 6px 16px rgba(0,0,0,.5); transform: translate(-50%,-50%) scale(1.1); }
-  #wheelHint {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
-    color: #fff; font-weight: 800; font-size: 13px; text-align: center;
-    text-shadow: 0 2px 8px rgba(0,0,0,.7); pointer-events: none; width: 40%;
-  }
-  /* Avviso raccoglibili / munizioni finite: pillola in basso al centro */
+  /* Avviso raccoglibili: pillola in basso al centro */
   #toast {
     position: fixed; z-index: 6; pointer-events: none;
     left: 50%; transform: translateX(-50%) translateY(6px);
@@ -234,13 +180,25 @@
 
   /* HUD scarafaggio: stesso medaglione del personaggio (modello 3D
      che sporge dall'anello, anello = vita, numero in basso), ma in
-     basso a sinistra. Nessun pulsante: tap per sparare, salita
-     automatica da dietro, discesa solo se lo scarafaggio muore. */
+     basso a sinistra. Appare solo mentre lo stai guidando (classe
+     .riding, messa da updateRoachHud), con comparsa e scomparsa
+     morbide; a piedi resta nascosto. Nessun pulsante: tap per
+     sparare, salita automatica da dietro, discesa solo se lo
+     scarafaggio muore. */
   #roachHud {
     position: fixed; z-index: 6; pointer-events: none;
     bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 12px);
     left: calc(env(safe-area-inset-left, 0px) + 10px);
     width: 104px; filter: drop-shadow(0 3px 7px rgba(0,0,0,.55));
+    opacity: 0; visibility: hidden;
+    transform: translateY(14px) scale(.94);
+    transition: opacity .45s ease, transform .45s ease,
+      filter .45s ease, visibility 0s linear .45s;
+  }
+  #roachHud.riding {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity .45s ease, transform .45s ease,
+      filter .45s ease, visibility 0s;
   }
   #roachHud svg { display: block; width: 100%; height: auto; position: relative; z-index: 0; }
   #roachHud svg.badgeFront { position: absolute; inset: 0; z-index: 2; }
@@ -251,20 +209,24 @@
   }
   #roachring { transition: stroke-dashoffset .3s ease, stroke .3s ease; }
   #roachHud.hp-low { animation: hudPulse .55s ease-in-out infinite alternate; }
-  @media (prefers-reduced-motion: reduce) { #roachHud.hp-low { animation: none; } }
-  #roachHud.dead { opacity: .72; filter: grayscale(.75) drop-shadow(0 3px 7px rgba(0,0,0,.55)); }
+  @media (prefers-reduced-motion: reduce) {
+    #roachHud { transition: none; }
+    #roachHud.hp-low { animation: none; }
+  }
+  #roachHud.dead.riding { opacity: .72; filter: grayscale(.75) drop-shadow(0 3px 7px rgba(0,0,0,.55)); }
   @media (orientation: portrait) {
     #roachHud { width: 96px; }
   }
   /* Intro cinematografica: niente HUD, solo la scena e il
      suggerimento per saltarla; gli HUD affiorano alla fine. */
-  #hud, #minimap, #stats, #weaponHud, #roachHud, #hint, #toast, #banner {
+  #hud, #minimap, #stats, #hint, #toast, #banner {
     transition: opacity .55s ease;
   }
   body.intro #hud, body.intro #minimap, body.intro #stats,
-  body.intro #weaponHud, body.intro #roachHud, body.intro #hint,
+  body.intro #roachHud, body.intro #hint,
   body.intro #toast, body.intro #banner {
-    opacity: 0 !important; pointer-events: none !important;
+    opacity: 0 !important; visibility: hidden !important;
+    pointer-events: none !important;
   }
   #introSkip {
     position: fixed; z-index: 6; pointer-events: none;
@@ -281,7 +243,7 @@
 </head>
 <body class="intro">
 <canvas id="scene"></canvas>
-<canvas id="minimap" width="264" height="264" aria-label="Minimappa: barile radioattivo, scarafaggio, raccoglibili e formiche intorno a te"></canvas>
+<canvas id="minimap" width="264" height="264" aria-label="Minimappa: barili radioattivi, cure e formiche intorno a te"></canvas>
 <div id="stats"><span id="wave">Ondata 1</span> &middot; <span id="kills">Formiche 0</span></div>
 <div id="toast" aria-live="polite"></div>
 <div id="hud" class="hp-ok" aria-label="Vita">
@@ -319,33 +281,7 @@
   </svg>
 </div>
 
-<div id="weaponHud" aria-label="Arma attuale: tieni premuto per scegliere">
-  <svg viewBox="0 0 96 108" role="img" aria-label="Medaglione armi">
-    <defs>
-      <radialGradient id="weaponBg" cx="38%" cy="30%" r="80%">
-        <stop offset="0%" stop-color="#46536b"/>
-        <stop offset="55%" stop-color="#232c3d"/>
-        <stop offset="100%" stop-color="#10151f"/>
-      </radialGradient>
-    </defs>
-    <circle cx="48" cy="46" r="33.5" fill="url(#weaponBg)"/>
-    <circle cx="48" cy="46" r="43" fill="none" stroke="url(#rim)" stroke-width="5"/>
-    <circle cx="48" cy="46" r="38.5" fill="none" stroke="rgba(10,12,10,.72)" stroke-width="7"/>
-    <circle id="weaponRing" cx="48" cy="46" r="38.5" fill="none" stroke="#ff2a12" stroke-width="7" stroke-linecap="round"
-            stroke-dasharray="241.9" stroke-dashoffset="0" transform="rotate(-90 48 46)"/>
-    <circle cx="48" cy="46" r="33.5" fill="none" stroke="#141512" stroke-width="2.4"/>
-  </svg>
-  <canvas id="weapon3d" aria-label="Arma attuale in 3D"></canvas>
-  <svg class="badgeFront" viewBox="0 0 96 108" aria-hidden="true">
-    <g transform="rotate(-2 48 93)">
-      <rect x="9" y="83" width="78" height="21" rx="9" fill="#15161a" stroke="#f2f2ee" stroke-width="2.4"/>
-      <text x="48" y="98.5" text-anchor="middle"
-            font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-            font-size="12.5" font-weight="900" fill="#ffffff"><tspan id="weaponName">LASER</tspan><tspan id="weaponAmmo" font-size="11.5"> &#8734;</tspan></text>
-    </g>
-  </svg>
-</div>
-<div id="roachHud" class="hp-ok" aria-label="Vita dello scarafaggio">
+<div id="roachHud" class="hp-ok" aria-label="Vita dello scarafaggio" aria-hidden="true">
   <svg viewBox="0 0 96 108" role="img" aria-label="Anello della vita dello scarafaggio">
     <defs>
       <radialGradient id="roachBg" cx="38%" cy="30%" r="80%">
@@ -371,15 +307,6 @@
             font-size="15" font-weight="900" fill="#ffffff">100</text>
     </g>
   </svg>
-</div>
-<div id="weaponWheel" aria-label="Ruota delle armi">
-  <div id="wheelRing">
-    <button class="wheelSlot" id="slotLaser" type="button"><span class="slotIcon">━</span>LASER<small id="ammoLaser">raggi dagli occhi &middot; &#8734;</small></button>
-    <button class="wheelSlot" id="slot9mm" type="button"><span class="slotIcon">●</span>9MM<small id="ammo9">proiettili veri</small></button>
-    <button class="wheelSlot" id="slotFucile" type="button"><span class="slotIcon">➤</span>FUCILE<small id="ammoFucile">lento e potente</small></button>
-    <button class="wheelSlot" id="slotFuoco" type="button"><span class="slotIcon">▲</span>LANCIAFIAMME<small id="ammoFuoco">getto continuo</small></button>
-    <div id="wheelHint">Trascina sull'arma e rilascia</div>
-  </div>
 </div>
 <div id="introSkip">Tocca per saltare</div>
 <div id="hint">Trascina per muoverti · Tocca per sparare · Sali da dietro la blatta</div>
@@ -1470,7 +1397,7 @@ function init() {
   // trasparente, largo quanto il piede, che si vede soprattutto
   // per tre cose: scurisce e satura il terreno bagnato sotto,
   // riflette la luce con una strisciata argentata irregolare
-  // (luna, lampo, laser, fiamme) e ha i bordi sfrangiati con
+  // (luna, lampo, laser) e ha i bordi sfrangiati con
   // le ondulazioni trasversali lasciate dalle onde del piede.
   // Quindi niente dischi: un nastro continuo costruito sul
   // percorso vero della lumaca, con sezione a cupola bassa e
@@ -1500,8 +1427,6 @@ function init() {
   });
   var slimeLaserPosU = { value: new THREE.Vector3() };
   var slimeLaserOnU = { value: 0 };
-  var slimeFirePosU = { value: new THREE.Vector3() };
-  var slimeFireOnU = { value: 0 };
   var slimeCenterU = { value: new THREE.Vector3() };
   var slimeHeroPosU = { value: new THREE.Vector3(1.4, 2.3, 1.6) };
   var slimeMesh = (function () {
@@ -1531,8 +1456,7 @@ function init() {
         uMoonDir: { value: lightDirVec }, // sole di giorno, luna di notte
         uGlintCol: glintColU, uSkyRef: skyRefU, uDay: dayU,
         uCenter: slimeCenterU, uHeroPos: slimeHeroPosU,
-        uLaserPos: slimeLaserPosU, uLaserOn: slimeLaserOnU,
-        uFirePos: slimeFirePosU, uFireOn: slimeFireOnU
+        uLaserPos: slimeLaserPosU, uLaserOn: slimeLaserOnU
       },
       vertexShader:
         "attribute vec4 aData; attribute vec2 aData2; attribute vec2 aDir;" +
@@ -1549,7 +1473,6 @@ function init() {
         "uniform vec3 uMoonDir; uniform vec3 uGlintCol; uniform vec3 uSkyRef;" +
         "uniform float uDay; uniform vec3 uCenter; uniform vec3 uHeroPos;" +
         "uniform vec3 uLaserPos; uniform float uLaserOn;" +
-        "uniform vec3 uFirePos; uniform float uFireOn;" +
         "varying vec3 vWp; varying vec2 vDir; varying float vU;" +
         "varying float vS; varying float vAge; varying float vSlope;" +
         "varying float vTail; varying float vHeadDist;" +
@@ -1636,12 +1559,6 @@ function init() {
         "   + pow(max(dot(n, Hl), 0.0), 14.0) * 0.09;" +
         " col += vec3(1.0, 0.13, 0.05) * sl2 * gloss * uLaserOn;" +
         " spec += sl2 * gloss * uLaserOn;" +
-        // riflesso del lanciafiamme
-        " vec3 Lf = normalize(uFirePos - vWp); vec3 Hfr = normalize(Lf + V);" +
-        " float sfr = pow(max(dot(n, Hfr), 0.0), 90.0) * 1.3" +
-        "   + pow(max(dot(n, Hfr), 0.0), 10.0) * 0.14;" +
-        " col += vec3(1.0, 0.45, 0.13) * sfr * gloss * uFireOn;" +
-        " spec += sfr * gloss * uFireOn;" +
         // microbolle nel gel fresco: puntini che brillano
         " vec2 bc = vec2(vS * 38.0, vU * 9.0); vec2 bid = floor(bc);" +
         " float bh = shash(bid);" +
@@ -2053,27 +1970,10 @@ function init() {
     });
   }
 
-  // ---------- Armi: medaglione HUD, ruota, proiettili 9mm ----------
-  // Due armi: "laser" (raggi rossi dagli occhi) e "9mm"
-  // (proiettili 3D del modello fornito, dagli occhi alla formica).
-  var weapon = "laser";
-  var weaponHudEl = document.getElementById("weaponHud");
-  var weaponWheelEl = document.getElementById("weaponWheel");
-  var weaponNameEl = document.getElementById("weaponName");
-  var weaponRingEl = document.getElementById("weaponRing");
-  var slotLaserEl = document.getElementById("slotLaser");
-  var slot9mmEl = document.getElementById("slot9mm");
-  var slotFucileEl = document.getElementById("slotFucile");
-  var slotFuocoEl = document.getElementById("slotFuoco");
-  var weaponAmmoEl = document.getElementById("weaponAmmo");
-
-  // Munizioni limitate: laser infinito (e la riserva sicura),
-  // 9mm e fucile a cartucce (due per volta, una per occhio),
-  // lanciafiamme a combustibile che si consuma col getto.
-  // Si ricarica raccogliendo nel prato (vedi raccoglibili).
-  var AMMO_START = { "9mm": 48, fucile: 16, fuoco: 100 };
-  var AMMO_MAX = { "9mm": 120, fucile: 48, fuoco: 100 };
-  var ammo = { "9mm": AMMO_START["9mm"], fucile: AMMO_START.fucile, fuoco: AMMO_START.fuoco };
+  // ---------- Laser infinito + avvisi ----------
+  // Niente ruota delle armi e niente HUD armi: resta solo il
+  // laser infinito dagli occhi, senza indicatore. Tap per
+  // sparare, dito fermo tenuto per il fuoco continuo.
   var toastEl = document.getElementById("toast");
   var toastTimer = null;
   function showToast(msg) {
@@ -2095,296 +1995,6 @@ function init() {
       o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.18);
     });
   }
-  function emptyClick() {
-    if (!audioCtx) return;
-    var t = audioCtx.currentTime;
-    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = "square";
-    o.frequency.setValueAtTime(190, t);
-    g.gain.setValueAtTime(0.04, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(t); o.stop(t + 0.07);
-  }
-  // Contatore nel medaglione (nome + colpi, anello = frazione
-  // rimasta) e nella ruota delle armi.
-  function updateAmmoHud() {
-    var frac = 1, label = " \u221E", low = false, empty = false;
-    if (weapon === "9mm" || weapon === "fucile") {
-      frac = ammo[weapon] / AMMO_MAX[weapon];
-      label = " " + ammo[weapon];
-      empty = ammo[weapon] < 2;
-      low = !empty && ammo[weapon] <= AMMO_MAX[weapon] * 0.18;
-    } else if (weapon === "fuoco") {
-      frac = ammo.fuoco / AMMO_MAX.fuoco;
-      label = " " + Math.ceil(ammo.fuoco) + "%";
-      empty = ammo.fuoco <= 0;
-      low = !empty && ammo.fuoco <= 22;
-    }
-    weaponAmmoEl.textContent = label;
-    weaponAmmoEl.setAttribute("fill", empty ? "#ff5340" : (low ? "#ffc93c" : "#ffffff"));
-    weaponRingEl.style.strokeDashoffset = (241.9 * (1 - Math.max(0, Math.min(1, frac)))).toFixed(1);
-    document.getElementById("ammo9").textContent =
-      ammo["9mm"] + " colpi" + (ammo["9mm"] < 2 ? " · finiti" : "");
-    document.getElementById("ammoFucile").textContent =
-      ammo.fucile + " colpi" + (ammo.fucile < 2 ? " · finiti" : "");
-    document.getElementById("ammoFuoco").textContent =
-      "combustibile " + Math.ceil(ammo.fuoco) + "%";
-  }
-  // Arma scarica: click, avviso e ritorno al laser infinito.
-  function emptyWeapon(w) {
-    emptyClick();
-    showToast(w === "fuoco" ? "Combustibile finito · laser"
-      : (w === "9mm" ? "9MM finiti · laser" : "Fucile finito · laser"));
-    setWeapon("laser");
-  }
-
-  // Bounding box vera anche con posizioni quantizzate (int16
-  // normalizzate): Box3 le leggerebbe grezze, scatola enorme.
-  function denormBox(src) {
-    src.updateMatrixWorld(true);
-    var box = new THREE.Box3();
-    var p = new THREE.Vector3();
-    src.traverse(function (o) {
-      if (!o.isMesh) return;
-      var attr = o.geometry.attributes.position;
-      var f = 1;
-      if (attr.normalized) {
-        f = attr.array instanceof Int16Array ? 1 / 32767
-          : attr.array instanceof Uint16Array ? 1 / 65535
-          : attr.array instanceof Int8Array ? 1 / 127 : 1 / 255;
-      }
-      for (var i = 0; i < attr.count; i++) {
-        p.set(attr.getX(i) * f, attr.getY(i) * f, attr.getZ(i) * f)
-          .applyMatrix4(o.matrixWorld);
-        box.expandByPoint(p);
-      }
-    });
-    return box;
-  }
-  // Modello centrato all'origine e scalato a lunghezza data.
-  function normalizedModel(src, len) {
-    var box = denormBox(src);
-    var center = box.getCenter(new THREE.Vector3());
-    var size = box.getSize(new THREE.Vector3());
-    var maxDim = Math.max(size.x, size.y, size.z) || 1;
-    var inner = src.clone(true);
-    inner.position.set(-center.x, -center.y, -center.z);
-    var norm = new THREE.Group();
-    norm.add(inner);
-    norm.scale.setScalar(len / maxDim);
-    var holder = new THREE.Group();
-    holder.add(norm);
-    return holder;
-  }
-
-  // Medaglione armi: renderer suo, come quello della vita.
-  // Dentro, l'arma attuale in 3D che esce dal contorno.
-  var weaponRenderer = null, weaponScene = null, weaponCam = null;
-  var weaponLaserView = null, weaponBulletView = null, weaponRifleView = null, weaponFireView = null, weaponViewGroup = null;
-  (function () {
-    var cv = document.getElementById("weapon3d");
-    try {
-      weaponRenderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true });
-    } catch (e) { weaponRenderer = null; return; }
-    weaponRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    weaponRenderer.setSize(128, 128, false);
-    weaponRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-    weaponRenderer.toneMappingExposure = 1.3;
-    weaponScene = new THREE.Scene();
-    weaponScene.add(new THREE.HemisphereLight(0xbdd0ee, 0x2a3d2a, 1.5));
-    var wMoon = new THREE.DirectionalLight(0xdfe9ff, 2.6);
-    wMoon.position.set(-1.6, 2.6, -2.2);
-    weaponScene.add(wMoon);
-    var wFill = new THREE.PointLight(0xffd9a0, 6, 8, 1.8);
-    wFill.position.set(0.7, 0.95, -2.0);
-    weaponScene.add(wFill);
-    weaponCam = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
-    weaponCam.position.set(0, 0.25, -3.1);
-    weaponCam.lookAt(0, 0, 0);
-    weaponViewGroup = new THREE.Group();
-    weaponScene.add(weaponViewGroup);
-    // Raggio laser in diagonale, rosso saturo
-    var beamGeoW = new THREE.CylinderGeometry(0.014, 0.014, 0.85, 12, 1, false);
-    weaponLaserView = new THREE.Group();
-    [-0.16, 0.16].forEach(function (off) {
-      var ray = new THREE.Mesh(beamGeoW, new THREE.MeshBasicMaterial({
-        color: 0xff1604, toneMapped: false
-      }));
-      ray.position.set(off, 0, 0);
-      weaponLaserView.add(ray);
-    });
-    weaponLaserView.rotation.z = Math.PI / 3.4;
-    weaponLaserView.position.set(0.08, 0.04, 0);
-    weaponViewGroup.add(weaponLaserView);
-    // Proiettile 9mm del modello fornito
-    var wLoader = new THREE.GLTFLoader();
-    if (window.MeshoptDecoder) wLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    wLoader.load("assets/asset8.glb", function (gltf) {
-      weaponBulletView = normalizedModel(gltf.scene, 1.55);
-      weaponBulletView.rotation.z = -Math.PI / 3.2; // punta in alto a destra
-      weaponBulletView.visible = weapon === "9mm";
-      weaponViewGroup.add(weaponBulletView);
-    }, undefined, function () { /* medaglione senza proiettile */ });
-    var wLoader2 = new THREE.GLTFLoader();
-    if (window.MeshoptDecoder) wLoader2.setMeshoptDecoder(window.MeshoptDecoder);
-    wLoader2.load("assets/asset9.glb", function (gltf) {
-      // Cartuccia lunga da fucile, asse +X con punta a +X
-      weaponRifleView = normalizedModel(gltf.scene, 1.6);
-      weaponRifleView.rotation.z = Math.PI / 3.4;
-      weaponRifleView.visible = weapon === "fucile";
-      weaponViewGroup.add(weaponRifleView);
-    }, undefined, function () { /* medaglione senza fucile */ });
-    // Le fiamme del medaglione nascono alla prima selezione
-    // (vedi setWeapon): qui gli shader del getto non esistono
-    // ancora e three userebbe il suo fragment rosso di default.
-  })();
-  function setWeapon(w) {
-    weapon = w;
-    weaponNameEl.textContent = w === "9mm" ? "9MM" : (w === "fucile" ? "FUCILE" : (w === "fuoco" ? "FIAMME" : "LASER"));
-    weaponRingEl.setAttribute("stroke",
-      w === "9mm" ? "#f2c14e" : (w === "fucile" ? "#e0a458" : (w === "fuoco" ? "#ff7a26" : "#ff2a12")));
-    if (w === "fuoco" && !weaponFireView && weaponViewGroup) {
-      // Stesso getto del gioco, in verticale come una vampata
-      // che sale dal contorno del medaglione.
-      weaponFireView = makeFireJet(4.2);
-      weaponFireView.holder.scale.set(0.44, 1.0, 0.44);
-      weaponFireView.holder.position.y = -0.66;
-      weaponViewGroup.add(weaponFireView.holder);
-    }
-    if (weaponLaserView) weaponLaserView.visible = w === "laser";
-    if (weaponBulletView) weaponBulletView.visible = w === "9mm";
-    if (weaponRifleView) weaponRifleView.visible = w === "fucile";
-    if (weaponFireView) weaponFireView.holder.visible = w === "fuoco";
-    wheelHighlight(w);
-    updateAmmoHud();
-  }
-  setWeapon("laser");
-
-  // Ruota delle armi: premi il medaglione, trascina sull'arma e
-  // rilascia per scegliere; un tocco secco la lascia aperta e poi
-  // tocchi l'arma. Il tocco sul medaglione non muove la lumaca.
-  var wheelDrag = null; // {id, ox, oy, moved, highlight, wasOpen}
-  function wheelShow(show) {
-    weaponWheelEl.classList.toggle("show", show);
-    if (show) wheelHighlight(weapon);
-  }
-  function wheelHighlight(w) {
-    slotLaserEl.classList.toggle("sel", w === "laser");
-    slot9mmEl.classList.toggle("sel", w === "9mm");
-    slotFucileEl.classList.toggle("sel", w === "fucile");
-    slotFuocoEl.classList.toggle("sel", w === "fuoco");
-  }
-  weaponHudEl.addEventListener("pointerdown", function (e) {
-    e.preventDefault(); e.stopPropagation();
-    ensureAudio();
-    wheelDrag = {
-      id: e.pointerId, ox: e.clientX, oy: e.clientY,
-      moved: false, highlight: weapon,
-      wasOpen: weaponWheelEl.classList.contains("show")
-    };
-    wheelShow(true);
-    try { weaponHudEl.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
-  }, { passive: false });
-  window.addEventListener("pointermove", function (e) {
-    if (!wheelDrag || e.pointerId !== wheelDrag.id) return;
-    var dx = e.clientX - wheelDrag.ox;
-    var dy = e.clientY - wheelDrag.oy;
-    if (Math.hypot(dx, dy) > 26) {
-      wheelDrag.moved = true;
-      wheelDrag.highlight = (Math.abs(dy) > Math.abs(dx))
-        ? (dy < 0 ? "fucile" : "fuoco") : (dx > 0 ? "9mm" : "laser");
-      wheelHighlight(wheelDrag.highlight);
-    }
-  }, { passive: false });
-  window.addEventListener("pointerup", function (e) {
-    if (!wheelDrag || e.pointerId !== wheelDrag.id) return;
-    var wd = wheelDrag; wheelDrag = null;
-    if (wd.moved) { setWeapon(wd.highlight); wheelShow(false); }
-    else if (wd.wasOpen) wheelShow(false); // secondo tocco: chiudi
-    // tocco secco: la ruota resta aperta, tocchi l'arma
-  });
-  window.addEventListener("pointercancel", function (e) {
-    if (wheelDrag && e.pointerId === wheelDrag.id) { wheelDrag = null; wheelShow(false); }
-  });
-  slotLaserEl.addEventListener("pointerdown", function (e) {
-    e.preventDefault(); e.stopPropagation(); setWeapon("laser"); wheelShow(false);
-  }, { passive: false });
-  slot9mmEl.addEventListener("pointerdown", function (e) {
-    e.preventDefault(); e.stopPropagation(); setWeapon("9mm"); wheelShow(false);
-  }, { passive: false });
-  slotFucileEl.addEventListener("pointerdown", function (e) {
-    e.preventDefault(); e.stopPropagation(); setWeapon("fucile"); wheelShow(false);
-  }, { passive: false });
-  slotFuocoEl.addEventListener("pointerdown", function (e) {
-    e.preventDefault(); e.stopPropagation(); setWeapon("fuoco"); wheelShow(false);
-  }, { passive: false });
-  weaponWheelEl.addEventListener("pointerdown", function (e) {
-    if (e.target === weaponWheelEl) { e.preventDefault(); wheelShow(false); }
-  }, { passive: false });
-
-  // Proiettili in volo: pool di modelli veri. Sempre due
-  // simultanei, uno da ciascun occhio, verso la formica davanti.
-  // 9mm: piccoli e rapidi, danno 1 ciascuno. Fucile: cartuccia
-  // lunga, danno 2 ciascuno, cadenza lenta (vedi frame).
-  var bullets = [];
-  function loadBulletPool(file, len, axis, dmg, speed) {
-    var bLoader = new THREE.GLTFLoader();
-    if (window.MeshoptDecoder) bLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    bLoader.load(file, function (gltf) {
-      for (var i = 0; i < 12; i++) {
-        var m = normalizedModel(gltf.scene, len);
-        if (dmg === 2) {
-          // Scia luminosa discreta dietro la cartuccia del fucile,
-          // cosi si segue in volo di notte. Asse del modello +X.
-          var trailGeo = new THREE.CylinderGeometry(0.014, 0.002, 0.55, 8, 1, true);
-          trailGeo.rotateZ(Math.PI / 2); // asse Y -> X
-          var trail = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({
-            color: 0xff7a26, transparent: true, opacity: 0.4,
-            toneMapped: false, blending: THREE.AdditiveBlending,
-            depthWrite: false, fog: false, side: THREE.DoubleSide
-          }));
-          trail.position.x = -0.42;
-          trail.frustumCulled = false;
-          m.add(trail);
-        }
-        m.visible = false;
-        m.traverse(function (o) { o.frustumCulled = false; });
-        scene.add(m);
-        bullets.push({
-          mesh: m, active: false, target: null, axis: axis,
-          dmg: dmg, speed: speed,
-          vx: 0, vy: 0, vz: 0, traveled: 0, dist: 0
-        });
-      }
-    }, undefined, function () { /* senza modello non spara */ });
-  }
-  loadBulletPool("assets/asset10.glb", 0.15, new THREE.Vector3(0, 0, 1), 1, 15);
-  loadBulletPool("assets/asset11.glb", 0.34, new THREE.Vector3(1, 0, 0), 2, 11);
-  var _bFrom = new THREE.Vector3(), _bTo = new THREE.Vector3(), _bDir = new THREE.Vector3();
-  function fireBullets(target, dist, dmgWanted) {
-    if (eyeAnchors.length < 2) return;
-    _bTo.set(
-      snailRoot.position.x + Math.sin(aimYaw) * dist, 0.17,
-      snailRoot.position.z - Math.cos(aimYaw) * dist);
-    for (var eye = 0; eye < 2; eye++) {
-      var b = null;
-      for (var i = 0; i < bullets.length; i++) {
-        if (!bullets[i].active && bullets[i].dmg === dmgWanted) { b = bullets[i]; break; }
-      }
-      if (!b) continue;
-      eyeAnchors[eye].getWorldPosition(_bFrom);
-      _bDir.subVectors(_bTo, _bFrom).normalize();
-      b.mesh.position.copy(_bFrom);
-      b.mesh.quaternion.setFromUnitVectors(b.axis, _bDir);
-      b.vx = _bDir.x * b.speed; b.vy = _bDir.y * b.speed; b.vz = _bDir.z * b.speed;
-      b.traveled = 0;
-      b.dist = _bFrom.distanceTo(_bTo);
-      b.target = target;
-      b.active = true;
-      b.mesh.visible = true;
-    }
-  }
   function damageAnt(target, dmg) {
     if (!target || target.state !== "alive") return;
     target.hp -= dmg;
@@ -2401,47 +2011,18 @@ function init() {
       if (Math.random() < 0.07) spawnDrop(target.x, target.z); // caduta rara
     }
   }
-  function updateBullets(dt) {
-    bullets.forEach(function (b) {
-      if (!b.active) return;
-      b.vy -= 2.2 * dt; // filo di gravita sulla traiettoria
-      var step = Math.hypot(b.vx, b.vy, b.vz) * dt;
-      b.mesh.position.x += b.vx * dt;
-      b.mesh.position.y += b.vy * dt;
-      b.mesh.position.z += b.vz * dt;
-      b.traveled += step;
-      _bDir.set(b.vx, b.vy, b.vz).normalize();
-      b.mesh.quaternion.setFromUnitVectors(b.axis, _bDir);
-      if (b.traveled >= b.dist || b.mesh.position.y <= 0.02) {
-        b.active = false;
-        b.mesh.visible = false;
-        if (b.traveled >= b.dist - 0.05) {
-          explode(b.mesh.position, b.dmg === 2 ? 0.6 : 0.42);
-          damageAnt(b.target, b.dmg);
-        }
-        b.target = null;
-      }
-    });
-  }
 
   // ---------- Raccoglibili nel prato + minimappa ----------
-  // Pochi, radi e ben distanziati, mai a mucchi: compaiono solo
-  // per cio che manca davvero (niente munizioni per un'arma gia
-  // al pieno, niente vita a vita piena, niente combustibile se
-  // la tanica e piena) e si diradano appena arrivi al pieno.
-  // Con tutto pieno nel prato non c'e quasi niente. Quelli
-  // troppo lontani si riciclano lontano e distanziati dagli
-  // altri; raramente uno cade da una formica uccisa.
-  // Sulla minimappa ogni tipo ha il suo colore e la sua forma;
-  // "scudo" e gia previsto nel registro per il futuro.
+  // Solo vita: cassette mediche, poche, rade e ben distanziate,
+  // mai a mucchi. Compaiono solo se la vita non e piena e si
+  // diradano appena torni al pieno; a vita piena nel prato non
+  // c'e niente da raccogliere. Quelle troppo lontane si
+  // riciclano lontano e distanziate dalle altre; raramente una
+  // cade da una formica uccisa.
   var PICKUP_TYPES = {
-    ammo9:  { color: 0xf2c14e, css: "#f2c14e", shape: "dot" },
-    fucile: { color: 0xe08a3c, css: "#e08a3c", shape: "dot" },
-    fuel:   { color: 0xff5a26, css: "#ff5a26", shape: "diamond" },
-    vita:   { color: 0x7ee06b, css: "#7ee06b", shape: "cross" },
-    scudo:  { color: 0x59d7ff, css: "#59d7ff", shape: "hex" } // futuro
+    vita: { color: 0x7ee06b, css: "#7ee06b" }
   };
-  var PICKUP_MAX_AMBIENT = 5; // tetto massimo, e solo se manca qualcosa
+  var PICKUP_MAX_AMBIENT = 2; // tetto massimo, e solo se manca vita
   var PICKUP_MIN_GAP = 7.5;   // distanza minima tra raccoglibili
   var pickups = [];
   function stdMat(color, rough, metal, emissive, ei) {
@@ -2451,10 +2032,8 @@ function init() {
     });
   }
   var pkMats = {
-    olive: stdMat(0x4a5538, 0.62, 0.25), oliveDark: stdMat(0x39422c, 0.7, 0.2),
-    brass: stdMat(0xc9a24a, 0.32, 0.85), copper: stdMat(0xb06a3a, 0.38, 0.8),
-    shellRed: stdMat(0x9e2a1e, 0.5, 0.05), canRed: stdMat(0xa8321f, 0.45, 0.35),
-    canDark: stdMat(0x6e2013, 0.55, 0.3), white: stdMat(0xe8e6da, 0.55, 0),
+    oliveDark: stdMat(0x39422c, 0.7, 0.2),
+    white: stdMat(0xe8e6da, 0.55, 0),
     crossRed: stdMat(0xc22e22, 0.5, 0, 0x5a0f08, 0.55)
   };
   function pkBox(w, h, d, mat, x, y, z) {
@@ -2463,71 +2042,16 @@ function init() {
     m.frustumCulled = false;
     return m;
   }
-  function pkCyl(r0, r1, h, mat, x, y, z) {
-    var m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 14), mat);
-    m.position.set(x || 0, y || 0, z || 0);
-    m.frustumCulled = false;
-    return m;
-  }
-  // Cartuccia 9mm in piedi: bossolo ottone + palla rame
-  function cartridge9() {
-    var g = new THREE.Group();
-    g.add(pkCyl(0.032, 0.034, 0.11, pkMats.brass, 0, 0.055, 0));
-    var tip = new THREE.Mesh(new THREE.SphereGeometry(0.031, 12, 8), pkMats.copper);
-    tip.scale.set(1, 1.5, 1); tip.position.y = 0.135; tip.frustumCulled = false;
-    g.add(tip);
-    return g;
-  }
-  // Cartuccia da fucile sdraiata: tubo rosso + fondello ottone
-  function cartridgeRifle() {
-    var g = new THREE.Group();
-    var tube = pkCyl(0.036, 0.036, 0.19, pkMats.shellRed, 0, 0, 0);
-    tube.rotation.z = Math.PI / 2;
-    var base = pkCyl(0.039, 0.039, 0.05, pkMats.brass, -0.115, 0, 0);
-    base.rotation.z = Math.PI / 2;
-    g.add(tube); g.add(base);
-    return g;
-  }
   function makePickupModel(type) {
+    // Cassetta medica bianca con croce rossa sopra e davanti
     var g = new THREE.Group();
-    var accent = stdMat(PICKUP_TYPES[type].color, 0.45, 0.1,
-      PICKUP_TYPES[type].color, 0.38);
-    if (type === "ammo9" || type === "fucile") {
-      // cassetta munizioni militare con fascia colorata
-      var w = type === "fucile" ? 0.46 : 0.36;
-      g.add(pkBox(w, 0.19, 0.26, pkMats.olive, 0, 0, 0));
-      g.add(pkBox(w + 0.03, 0.055, 0.29, pkMats.oliveDark, 0, 0.12, 0)); // coperchio
-      g.add(pkBox(w + 0.012, 0.05, 0.272, accent, 0, 0.015, 0));        // fascia
-      g.add(pkBox(0.09, 0.07, 0.02, pkMats.oliveDark, 0, 0.06, 0.14));  // chiusura
-      if (type === "ammo9") {
-        [-0.1, 0, 0.1].forEach(function (x) {
-          var c = cartridge9(); c.position.set(x, 0.15, 0); g.add(c);
-        });
-      } else {
-        [-0.07, 0.07].forEach(function (z) {
-          var c = cartridgeRifle(); c.position.set(0, 0.185, z); g.add(c);
-        });
-      }
-    } else if (type === "fuel") {
-      // tanica di combustibile con maniglia e tappo
-      g.add(pkBox(0.3, 0.38, 0.17, pkMats.canRed, 0, 0, 0));
-      g.add(pkBox(0.32, 0.05, 0.19, pkMats.canDark, 0, -0.17, 0));
-      g.add(pkBox(0.2, 0.045, 0.06, pkMats.canDark, -0.02, 0.245, 0)); // maniglia
-      g.add(pkBox(0.045, 0.07, 0.06, pkMats.canDark, -0.105, 0.21, 0));
-      g.add(pkBox(0.045, 0.07, 0.06, pkMats.canDark, 0.065, 0.21, 0));
-      var cap = pkCyl(0.045, 0.045, 0.06, accent, 0.11, 0.21, 0);
-      g.add(cap);
-      g.add(pkBox(0.2, 0.16, 0.012, accent, 0, -0.02, 0.092)); // etichetta
-    } else if (type === "vita") {
-      // cassetta medica bianca con croce rossa sopra e davanti
-      g.add(pkBox(0.38, 0.24, 0.28, pkMats.white, 0, 0, 0));
-      g.add(pkBox(0.4, 0.05, 0.3, pkMats.white, 0, 0.145, 0));
-      g.add(pkBox(0.2, 0.02, 0.065, pkMats.crossRed, 0, 0.18, 0));
-      g.add(pkBox(0.065, 0.02, 0.2, pkMats.crossRed, 0, 0.18, 0));
-      g.add(pkBox(0.17, 0.055, 0.015, pkMats.crossRed, 0, 0, 0.145));
-      g.add(pkBox(0.055, 0.17, 0.015, pkMats.crossRed, 0, 0, 0.145));
-      g.add(pkBox(0.16, 0.04, 0.05, pkMats.oliveDark, 0, 0.2, -0.09)); // maniglia
-    }
+    g.add(pkBox(0.38, 0.24, 0.28, pkMats.white, 0, 0, 0));
+    g.add(pkBox(0.4, 0.05, 0.3, pkMats.white, 0, 0.145, 0));
+    g.add(pkBox(0.2, 0.02, 0.065, pkMats.crossRed, 0, 0.18, 0));
+    g.add(pkBox(0.065, 0.02, 0.2, pkMats.crossRed, 0, 0.18, 0));
+    g.add(pkBox(0.17, 0.055, 0.015, pkMats.crossRed, 0, 0, 0.145));
+    g.add(pkBox(0.055, 0.17, 0.015, pkMats.crossRed, 0, 0, 0.145));
+    g.add(pkBox(0.16, 0.04, 0.05, pkMats.oliveDark, 0, 0.2, -0.09)); // maniglia
     g.traverse(function (o) { o.frustumCulled = false; });
     return g;
   }
@@ -2577,31 +2101,26 @@ function init() {
     slot.group.position.set(x, 0.32, z);
     slot.group.visible = true;
   }
-  // Quanto manca di ogni tipo, 0 = pieno (non deve comparire
-  // niente), 1 = vuoto. La vita raccoglibile cura solo la lumaca.
+  // Quanta vita manca, 0 = piena (non deve comparire niente),
+  // 1 = vuota. La cassetta medica cura solo la lumaca.
   function pickupNeed(type) {
-    if (type === "ammo9") return 1 - ammo["9mm"] / AMMO_MAX["9mm"];
-    if (type === "fucile") return 1 - ammo.fucile / AMMO_MAX.fucile;
-    if (type === "fuel") return 1 - ammo.fuoco / AMMO_MAX.fuoco;
     if (type === "vita") return 1 - (typeof hp === "number" ? hp : 100) / 100;
     return 0;
   }
-  // Quanti raccoglibili ambientali servono adesso: zero se e
-  // tutto pieno, pochi se manca poco, fino a cinque se manca
-  // tutto. Mai mucchi ripetuti in giro.
+  // Quante cassette ambientali servono adesso: zero a vita
+  // piena, una se manca poco, due se manca tanto.
   function desiredAmbient() {
     var total = 0;
-    ["ammo9", "fucile", "fuel", "vita"].forEach(function (type) {
+    ["vita"].forEach(function (type) {
       var need = pickupNeed(type);
       if (need > 0.001) total += 0.6 + need * 1.6;
     });
     return Math.min(PICKUP_MAX_AMBIENT, Math.round(total));
   }
-  // Tipo a sorte solo tra quelli che mancano, pesato sull'urgenza,
-  // mai piu di due dello stesso tipo in giro (niente ripetuti)
+  // Solo vita, e solo se manca: mai piu di due cassette in giro
   function pickPickupType() {
     var w = [], tot = 0;
-    ["ammo9", "fucile", "fuel", "vita"].forEach(function (type) {
+    ["vita"].forEach(function (type) {
       var need = pickupNeed(type);
       if (need <= 0.001) return; // pieno: non compare
       var same = 0;
@@ -2650,8 +2169,8 @@ function init() {
       s.active = false; s.leaving = false; s.group.visible = false;
     });
     pickupSpawnTimer = 3;
-    // All'inizio solo cio che manca davvero, lontano e distanziato:
-    // con tutto pieno non compare quasi niente.
+    // All'inizio solo se manca vita, lontano e distanziato:
+    // a vita piena non compare niente.
     var want = Math.min(3, desiredAmbient());
     for (var idx = 0; idx < want; idx++) {
       var type = pickPickupType();
@@ -2682,29 +2201,14 @@ function init() {
     }
   }
   function canCollect(type) {
-    // La vita raccoglibile cura solo la lumaca, mai lo scarafaggio.
-    if (type === "vita") return hp < 100;
-    if (type === "ammo9") return ammo["9mm"] < AMMO_MAX["9mm"];
-    if (type === "fucile") return ammo.fucile < AMMO_MAX.fucile;
-    if (type === "fuel") return ammo.fuoco < AMMO_MAX.fuoco;
-    return true;
+    // La cassetta medica cura solo la lumaca, mai lo scarafaggio.
+    return type === "vita" && hp < 100;
   }
   function collectPickup(slot, sx, sz) {
     var type = slot.type, msg = "";
-    if (type === "vita") {
-      var healed = Math.min(30, 100 - hp);
-      hp += healed; msg = "+" + Math.round(healed) + " vita";
-      updateHud();
-    } else if (type === "ammo9") {
-      ammo["9mm"] = Math.min(AMMO_MAX["9mm"], ammo["9mm"] + 24);
-      msg = "+24 colpi 9MM"; updateAmmoHud();
-    } else if (type === "fucile") {
-      ammo.fucile = Math.min(AMMO_MAX.fucile, ammo.fucile + 8);
-      msg = "+8 colpi fucile"; updateAmmoHud();
-    } else if (type === "fuel") {
-      ammo.fuoco = Math.min(AMMO_MAX.fuoco, ammo.fuoco + 50);
-      msg = "+50% combustibile"; updateAmmoHud();
-    }
+    var healed = Math.min(30, 100 - hp);
+    hp += healed; msg = "+" + Math.round(healed) + " vita";
+    updateHud();
     _v3.set(slot.x, 0.4, slot.z);
     burst(_v3, PICKUP_TYPES[type].color, 18, 1.5, 2.1);
     pickupSound();
@@ -2722,7 +2226,7 @@ function init() {
       if (!s.active) continue;
       var dx = s.x - sx, dz = s.z - sz;
       var dist = Math.hypot(dx, dz);
-      // Arrivato al pieno di quel tipo: si dirada e sparisce
+      // Vita tornata piena: si dirada e sparisce
       // (rimpicciolendo piano, niente pop), finche sei pieno
       // non ricompare.
       if (!s.leaving && !canCollect(s.type)) s.leaving = true;
@@ -2766,7 +2270,7 @@ function init() {
         collectPickup(s, sx, sz);
       }
     }
-    // Troppi rispetto a cio che manca: via il piu lontano, uno
+    // Troppe rispetto alla vita che manca: via la piu lontana, una
     // alla volta. Pochi: ne arriva uno nuovo lontano, ogni tanto.
     if (ambientActive > desired && farthest) {
       farthest.leaving = true;
@@ -2841,26 +2345,6 @@ function init() {
       if (p[2] > MAP_RANGE) return;
       ctx.beginPath(); ctx.arc(p[0], p[1], 3.4, 0, Math.PI * 2); ctx.fill();
     });
-    // scarafaggio: rombo ambrato con anello bianco, agganciato al
-    // bordo se lontano (e la tua cavalcatura: non perderla)
-    if (typeof car !== "undefined" && car.group) {
-      var cp = toMap(car.x, car.z);
-      var cpx = cp[0], cpy = cp[1];
-      if (cp[2] > MAP_RANGE) {
-        var cvx = cpx - c, cvy = cpy - c, cvl = Math.hypot(cvx, cvy) || 1;
-        cpx = c + cvx / cvl * (R - 12);
-        cpy = c + cvy / cvl * (R - 12);
-      }
-      ctx.fillStyle = car.dead ? "rgba(150,150,150,0.85)" : "#e08a3c";
-      ctx.beginPath();
-      ctx.moveTo(cpx, cpy - 8); ctx.lineTo(cpx + 6, cpy);
-      ctx.lineTo(cpx, cpy + 8); ctx.lineTo(cpx - 6, cpy);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.8;
-      ctx.stroke();
-      ctx.fillStyle = "rgba(40,20,8,0.9)";
-      ctx.beginPath(); ctx.arc(cpx, cpy, 2.2, 0, Math.PI * 2); ctx.fill();
-    }
     // barile radioattivo: cerchio verde con trefoil, agganciato
     // al bordo se lontano (punto di riferimento nel prato)
     {
@@ -2899,7 +2383,7 @@ function init() {
       ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(sp2[0], sp2[1], 4.5, 0, Math.PI * 2); ctx.stroke();
     });
-    // raccoglibili: pochi punti, colore e forma per tipo
+    // cure: croci verdi, agganciate al bordo se lontane
     pickups.forEach(function (s) {
       if (!s.active || s.leaving) return;
       var def = PICKUP_TYPES[s.type];
@@ -2916,27 +2400,8 @@ function init() {
       ctx.globalAlpha *= 0.28 + pulse * 0.2;
       ctx.beginPath(); ctx.arc(px, py, 10 + pulse * 3, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = far ? 0.9 : 1;
-      if (def.shape === "cross") {
-        ctx.fillRect(px - 6.5, py - 2.2, 13, 4.4);
-        ctx.fillRect(px - 2.2, py - 6.5, 4.4, 13);
-      } else if (def.shape === "diamond") {
-        ctx.beginPath();
-        ctx.moveTo(px, py - 7); ctx.lineTo(px + 5.5, py);
-        ctx.lineTo(px, py + 7); ctx.lineTo(px - 5.5, py);
-        ctx.closePath(); ctx.fill();
-      } else if (def.shape === "hex") {
-        ctx.beginPath();
-        for (var k = 0; k < 6; k++) {
-          var ha = k * Math.PI / 3 + Math.PI / 6;
-          var hx = px + Math.cos(ha) * 6.5, hy = py + Math.sin(ha) * 6.5;
-          if (k === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
-        }
-        ctx.closePath(); ctx.fill();
-      } else {
-        ctx.beginPath(); ctx.arc(px, py, 5.6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.9)";
-        ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
-      }
+      ctx.fillRect(px - 6.5, py - 2.2, 13, 4.4);
+      ctx.fillRect(px - 2.2, py - 6.5, 4.4, 13);
       if (far) {
         ctx.strokeStyle = def.css; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.arc(px, py, 8.6, 0, Math.PI * 2); ctx.stroke();
@@ -3021,7 +2486,7 @@ function init() {
   // Flash, palla di fuoco, scintille, onda a terra, fumo e luce
   // dinamica sul prato: texture procedurali (niente modelli di
   // scintille), dimensione in scala con la formica (corpo ~0,56).
-  // Impatto laser/proiettile: esplosione piccola; formica uccisa:
+  // Impatto laser: esplosione piccola; formica uccisa:
   // esplosione piena, soddisfacente ma non enorme.
   function puffTexture(hot) {
     var c = document.createElement("canvas"); c.width = c.height = 256;
@@ -3249,471 +2714,20 @@ function init() {
     }
   }
 
-  // ---------- Lanciafiamme (getto shader, niente modello) ----------
-  // Il vecchio modello era un insieme di sfere: si vedevano
-  // chiaramente i cerchi. Ora il corpo del getto sono fiamme
-  // vere: flipbook fotografico "Flamethrower 07 - Side" di
-  // Ammar Khan / CGHEVEN, licenza CC0 (nessun credito
-  // richiesto; fonte: cgheven.com), ritagliato in un atlante
-  // WebP. Tre piani incrociati lungo l'asse del
-  // getto lo riproducono sfasati di un terzo di ciclo e con
-  // dissolvenza agli estremi, cosi le vampate si fondono in un
-  // getto continuo senza ripetizioni visibili. Sotto, un cono
-  // shader a rumore turbolento a bassa intensita tiene insieme
-  // il nucleo luminoso vicino agli occhi. In piu fumo scuro che
-  // sale dalla punta, scintille incandescenti e luce calda
-  // tremolante sul prato bagnato (e nelle pozzanghere, via
-  // fireLight). Due getti, uno per occhio, convergenti sulla
-  // formica davanti; portata e durata come prima.
-  var flameGeoCache = null;
-  function flameGeometry() {
-    if (flameGeoCache) return flameGeoCache;
-    // Profilo del getto: stretto all'occhio, si allarga, poi si
-    // assottiglia in punta. y = 0 alla base, 1 alla punta,
-    // raggio massimo 0,5 (la larghezza la decide la scala).
-    var prof = [
-      [0.020, 0.00], [0.100, 0.04], [0.190, 0.10], [0.300, 0.20],
-      [0.410, 0.35], [0.490, 0.52], [0.500, 0.68], [0.430, 0.82],
-      [0.300, 0.92], [0.150, 0.98], [0.020, 1.00]
-    ];
-    var pts = prof.map(function (p) { return new THREE.Vector2(p[0], p[1]); });
-    flameGeoCache = new THREE.LatheGeometry(pts, 40);
-    return flameGeoCache;
-  }
-  var FLAME_VERT =
-    "uniform float uTime; uniform float uSeed;" +
-    "varying float vT; varying vec3 vLocal;" +
-    "varying vec3 vNormalW; varying vec3 vViewW;" +
-    "void main() {" +
-    "  vT = position.y; vLocal = position;" +
-    "  vec3 p = position;" +
-    // Respiro radiale e piega turbolenta che cresce in punta:
-    // la silhouette non e mai un cono pulito.
-    "  float wob = sin(uTime * 11.0 + uSeed * 17.0 + p.y * 8.0) * 0.6" +
-    "            + sin(uTime * 19.0 - p.y * 13.0 + uSeed * 29.0) * 0.4;" +
-    "  p.xz *= 1.0 + wob * 0.13 * p.y;" +
-    "  float tt = p.y * p.y;" +
-    "  p.x += sin(uTime * 6.3 + uSeed * 23.0 + p.y * 5.0) * 0.055 * tt;" +
-    "  p.z += cos(uTime * 5.1 + uSeed * 31.0 + p.y * 4.2) * 0.055 * tt;" +
-    "  vec4 wp = modelMatrix * vec4(p, 1.0);" +
-    "  vNormalW = normalize(mat3(modelMatrix) * normal);" +
-    "  vViewW = cameraPosition - wp.xyz;" +
-    "  gl_Position = projectionMatrix * viewMatrix * wp;" +
-    "}";
-  var FLAME_FRAG =
-    "uniform float uTime; uniform float uSeed; uniform float uIntensity;" +
-    "uniform float uAlpha; uniform float uErode; uniform float uHeat;" +
-    "uniform float uBoost;" +
-    "varying float vT; varying vec3 vLocal;" +
-    "varying vec3 vNormalW; varying vec3 vViewW;" +
-    "float fHash(vec3 p) {" +
-    "  return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);" +
-    "}" +
-    "float fNoise(vec3 p) {" +
-    "  vec3 i = floor(p), f = fract(p);" +
-    "  f = f * f * (3.0 - 2.0 * f);" +
-    "  return mix(mix(mix(fHash(i), fHash(i + vec3(1, 0, 0)), f.x)," +
-    "                 mix(fHash(i + vec3(0, 1, 0)), fHash(i + vec3(1, 1, 0)), f.x), f.y)," +
-    "             mix(mix(fHash(i + vec3(0, 0, 1)), fHash(i + vec3(1, 0, 1)), f.x)," +
-    "                 mix(fHash(i + vec3(0, 1, 1)), fHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);" +
-    "}" +
-    "float fFbm(vec3 p) {" +
-    "  float v = 0.0, a = 0.55;" +
-    "  for (int i = 0; i < 4; i++) {" +
-    "    v += a * fNoise(p);" +
-    "    p = p * 2.03 + vec3(11.3, 7.9, 5.1);" +
-    "    a *= 0.52;" +
-    "  }" +
-    "  return v;" +
-    "}" +
-    "void main() {" +
-    "  float t = vT;" +
-    // Rumore allungato lungo il getto e in corsa verso la
-    // punta: lingue di fuoco, non macchie tonde.
-    "  vec3 q = vec3(vLocal.x * 3.4, vLocal.y * 2.1 - uTime * 3.6," +
-    "                vLocal.z * 3.4) + uSeed * 19.7;" +
-    "  float turb = fFbm(q) * 0.74 + fFbm(q * 2.9 + 7.3) * 0.40;" +
-    // Soglia di erosione crescente: base piena e luminosa,
-    // punta che si strappa e si spegne nel fumo.
-    "  float thresh = mix(0.16, 0.86, pow(t, 1.30)) * uErode;" +
-    "  float d = smoothstep(thresh, thresh + 0.36, turb + (1.0 - t) * 0.20);" +
-    "  d *= smoothstep(0.0, 0.07, t);" +
-    "  d *= 1.0 - smoothstep(0.86, 1.0, t) * 0.55;" +
-    // Bordi della silhouette morbidi (finto volume): il centro
-    // del getto brucia, i margini si dissolvono.
-    "  float ndv = abs(dot(normalize(vNormalW), normalize(vViewW)));" +
-    "  float edge = mix(0.42, 1.0, pow(ndv, 0.75));" +
-    // Calore: quasi bianco agli occhi, giallo, arancio, rosso
-    // scuro in punta.
-    "  float heat = clamp((d * 1.25 - t * 0.62) * uHeat, 0.0, 1.35);" +
-    "  vec3 col = mix(vec3(0.55, 0.06, 0.01), vec3(1.0, 0.32, 0.03)," +
-    "                 smoothstep(0.05, 0.45, heat));" +
-    "  col = mix(col, vec3(1.0, 0.62, 0.12), smoothstep(0.42, 0.75, heat));" +
-    "  col = mix(col, vec3(1.0, 0.88, 0.55), smoothstep(0.72, 1.05, heat));" +
-    "  col = mix(col, vec3(1.0, 0.98, 0.92), smoothstep(1.02, 1.28, heat));" +
-    "  float flick = 0.92 + 0.08 * sin(uTime * 31.0 + uSeed * 40.0 + t * 20.0);" +
-    "  float a = d * edge * uAlpha * uIntensity * flick;" +
-    "  if (a < 0.003) discard;" +
-    "  gl_FragColor = vec4(col * uBoost, a);" +
-    "}";
-  // Flipbook di fiamme vere (atlante 6x6, 34 frame utili):
-  // ogni piano riproduce la vampata in ciclo con dissolvenza
-  // agli estremi; tre piani sfasati = getto continuo.
-  var flameTexCache = null, flamePlaneCache = null;
-  function flameTexture() {
-    if (!flameTexCache) {
-      flameTexCache = new THREE.TextureLoader().load("assets/asset12.glb");
-      flameTexCache.anisotropy = 4;
-    }
-    return flameTexCache;
-  }
-  function flamePlaneGeometry() {
-    if (!flamePlaneCache) {
-      flamePlaneCache = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
-    }
-    return flamePlaneCache;
-  }
-  var FLIP_VERT =
-    "varying vec2 vUv;" +
-    "void main() {" +
-    "  vUv = uv;" +
-    "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);" +
-    "}";
-  var FLIP_FRAG =
-    "uniform sampler2D uTex; uniform float uTime;" +
-    "uniform float uPhase; uniform float uIntensity;" +
-    "varying vec2 vUv;" +
-    "vec4 frameAt(float f, vec2 p) {" +
-    "  float col = mod(f, 6.0);" +
-    "  float row = floor(f / 6.0);" +
-    "  vec2 cell = vec2((col + 0.004 + p.x * 0.992) / 6.0," +
-    "                   1.0 - (row + 0.01 + p.y * 0.98) / 6.0);" +
-    "  return texture2D(uTex, cell);" +
-    "}" +
-    "void main() {" +
-    // Ciclo della vampata: frame incrociati tra loro, alfa
-    // nulla a inizio e fine ciclo (niente salti di ripetizione)
-    "  float cyc = fract(uTime * 1.4 + uPhase);" +
-    "  float ff = cyc * 33.0;" +
-    "  float f0 = floor(ff);" +
-    "  vec2 p = vec2(vUv.y, vUv.x);" + // x = lungo il getto, y = attraverso
-    "  vec4 tex = mix(frameAt(f0, p), frameAt(min(f0 + 1.0, 33.0), p)," +
-    "                 smoothstep(0.0, 1.0, fract(ff)));" +
-    "  float env = pow(sin(3.14159 * cyc), 0.65);" +
-    "  float fade = smoothstep(0.0, 0.04, vUv.y) *" +
-    "    (1.0 - smoothstep(0.96, 1.0, vUv.y)) *" +
-    "    smoothstep(0.0, 0.06, vUv.x) * (1.0 - smoothstep(0.94, 1.0, vUv.x));" +
-    // Il nucleo della foto e violetto: lo scaldo in bianco-giallo
-    "  vec3 col = vec3(tex.r + tex.b * 0.35, tex.g + tex.b * 0.12," +
-    "                  tex.b * 0.35);" +
-    "  float a = tex.a * env * fade * 0.88 * uIntensity;" +
-    "  if (a < 0.004) discard;" +
-    "  gl_FragColor = vec4(col * 1.18, a);" +
-    "}";
-  // Un getto completo: tre strati annidati dello stesso cono.
-  // Base all'origine, asse +Y, lunghezza 1: chi lo posa decide
-  // scala (larghezza, lunghezza, larghezza) e direzione.
-  function makeFireJet(seed) {
-    var holder = new THREE.Group();
-    var intensity = { value: 1 };
-    var layers = [
-      { xz: 1.00, len: 1.00, alpha: 0.20, erode: 1.12, heat: 0.82, boost: 1.00 },
-      { xz: 0.66, len: 0.94, alpha: 0.28, erode: 0.92, heat: 1.00, boost: 1.15 },
-      { xz: 0.40, len: 0.82, alpha: 0.42, erode: 0.72, heat: 1.22, boost: 1.35 }
-    ];
-    layers.forEach(function (L, i) {
-      var mat = new THREE.ShaderMaterial({
-        vertexShader: FLAME_VERT,
-        fragmentShader: FLAME_FRAG,
-        uniforms: {
-          uTime: windUniform,
-          uSeed: { value: seed + i * 2.39 },
-          uIntensity: intensity,
-          uAlpha: { value: L.alpha },
-          uErode: { value: L.erode },
-          uHeat: { value: L.heat },
-          uBoost: { value: L.boost }
-        },
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        fog: false
-      });
-      var mesh = new THREE.Mesh(flameGeometry(), mat);
-      mesh.scale.set(L.xz, L.len, L.xz);
-      mesh.frustumCulled = false;
-      mesh.renderOrder = 6 + i;
-      holder.add(mesh);
-    });
-    // Tre piani incrociati col flipbook vero, sfasati di un
-    // terzo di ciclo e ruotati di 60 gradi l'uno dall'altro
-    // attorno all'asse del getto: volume da ogni angolazione.
-    var planes = [];
-    for (var pi = 0; pi < 3; pi++) {
-      var pmat = new THREE.ShaderMaterial({
-        vertexShader: FLIP_VERT,
-        fragmentShader: FLIP_FRAG,
-        uniforms: {
-          uTex: { value: flameTexture() },
-          uTime: windUniform,
-          uPhase: { value: seed * 0.37 + pi / 3 },
-          uIntensity: intensity
-        },
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        fog: false
-      });
-      var plane = new THREE.Mesh(flamePlaneGeometry(), pmat);
-      // La fiamma occupa circa il 72% dell'altezza del frame e
-      // la testa arriva a circa il 72% della lunghezza a meta
-      // ciclo: compenso in larghezza e lunghezza.
-      plane.scale.set(1.65, 1.32, 1);
-      plane.rotation.y = pi * Math.PI / 3 + seed;
-      plane.frustumCulled = false;
-      plane.renderOrder = 8;
-      holder.add(plane);
-      planes.push({ mesh: plane, roll: plane.rotation.y });
-    }
-    holder.visible = false;
-    return { holder: holder, intensity: intensity, planes: planes };
-  }
-  var fireJets = [];
-  var fireEyeGlows = [];
-  for (var fj = 0; fj < 2; fj++) {
-    var jet0 = makeFireJet(0.3 + fj * 1.7);
-    scene.add(jet0.holder);
-    fireJets.push(jet0);
-    // Bagliore alla bocca del getto, sull'occhio
-    var eyeGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: glowTex, color: 0xffa030, transparent: true, opacity: 0,
-      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
-    }));
-    eyeGlow.renderOrder = 10;
-    eyeGlow.visible = false;
-    scene.add(eyeGlow);
-    fireEyeGlows.push(eyeGlow);
-  }
-  var fireLight = new THREE.PointLight(0xff7722, 0, 8, 1.7);
-  scene.add(fireLight);
-  var fireEyeLight = new THREE.PointLight(0xff8830, 0, 4.5, 1.8);
-  scene.add(fireEyeLight);
-  var fireDmgTimer = 0;
-  var _fFrom = new THREE.Vector3(), _fTo = new THREE.Vector3(),
-      _fDir = new THREE.Vector3(), _fUp = new THREE.Vector3(0, 1, 0),
-      _fEyeMid = new THREE.Vector3(), _fAimDir = new THREE.Vector3();
-  var FIRE_RANGE = 7; // vampata lunga ~7 m, piu corta del laser (8,5)
-  var FIRE_LINGER = 1.6; // getto sostenuto: resta acceso 1,6 s in piu
-  var fireLinger = 0;
-  var fireGrow = 0; // accensione: il getto schizza fuori in ~0,14 s
-  var _fLastTo = new THREE.Vector3();
-  var _fLen = 0;
-
-  // Fumo scuro: sbuffi che nascono in punta, salgono, si
-  // allargano e si dissolvono. Pool fisso di sprite.
-  var fireSmoke = [], fireSmokeIdx = 0, fireSmokeAcc = 0;
-  (function () {
-    for (var i = 0; i < 42; i++) {
-      var sp = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: smokeTex, color: 0x9aa0a8, transparent: true, opacity: 0,
-        depthWrite: false, rotation: Math.random() * Math.PI * 2
-      }));
-      sp.renderOrder = 9;
-      sp.visible = false;
-      scene.add(sp);
-      fireSmoke.push({
-        sprite: sp, life: 99, dur: 1, vx: 0, vy: 0, vz: 0,
-        size0: 0.4, grow: 2.6, rot: 0
-      });
-    }
-  })();
-  function spawnFireSmoke() {
-    var s = fireSmoke[fireSmokeIdx];
-    fireSmokeIdx = (fireSmokeIdx + 1) % fireSmoke.length;
-    var k = 0.62 + Math.random() * 0.42;
-    s.sprite.position.set(
-      _fEyeMid.x + _fAimDir.x * _fLen * k + (Math.random() - 0.5) * 0.24,
-      Math.max(0.18, _fEyeMid.y + _fAimDir.y * _fLen * k) + Math.random() * 0.16,
-      _fEyeMid.z + _fAimDir.z * _fLen * k + (Math.random() - 0.5) * 0.24);
-    s.vx = _fAimDir.x * (0.5 + Math.random() * 0.6) + (Math.random() - 0.5) * 0.36;
-    s.vy = 0.55 + Math.random() * 0.55;
-    s.vz = _fAimDir.z * (0.5 + Math.random() * 0.6) + (Math.random() - 0.5) * 0.36;
-    s.life = 0;
-    s.dur = 1.2 + Math.random() * 0.9;
-    s.size0 = 0.32 + Math.random() * 0.22;
-    s.grow = 2.6 + Math.random() * 1.1;
-    s.rot = (Math.random() - 0.5) * 1.6;
-    s.sprite.material.rotation = Math.random() * Math.PI * 2;
-    s.sprite.visible = true;
-  }
-  function updateFireSmoke(dt) {
-    fireSmoke.forEach(function (s) {
-      if (s.life > s.dur) { s.sprite.visible = false; return; }
-      s.life += dt;
-      var k = Math.min(1, s.life / s.dur);
-      s.vy += 0.25 * dt; // sale per galleggiamento
-      var dragK = Math.max(0, 1 - 0.55 * dt);
-      s.vx *= dragK; s.vz *= dragK;
-      s.sprite.position.x += s.vx * dt;
-      s.sprite.position.y += s.vy * dt;
-      s.sprite.position.z += s.vz * dt;
-      var sc = s.size0 * (1 + (s.grow - 1) * k);
-      s.sprite.scale.set(sc, sc * 0.82, 1);
-      s.sprite.material.rotation += s.rot * dt;
-      s.sprite.material.opacity = Math.sin(Math.PI * Math.pow(k, 0.75)) * 0.30;
-    });
-  }
-  // Scintille incandescenti dal punto d'impatto e dal getto,
-  // nello stesso pool delle esplosioni.
-  var fireSparkAcc = 0;
-  function spawnFireSparks(rate, dt) {
-    fireSparkAcc += rate * dt;
-    while (fireSparkAcc >= 1) {
-      fireSparkAcc -= 1;
-      var j = sparkIdx; sparkIdx = (sparkIdx + 1) % SPARK_N;
-      if (Math.random() < 0.3) {
-        var k = 0.5 + Math.random() * 0.5;
-        sparkPos[j * 3] = _fEyeMid.x + _fAimDir.x * _fLen * k;
-        sparkPos[j * 3 + 1] = Math.max(0.1, _fEyeMid.y + _fAimDir.y * _fLen * k);
-        sparkPos[j * 3 + 2] = _fEyeMid.z + _fAimDir.z * _fLen * k;
-        sparkVel[j * 3] = _fAimDir.x * 1.6 + (Math.random() - 0.5) * 0.8;
-        sparkVel[j * 3 + 1] = 0.5 + Math.random() * 0.9;
-        sparkVel[j * 3 + 2] = _fAimDir.z * 1.6 + (Math.random() - 0.5) * 0.8;
-      } else {
-        var a = Math.random() * Math.PI * 2;
-        var sp = 0.6 + Math.random() * 1.7;
-        sparkPos[j * 3] = _fTo.x + (Math.random() - 0.5) * 0.28;
-        sparkPos[j * 3 + 1] = 0.17 + Math.random() * 0.22;
-        sparkPos[j * 3 + 2] = _fTo.z + (Math.random() - 0.5) * 0.28;
-        sparkVel[j * 3] = Math.cos(a) * sp;
-        sparkVel[j * 3 + 1] = 0.8 + Math.random() * 1.7;
-        sparkVel[j * 3 + 2] = Math.sin(a) * sp;
-      }
-      sparkLife[j] = 0.3 + Math.random() * 0.55;
-    }
-  }
-  // Posa i due getti dagli occhi al bersaglio, con accensione
-  // (grow) e intensita; aggiorna bagliori, luci, fumo, scintille.
-  function poseFireJets(to, grow, inten, dt) {
-    _fTo.copy(to);
-    _fEyeMid.set(0, 0, 0);
-    fireJets.forEach(function (jet, idx) {
-      eyeAnchors[idx].getWorldPosition(_fFrom);
-      _fEyeMid.add(_fFrom);
-      _fDir.subVectors(to, _fFrom);
-      var len = _fDir.length();
-      _fDir.normalize();
-      jet.holder.position.copy(_fFrom);
-      jet.holder.quaternion.setFromUnitVectors(_fUp, _fDir);
-      var width = Math.min(0.86, Math.max(0.42, 0.34 + len * 0.075));
-      jet.holder.scale.set(
-        width * (0.7 + 0.3 * grow),
-        len * (0.3 + 0.7 * grow),
-        width * (0.7 + 0.3 * grow));
-      jet.holder.visible = inten > 0.01;
-      jet.intensity.value = inten * (0.35 + 0.65 * grow);
-      // I piani del flipbook oscillano piano attorno all'asse:
-      // la fiamma rotola, mai piatta e ferma.
-      jet.planes.forEach(function (pl, pi2) {
-        pl.mesh.rotation.y = pl.roll +
-          Math.sin(windUniform.value * 0.9 + idx * 2.1 + pi2 * 2.09) * 0.35;
-      });
-      var glow = fireEyeGlows[idx];
-      glow.position.copy(_fFrom).addScaledVector(_fDir, 0.06);
-      var gs = (0.30 + Math.random() * 0.10) * (0.6 + 0.4 * grow);
-      glow.scale.set(gs, gs, 1);
-      glow.material.opacity = 0.55 * inten * grow;
-      glow.visible = inten > 0.01;
-    });
-    _fEyeMid.multiplyScalar(0.5);
-    _fAimDir.subVectors(to, _fEyeMid);
-    _fLen = _fAimDir.length();
-    _fAimDir.normalize();
-    // Luce calda tremolante lungo il getto, verso il bersaglio:
-    // accende prato bagnato, pioggia e pozzanghere.
-    var flick = 0.82 + 0.18 * Math.sin(windUniform.value * 27.0) *
-      Math.sin(windUniform.value * 13.7 + 1.3) + Math.random() * 0.10;
-    fireLight.position.set(
-      _fEyeMid.x + _fAimDir.x * _fLen * 0.72, 0.55,
-      _fEyeMid.z + _fAimDir.z * _fLen * 0.72);
-    fireLight.intensity = 10 * inten * grow * flick;
-    fireEyeLight.position.copy(_fEyeMid);
-    fireEyeLight.intensity = 6.5 * inten * grow * flick;
-    // Fumo dalla punta e scintille, in proporzione al getto
-    fireSmokeAcc += 26 * inten * grow * dt;
-    while (fireSmokeAcc >= 1) { fireSmokeAcc -= 1; spawnFireSmoke(); }
-    spawnFireSparks(110 * inten * grow, dt);
-  }
-  function hideFireJets() {
-    fireJets.forEach(function (j) { j.holder.visible = false; });
-    fireEyeGlows.forEach(function (g) { g.visible = false; });
-    fireLight.intensity = 0;
-    fireEyeLight.intensity = 0;
-    fireDmgTimer = 0;
-    fireGrow = 0;
-  }
-  function updateFire(dt) {
-    updateFireSmoke(dt); // il fumo sale anche a getto spento
-    // Col tap (o dito fermo tenuto) le fiamme escono SEMPRE,
-    // anche senza bersaglio davanti o oltre gittata (la
-    // vampata si ferma a FIRE_RANGE). Solo il combustibile conta.
-    var active = weapon === "fuoco" && firing && !gameOver &&
-      eyeAnchors.length >= 2 && ammo.fuoco > 0;
-    if (active) {
-      // combustibile: ~7 secondi di getto continuo a serbatoio pieno
-      var before = Math.ceil(ammo.fuoco);
-      ammo.fuoco = Math.max(0, ammo.fuoco - 14 * dt);
-      if (Math.ceil(ammo.fuoco) !== before) updateAmmoHud();
-      if (ammo.fuoco <= 0) { emptyWeapon("fuoco"); hideFireJets(); return; }
-      fireLinger = FIRE_LINGER;
-      fireGrow = Math.min(1, fireGrow + dt / 0.14);
-      var fireHit = lockedAnt && lockedAlong > 0.4 &&
-        lockedAlong <= FIRE_RANGE;
-      var fireDist = fireHit ? lockedAlong : (lockedAnt ? FIRE_RANGE : 4.2);
-      _fLastTo.set(
-        snailRoot.position.x + Math.sin(aimYaw) * fireDist, 0.17,
-        snailRoot.position.z - Math.cos(aimYaw) * fireDist);
-      poseFireJets(_fLastTo, fireGrow, 1, dt);
-      // Danno continuo: 1 ogni 0,35 s finche resta davanti
-      fireDmgTimer -= dt;
-      if (fireDmgTimer <= 0) {
-        fireDmgTimer = 0.35;
-        burst(_fLastTo, 0xffa040, 7, 1.4, 2.0);
-        if (fireHit) damageAnt(lockedAnt, 1);
-      }
-    } else if (weapon === "fuoco" && fireLinger > 0 &&
-               eyeAnchors.length >= 2) {
-      // Vampata che si esaurisce: getto ancora acceso verso
-      // l'ultimo punto per la sua durata, senza danno; negli
-      // ultimi istanti si accorcia e si spegne nel fumo.
-      fireLinger -= dt;
-      var fade = Math.max(0, Math.min(1, fireLinger / 0.55));
-      poseFireJets(_fLastTo, fireGrow * (0.55 + 0.45 * fade), fade, dt);
-      fireDmgTimer = 0;
-      if (fireLinger <= 0) hideFireJets();
-    } else {
-      hideFireJets();
-    }
-  }
-
   // ---------- Meteo: pioggia, fulmini, pozzanghere ----------
   // Notte di pioggia vera, leggera su iPhone: un solo draw call per
   // le gocce (segmenti inclinati dal vento, ancorati al mondo e
   // riavvolti intorno alla lumaca, dissolti prima del riciclo),
   // uno per le pozzanghere istanziate (specchio scuro con riflesso
-  // di luna, laser, fuoco e lampo, increspature degli anelli di
+  // di luna, laser e lampo, increspature degli anelli di
   // pioggia), fulmini lontani a impulsi che illuminano cielo,
-  // prato e acqua. Le gocce si accendono nei fasci delle armi.
+  // prato e acqua. Le gocce si accendono nel fascio del laser.
   var reducedMotion = false;
   try { reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* ok */ }
   var rainCenterU = { value: new THREE.Vector3() };
   var laserAU = { value: new THREE.Vector3() };
   var laserBU = { value: new THREE.Vector3() };
   var laserOnU = { value: 0 };
-  var firePosU = { value: new THREE.Vector3() };
-  var fireOnU = { value: 0 };
   var moonDirU = { value: lightDirVec }; // sole di giorno, luna di notte
 
   // Pioggia: segmenti sottili inclinati, caduta veloce, alfa bassa
@@ -3742,15 +2756,13 @@ function init() {
       uniforms: {
         uTime: windUniform, uCenter: rainCenterU, uFlash: flashU,
         uRainAmt: rainAmtU, uWind: windAmpU, uDay: dayU,
-        uLaserA: laserAU, uLaserB: laserBU, uLaserOn: laserOnU,
-        uFirePos: firePosU, uFireOn: fireOnU
+        uLaserA: laserAU, uLaserB: laserBU, uLaserOn: laserOnU
       },
       vertexShader:
         "attribute float aSeed; attribute float aTip;" +
         "uniform float uTime; uniform vec3 uCenter; uniform float uFlash;" +
         "uniform float uRainAmt; uniform float uWind; uniform float uDay;" +
         "uniform vec3 uLaserA; uniform vec3 uLaserB; uniform float uLaserOn;" +
-        "uniform vec3 uFirePos; uniform float uFireOn;" +
         "varying vec3 vCol; varying float vAlpha;" +
         "float segDist(vec3 p, vec3 a, vec3 b){ vec3 pa = p - a, ba = b - a;" +
         " float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);" +
@@ -3780,10 +2792,6 @@ function init() {
         " float dl = segDist(p, uLaserA, uLaserB);" +
         " float lg = uLaserOn * exp(-dl * dl * 2.6);" +
         " col += vec3(1.0, 0.14, 0.06) * lg * 1.7; alpha += lg * 0.55;" +
-        // gocce accese dal lanciafiamme
-        " float df = distance(p, uFirePos);" +
-        " float fg = uFireOn * exp(-df * df * 0.30);" +
-        " col += vec3(1.0, 0.46, 0.13) * fg * 1.2; alpha += fg * 0.4;" +
         // il lampo accende tutta la pioggia per un istante
         " col += vec3(0.75, 0.82, 1.0) * uFlash * 0.85;" +
         " alpha *= 1.0 + uFlash * 1.6;" +
@@ -3818,8 +2826,7 @@ function init() {
         uTime: windUniform, uCenter: rainCenterU, uFlash: flashU,
         uMoonDir: moonDirU, uGlintCol: glintColU, uSkyRef: skyRefU,
         uWet: wetU, uRainAmt: rainAmtU,
-        uLaserPos: laserBU, uLaserOn: laserOnU,
-        uFirePos: firePosU, uFireOn: fireOnU
+        uLaserPos: laserBU, uLaserOn: laserOnU
       },
       vertexShader:
         "attribute float aSeed;" +
@@ -3833,7 +2840,6 @@ function init() {
         "uniform vec3 uMoonDir; uniform vec3 uGlintCol; uniform vec3 uSkyRef;" +
         "uniform float uWet; uniform float uRainAmt;" +
         "uniform vec3 uLaserPos; uniform float uLaserOn;" +
-        "uniform vec3 uFirePos; uniform float uFireOn;" +
         "varying vec2 vLocal; varying vec3 vWp; varying float vSeed;" +
         "float phash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }" +
         "float pnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);" +
@@ -3885,11 +2891,6 @@ function init() {
         " vec3 Hl = normalize(Ll + V);" +
         " col += vec3(1.0, 0.13, 0.05) * uLaserOn *" +
         "   (pow(max(dot(n, Hl), 0.0), 110.0) * 1.6 + pow(max(dot(n, Hl), 0.0), 14.0) * 0.10);" +
-        // riflesso del lanciafiamme
-        " vec3 Lf = normalize(uFirePos - vWp);" +
-        " vec3 Hf = normalize(Lf + V);" +
-        " col += vec3(1.0, 0.45, 0.13) * uFireOn *" +
-        "   (pow(max(dot(n, Hf), 0.0), 90.0) * 1.4 + pow(max(dot(n, Hf), 0.0), 10.0) * 0.16);" +
         // il fulmine si specchia in tutte le pozzanghere
         " col += vec3(0.62, 0.70, 0.95) * uFlash * (0.035 + 0.16 * fres);" +
         // anelli di pioggia che prendono la luce
@@ -4009,7 +3010,7 @@ function init() {
     rainCenterU.value.set(sx, 0, sz);
     var pcx = Math.round(sx / PUD_CELL), pcz = Math.round(sz / PUD_CELL);
     if (pcx !== puddleCenter.x || pcz !== puddleCenter.z) layoutPuddles(pcx, pcz);
-    // fasci delle armi per pioggia e pozzanghere
+    // fascio del laser per pioggia e pozzanghere
     if (laserT > 0 && eyeAnchors.length >= 2) {
       eyeAnchors[0].getWorldPosition(_wEye);
       laserAU.value.copy(_wEye);
@@ -4020,13 +3021,9 @@ function init() {
     } else {
       laserOnU.value = 0;
     }
-    firePosU.value.copy(fireLight.position);
-    fireOnU.value = Math.min(1, fireLight.intensity / 18);
-    // gli stessi riflessi sulla bava
+    // lo stesso riflesso sulla bava
     slimeLaserPosU.value.copy(laserBU.value);
     slimeLaserOnU.value = laserOnU.value;
-    slimeFirePosU.value.copy(firePosU.value);
-    slimeFireOnU.value = fireOnU.value;
 
     // ----- macchina del meteo: pioggia <-> temporale -----
     wxTimer -= dt;
@@ -4334,7 +3331,7 @@ function init() {
     if (roachLoadErr) { if (onErr) onErr(roachLoadErr); return; }
     roachWaiters.push({ onOk: onOk, onErr: onErr });
     if (roachWaiters.length > 1) return; // caricamento gia in corso
-    loader.load("assets/asset13.glb", function (gltf) {
+    loader.load("assets/asset8.glb", function (gltf) {
       roachTemplate = gltf.scene;
       roachClips = gltf.animations || [];
       var waiters = roachWaiters; roachWaiters = [];
@@ -4545,8 +3542,15 @@ function init() {
     roachRing.style.stroke = car.dead ? "#8a8a84" :
       (car.hp > 50 ? "#7ee06b" : (car.hp > 25 ? "#ffc93c" : "#ff5340"));
     roachNum.textContent = Math.round(clamped);
-    roachHudEl.className = car.dead ? "dead" :
-      (car.hp > 50 ? "hp-ok" : (car.hp > 25 ? "hp-mid" : "hp-low"));
+    roachHudEl.classList.toggle("dead", !!car.dead);
+    roachHudEl.classList.toggle("hp-ok", !car.dead && car.hp > 50);
+    roachHudEl.classList.toggle("hp-mid",
+      !car.dead && car.hp <= 50 && car.hp > 25);
+    roachHudEl.classList.toggle("hp-low", !car.dead && car.hp <= 25);
+    // Visibile solo mentre lo stai guidando: a piedi nascosto,
+    // con comparsa e scomparsa morbide (vedi CSS .riding).
+    roachHudEl.classList.toggle("riding", !!car.driving);
+    roachHudEl.setAttribute("aria-hidden", car.driving ? "false" : "true");
   }
 
   function carDistance() {
@@ -4720,6 +3724,7 @@ function init() {
     if (gameOver || car.rideAnim || car.dead || car.driving) return;
     ensureAudio();
     car.driving = true;
+    updateRoachHud(); // il medaglione affiora mentre sali in sella
     car.rideAnim = true; car.rideT = 0;
     car.speed = 0; car.steer = 0;
     car.rideFromX = snailRoot.position.x;
@@ -4976,7 +3981,7 @@ function init() {
     introActive = true;
     introT = 0;
     introStartMs = performance.now();
-    firing = false; tapShotQueued = false; tapPulseUntil = 0;
+    firing = false; tapShotQueued = false;
     gestures = {}; movementGestureId = null;
     if (typeof drag !== "undefined" && drag) {
       drag.active = false; drag.id = null; drag.x = 0; drag.y = 0;
@@ -5006,8 +4011,8 @@ function init() {
   var _lookFinal = new THREE.Vector3();
   var lockedAnt = null, lockedAlong = 0;
   // Fuoco senza pulsante: tap breve sullo schermo = un colpo
-  // dritto in avanti, anche senza bersaglio; tap ripetuti o
-  // dito fermo tenuto = fuoco continuo (laser e lanciafiamme).
+  // laser dritto in avanti, anche senza bersaglio; tap ripetuti
+  // o dito fermo tenuto = fuoco continuo.
   // Trascinare per muoversi non spara mai: appena il dito si
   // sposta oltre la soglia il gesto diventa movimento e basta.
   var firing = false;
@@ -5016,21 +4021,19 @@ function init() {
   var movementGestureId = null; // il dito che comanda il movimento
   var TAP_MOVE_PX = 14; // oltre questo spostamento e trascinamento
   var TAP_HOLD_MS = 210; // dito fermo oltre questo = fuoco continuo
-  var tapShotQueued = false, tapShotUntil = 0, tapPulseUntil = 0;
+  var tapShotQueued = false, tapShotUntil = 0;
   function queueTapShot() {
     if (gameOver || !started || introActive) return;
     var now = performance.now();
     tapShotQueued = true;
-    tapShotUntil = now + 650; // aspetta la cadenza dell'arma
-    tapPulseUntil = now + 300; // vampata breve per il lanciafiamme
+    tapShotUntil = now + 650; // aspetta la cadenza del laser
     ensureAudio();
     noteMoved();
   }
   function refreshFiring(nowMs) {
-    // La vampata del tap vale solo per il lanciafiamme: con le
-    // altre armi un tap deve fare esattamente un colpo.
-    var held = spaceFire ||
-      (weapon === "fuoco" && nowMs < tapPulseUntil);
+    // Un tap fa esattamente un colpo: il fuoco continuo parte
+    // solo col dito fermo tenuto (o la barra spaziatrice).
+    var held = spaceFire;
     if (!held) {
       for (var id in gestures) {
         var g = gestures[id];
@@ -5086,17 +4089,13 @@ function init() {
     ants = [];
     snailRoot.position.set(0, 0, 0);
     seedSlime(); // via la vecchia scia, una nuova dietro di lei
-    ammo["9mm"] = AMMO_START["9mm"];
-    ammo.fucile = AMMO_START.fucile;
-    ammo.fuoco = AMMO_START.fuoco;
-    setWeapon("laser");
     resetPickups();
     heading = 0; speedNow = 0;
     fpEyeInit = false; // la prima persona si riaggancia subito agli occhi
     lookYaw = 0; lookPitch = 0.78; modelYaw = 0; aimYaw = 0;
     velX = 0; velZ = 0;
     firing = false; spaceFire = false;
-    tapShotQueued = false; tapPulseUntil = 0;
+    tapShotQueued = false;
     gestures = {}; movementGestureId = null;
     if (typeof drag !== "undefined" && drag) {
       drag.active = false; drag.id = null; drag.x = 0; drag.y = 0;
@@ -5179,7 +4178,7 @@ function init() {
       return;
     }
     if (e.target && e.target.closest &&
-        e.target.closest("#again, #weaponHud, #weaponWheel")) return;
+        e.target.closest("#again")) return;
     if (gestures[e.pointerId]) return;
     ensureAudio();
     gestures[e.pointerId] = {
@@ -5219,7 +4218,7 @@ function init() {
   window.addEventListener("blur", function () {
     gestures = {}; movementGestureId = null;
     drag.active = false; drag.id = null; drag.x = 0; drag.y = 0;
-    spaceFire = false; tapShotQueued = false; tapPulseUntil = 0;
+    spaceFire = false; tapShotQueued = false;
     firing = false;
   });
 
@@ -5302,20 +4301,10 @@ function init() {
     _v3.set(
       snailRoot.position.x + Math.sin(aimYaw) * lockedAlong, 0.17,
       snailRoot.position.z - Math.cos(aimYaw) * lockedAlong);
-    if (weapon === "9mm" || weapon === "fucile") {
-      if (ammo[weapon] < 2) { emptyWeapon(weapon); return; }
-      ammo[weapon] -= 2; // una cartuccia per occhio
-      updateAmmoHud();
-      // Due proiettili veri simultanei, uno da ciascun occhio,
-      // anche a vuoto: volano in avanti e cadono a gittata.
-      fireBullets(target, lockedAlong, weapon === "fucile" ? 2 : 1);
-      thump(weapon === "fucile" ? 130 : 190, 0.14, 0.12);
-    } else {
-      fireLasers(lockedAlong);
-      explode(_v3, target ? 0.55 : 0.4); // impatto vero, anche sull'erba
-      pew();
-      if (target) damageAnt(target, 1);
-    }
+    fireLasers(lockedAlong);
+    explode(_v3, target ? 0.55 : 0.4); // impatto vero, anche sull'erba
+    pew();
+    if (target) damageAnt(target, 1);
   }
 
   function frame() {
@@ -5497,24 +4486,19 @@ function init() {
       // Niente sparo automatico e niente sparo mentre trascini:
       // tap breve = un colpo, tap ripetuti o dito fermo tenuto =
       // fuoco continuo. Ma quando spari, spari SEMPRE, anche
-      // senza bersaglio davanti: laser, proiettili e fiamme
-      // partono dritti dove guardi.
+      // senza bersaglio davanti: i laser partono dritti dove
+      // guardi. Laser infinito, nessun indicatore.
       refreshFiring(nowMs);
       fireCooldown -= dt;
       if (tapShotQueued && nowMs > tapShotUntil) tapShotQueued = false;
       if ((firing || tapShotQueued) && !gameOver &&
-          weapon !== "fuoco" && fireCooldown <= 0) {
+          fireCooldown <= 0) {
         if (!lockedAnt) lockedAlong = 6.5;
         shoot(lockedAnt);
         tapShotQueued = false;
-        fireCooldown = weapon === "fucile" ? 0.85 : (weapon === "9mm" ? 0.45 : 0.27);
+        fireCooldown = 0.27;
       }
-      if (firing && weapon === "fuoco" && ammo.fuoco <= 0) {
-        emptyWeapon("fuoco");
-      }
-      updateFire(dt);
       updateLasers(dt);
-      updateBullets(dt);
       updateParticles(dt);
       updateExplosions(dt);
 
@@ -5612,7 +4596,7 @@ function init() {
           _v3.set(sx + (a.x - sx) * 0.55, 0.42, sz + (a.z - sz) * 0.55);
           if (hp <= 0) {
             hp = 0; gameOver = true;
-            firing = false; tapShotQueued = false; tapPulseUntil = 0;
+            firing = false; tapShotQueued = false;
             scuttleSound(false);
             document.getElementById("overstats").textContent =
               "Sei arrivato all'ondata " + wave + " e hai eliminato " + kills + " formiche.";
@@ -5962,12 +4946,8 @@ function init() {
         });
         medalRenderer.render(medalScene, medalCam);
       }
-      if (weaponRenderer && weaponViewGroup && (medalFrame % 4 === 1)) {
-        weaponViewGroup.rotation.y = Math.sin(t * 0.9) * 0.55;
-        weaponViewGroup.position.y = Math.sin(t * 1.7) * 0.05;
-        weaponRenderer.render(weaponScene, weaponCam);
-      }
-      if (roachMedalRenderer && roachMedalGroup && (medalFrame % 8 === 5)) {
+      if (roachMedalRenderer && roachMedalGroup && (medalFrame % 8 === 5) &&
+          roachHudEl.classList.contains("riding")) {
         if (roachMedalMixer) {
           if (roachMedalAction) roachMedalAction.timeScale = car.dead ? 0 :
             (car.driving ? 0.3 + Math.abs(car.speed) * 0.24 :
