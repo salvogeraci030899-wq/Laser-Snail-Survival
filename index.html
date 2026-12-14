@@ -323,6 +323,8 @@ function init() {
 
   var scene = new THREE.Scene();
   var windUniform = { value: 0 }; // tempo condiviso: vento, stelle, lucciole
+  var flashU = { value: 0 }; // intensita lampo dei fulmini (cielo, pioggia, pozzanghere)
+  var flashDirU = { value: new THREE.Vector3(0.3, 0.28, -1).normalize() };
   (function () {
     var gc = document.createElement("canvas"); gc.width = gc.height = 128;
     var gctx = gc.getContext("2d");
@@ -336,7 +338,7 @@ function init() {
     document.getElementById("grain").style.backgroundImage =
       "url(" + gc.toDataURL() + ")";
   })();
-  scene.fog = new THREE.Fog(0x121e1c, 9, 84); // foschia lunga: il prato si perde piano fino alla foresta
+  scene.fog = new THREE.Fog(0x101a1e, 8, 60); // pioggia: foschia continua, il prato si perde nella notte
 
   var camera = new THREE.PerspectiveCamera(55, 1, 0.08, 260);
   camera.position.set(0, 3, 4.6);
@@ -378,17 +380,21 @@ function init() {
       uniforms: {
         top: { value: new THREE.Color(0x050a1c) },
         mid: { value: new THREE.Color(0x12203c) },
-        horizon: { value: new THREE.Color(0x1e2c42) },
-        bot: { value: new THREE.Color(0x121e1c) }, // = colore nebbia: niente stacco
+        horizon: { value: new THREE.Color(0x1a2836) },
+        bot: { value: new THREE.Color(0x101a1e) }, // = colore nebbia: niente stacco
         moonDir: { value: new THREE.Vector3(-4, 3.4, -12).normalize() }, // stessa direzione della luce
         moonCol: { value: new THREE.Color(0xdfe9f7) },
-        uTime: windUniform
+        uTime: windUniform, uFlash: flashU, uFlashDir: flashDirU
       },
       vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
       fragmentShader:
         "varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 bot;" +
         "uniform vec3 moonDir; uniform vec3 moonCol; uniform float uTime;" +
+        "uniform float uFlash; uniform vec3 uFlashDir;" +
         "float hash13(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }" +
+        "float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);" +
+        " return mix(mix(hash13(vec3(i, 1.0)), hash13(vec3(i + vec2(1, 0), 1.0)), f.x)," +
+        " mix(hash13(vec3(i + vec2(0, 1), 1.0)), hash13(vec3(i + vec2(1, 1), 1.0)), f.x), f.y); }" +
         "void main(){ vec3 d = normalize(vP); float h = d.y;" +
         " vec3 c = mix(horizon, mid, smoothstep(0.0, 0.12, h));" +
         " c = mix(c, top, smoothstep(0.09, 0.5, h));" +
@@ -397,22 +403,31 @@ function init() {
         " vec3 sp = d * 170.0; vec3 id = floor(sp); float sh = hash13(id);" +
         " vec3 ctr = id + 0.5 + (vec3(hash13(id + 1.0), hash13(id + 2.0), hash13(id + 3.0)) - 0.5) * 0.65;" +
         " float star = smoothstep(0.17, 0.0, length(sp - ctr)) * step(0.90, sh);" +
-        " star *= smoothstep(0.015, 0.22, h) * (0.72 + 0.28 * sin(uTime * 2.2 + sh * 43.0));" +
+        " star *= smoothstep(0.015, 0.22, h) * (0.72 + 0.28 * sin(uTime * 2.2 + sh * 43.0)) * 0.22;" +
         " c += vec3(0.85, 0.9, 1.0) * star * 0.85;" +
         // chiarore all'orizzonte verso la luna, come in una foto notturna
         " float az = max(dot(normalize(d.xz), normalize(moonDir.xz)), 0.0);" +
         " c += vec3(0.36, 0.44, 0.58) * pow(az, 3.0) * exp(-abs(h) * 10.0) * 0.025;" +
         // luna: alone morbido + disco
         " float md = max(dot(d, moonDir), 0.0);" +
-        " c += moonCol * (pow(md, 90.0) * 0.018 + pow(md, 700.0) * 0.1);" +
-        " c += moonCol * smoothstep(0.99993, 0.99998, md) * 0.9;" +
+        " c += moonCol * (pow(md, 28.0) * 0.030 + pow(md, 700.0) * 0.05);" +
+        " c += moonCol * smoothstep(0.99993, 0.99998, md) * 0.45;" +
+        // nuvole basse in movimento: velano luna e stelle
+        " vec2 cuv = d.xz / max(h + 0.32, 0.12) * 1.15 + vec2(uTime * 0.011, uTime * 0.004);" +
+        " float cloud = vnoise(cuv) * 0.62 + vnoise(cuv * 2.7) * 0.38;" +
+        " c = mix(c, vec3(0.030, 0.042, 0.062), smoothstep(0.38, 0.78, cloud) * smoothstep(-0.02, 0.16, h) * 0.82);" +
+        // bagliore del fulmine tra le nuvole, dal suo azimut
+        " float fd = max(dot(d, uFlashDir), 0.0);" +
+        " c += vec3(0.62, 0.70, 0.95) * uFlash * (pow(fd, 3.0) * 0.55 + pow(fd, 18.0) * 0.9) * (0.45 + cloud);" +
+        " c += vec3(0.5, 0.58, 0.8) * uFlash * exp(-abs(h) * 7.0) * 0.16;" +
         " gl_FragColor = vec4(c, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}"
     })
   );
   sky.renderOrder = -1;
   scene.add(sky);
 
-  scene.add(new THREE.HemisphereLight(0x3d4f78, 0x2a3d2a, 1.05));
+  var hemi = new THREE.HemisphereLight(0x3a4c72, 0x24382a, 1.05);
+  scene.add(hemi);
   var sun = new THREE.DirectionalLight(0xa8bfe0, 1.85); // luce lunare fredda
   sun.castShadow = true;
   sun.shadow.mapSize.set(softwareGL ? 1024 : 2048, softwareGL ? 1024 : 2048);
@@ -428,6 +443,10 @@ function init() {
   scene.add(heroLight);
   fill.position.set(8, 6, 10);
   scene.add(fill);
+  // Lampo dei fulmini: luce direzionale lontana, spenta di base,
+  // si accende a impulsi e rade prato, erba e pozzanghere
+  var flashLight = new THREE.DirectionalLight(0xcdd9ff, 0);
+  scene.add(flashLight); scene.add(flashLight.target);
 
   // ---------- Prato continuo, senza pop-in ----------
   // Terreno grande e continuo sotto tutto, sfumato dalla foschia prima
@@ -516,12 +535,12 @@ function init() {
     var R = 95;
     tex.repeat.set((R * 2) / GROUND_TILE, (R * 2) / GROUND_TILE);
     var groundMat = new THREE.MeshStandardMaterial({
-      map: tex, color: 0x2f3d2b, roughness: 1, metalness: 0, envMapIntensity: 0.2
+      map: tex, color: 0x2a3826, roughness: 0.97, metalness: 0, envMapIntensity: 0.12
     });
     // Variazione a grande scala ancorata al mondo: macchie chiare e
     // scure come un prato vero, cosi la texture ripetuta non si
     // riconosce a media distanza e il terreno arriva continuo,
-    // scuro e desaturato, fino alla base della foresta.
+    // scuro e desaturato, fino a perdersi nella foschia.
     groundMat.onBeforeCompile = function (sh) {
       sh.vertexShader = "varying vec2 vGroundWp;\n" + sh.vertexShader.replace(
         "#include <begin_vertex>",
@@ -540,7 +559,18 @@ function init() {
           "  diffuseColor.rgb *= 0.88 + gPatch * 0.24;\n" +
           "  diffuseColor.rgb *= 0.86 + gFine * 0.28;\n" +
           "  float gLum = dot(diffuseColor.rgb, vec3(0.333));\n" +
-          "  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gLum) * vec3(0.95, 1.0, 1.08), 0.12);");
+          "  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gLum) * vec3(0.95, 1.0, 1.08), 0.12);" +
+          // terreno fradicio: le macchie basse piu scure e lucide
+          "  float gWet = smoothstep(0.62, 0.28, gPatch);" +
+          "  diffuseColor.rgb *= 1.0 - gWet * 0.34;");
+    };
+    var groundBaseCompile = groundMat.onBeforeCompile;
+    groundMat.onBeforeCompile = function (sh) {
+      groundBaseCompile(sh);
+      sh.fragmentShader = sh.fragmentShader.replace(
+        "#include <roughnessmap_fragment>",
+        "#include <roughnessmap_fragment>\n" +
+        "  roughnessFactor = mix(0.99, 0.88, smoothstep(0.62, 0.28, gPatch));");
     };
     groundMat.customProgramCacheKey = function () { return "groundpatch"; };
     ground = new THREE.Mesh(new THREE.CircleGeometry(R, 96), groundMat);
@@ -558,12 +588,12 @@ function init() {
     tileCount * FLOWERS_PER_TILE);
   var headMesh = new THREE.InstancedMesh(
     new THREE.IcosahedronGeometry(0.033, 0).scale(1, 0.72, 1),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, alphaTest: 0.02 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.38, alphaTest: 0.02 }),
     tileCount * FLOWERS_PER_TILE);
   var pebbleMesh = new THREE.InstancedMesh(
     new THREE.DodecahedronGeometry(1, 0),
     new THREE.MeshStandardMaterial({
-      color: 0xffffff, roughness: 0.95, flatShading: true, alphaTest: 0.02
+      color: 0xffffff, roughness: 0.34, flatShading: true, alphaTest: 0.02
     }),
     tileCount * PEBBLES_PER_TILE);
   // Fiori e sassi si dissolvono nella foschia prima del riciclo
@@ -673,11 +703,11 @@ function init() {
       var mat = o.material.clone();
       mat.normalMap = null;
       mat.aoMap = null;
-      mat.roughness = 1;
+      mat.roughness = 0.92;
       mat.metalness = 0;
       mat.alphaTest = 0.32;
-      mat.color.set(0x97a98b);
-      mat.envMapIntensity = 0.25;
+      mat.color.set(0x84967a);
+      mat.envMapIntensity = 0.3;
       mat.side = THREE.DoubleSide;
       // Vento sulle lame + dissolvenza nella foschia per distanza
       function grassShader(start, end) {
@@ -1097,7 +1127,7 @@ function init() {
       fragmentShader:
         "uniform sampler2D uTex; varying float vTw;" +
         "void main(){ vec4 tx = texture2D(uTex, gl_PointCoord);" +
-        " gl_FragColor = vec4(vec3(0.78, 0.95, 0.42), 1.0) * tx * vTw * 0.8; }"
+        " gl_FragColor = vec4(vec3(0.78, 0.95, 0.42), 1.0) * tx * vTw * 0.26; }"
     });
     var pts = new THREE.Points(geo, fireflyMat);
     pts.frustumCulled = false;
@@ -1124,7 +1154,7 @@ function init() {
         new THREE.PlaneGeometry(sp[2], sp[2] * 0.72),
         new THREE.MeshBasicMaterial({
           map: tex, transparent: true, depthWrite: false,
-          opacity: 0.03 + (i % 3) * 0.012, fog: false
+          opacity: 0.028 + (i % 3) * 0.01, fog: false
         })
       );
       m.rotation.x = -Math.PI / 2;
@@ -1138,7 +1168,7 @@ function init() {
 
 
   // ---------- Ciuffi d'erba a media distanza ----------
-  // Tra l'erba dettagliata (pochi metri) e la foresta il prato non
+  // Tra l'erba dettagliata (pochi metri) e l'orizzonte il prato non
   // deve restare una superficie piatta: migliaia di ciuffi leggeri
   // (due piani incrociati con lame disegnate) sparsi in un quadrato
   // che si riavvolge intorno alla lumaca. Lontano si rimpiccioliscono
@@ -1191,8 +1221,8 @@ function init() {
     geo.setIndex(idx);
     var mat = new THREE.MeshStandardMaterial({
       map: tex, alphaTest: 0.32, side: THREE.DoubleSide,
-      roughness: 1, metalness: 0, color: 0x9aa78e, envMapIntensity: 0.3,
-      emissive: 0x283a24, emissiveMap: tex, emissiveIntensity: 0.55
+      roughness: 0.95, metalness: 0, color: 0x8b9a80, envMapIntensity: 0.25,
+      emissive: 0x283a24, emissiveMap: tex, emissiveIntensity: 0.4
     });
     mat.onBeforeCompile = function (sh) {
       sh.uniforms.uTime = windUniform;
@@ -1247,158 +1277,10 @@ function init() {
   }
   updateTufts(0, 0);
 
-  // ---------- Foresta lontana: sagome nere all'orizzonte ----------
-  // Dal modello fornito (un boschetto intero) in assets ci sono un
-  // abete e un pino estratti integri: ne uso solo la forma. Gli
-  // alberi sono sagome completamente nere, materiale non
-  // illuminato (la texture serve solo per il taglio alfa delle
-  // chiome), istanziati in quattro file lontane a altezze varie:
-  // le file dietro sono appena schiarite dalla foschia, con bande
-  // di nebbia bassa tra una fila e l'altra. La foresta segue la
-  // lumaca (posizione aggiornata nel frame), resta sempre
-  // all'orizzonte e non si puo raggiungere.
-  var forestGroup = new THREE.Group();
-  scene.add(forestGroup);
-  loader.load("assets/asset6.glb", function (gltf) {
-    var parts = {};
-    gltf.scene.traverse(function (o) { if (o.isMesh) parts[o.name] = o; });
-    if (!parts.abete_chioma || !parts.pino_chioma) return;
-    var rand = rng(24680);
-    // Cinque file sovrapposte: davanti quasi nero, dietro schiarite
-    // dalla foschia (prospettiva atmosferica). Altezze, densita e
-    // vuoti variano con l'angolo: nessuna fila regolare da fondale.
-    var rows = [
-      { r: 38, n: 56,  s0: 1.25, s1: 2.0, shade: 0x03070a, base: 0x0d161d, fadeH: 0.9 },
-      { r: 46, n: 64,  s0: 1.5, s1: 2.4, shade: 0x070f16, base: 0x101a23, fadeH: 1.1 },
-      { r: 55, n: 76,  s0: 1.75, s1: 2.8, shade: 0x0c1622, base: 0x131f2b, fadeH: 1.3 },
-      { r: 65, n: 88,  s0: 2.1, s1: 3.3, shade: 0x111f2e, base: 0x162635, fadeH: 1.6 },
-      { r: 76, n: 100, s0: 2.4, s1: 3.9, shade: 0x16283a, base: 0x1a2c3e, fadeH: 1.9 }
-    ];
-    function silhouetteMaterial(base, row, isFoliage) {
-      var mat = new THREE.MeshBasicMaterial({
-        color: row.shade,
-        map: isFoliage ? base.map : null,
-        alphaTest: isFoliage ? 0.2 : 0,
-        side: THREE.DoubleSide,
-        fog: false
-      });
-      // la base della sagoma si dissolve nel tono del prato lontano:
-      // niente stacco netto dei tronchi all'orizzonte
-      mat.onBeforeCompile = function (sh) {
-        sh.uniforms.uBaseCol = { value: new THREE.Color(row.base) };
-        sh.uniforms.uFadeH = { value: row.fadeH };
-        sh.vertexShader = "varying float vWy;\n" + sh.vertexShader.replace(
-          "#include <begin_vertex>",
-          "#include <begin_vertex>\n" +
-          "#ifdef USE_INSTANCING\n" +
-          "  vWy = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).y;\n" +
-          "#else\n" +
-          "  vWy = (modelMatrix * vec4(transformed, 1.0)).y;\n" +
-          "#endif");
-        sh.fragmentShader =
-          "varying float vWy;\nuniform vec3 uBaseCol;\nuniform float uFadeH;\n" +
-          sh.fragmentShader.replace(
-            "#include <color_fragment>",
-            "#include <color_fragment>\n" +
-            "  diffuseColor.rgb = mix(uBaseCol, diffuseColor.rgb," +
-            " smoothstep(0.0, uFadeH, vWy));");
-      };
-      mat.customProgramCacheKey = function () { return "silhouette"; };
-      return mat;
-    }
-    var _col = new THREE.Color();
-    // Posizioni irregolari lungo il cerchio: passi casuali, radure,
-    // settori fitti e settori radi (densita che varia con l'angolo)
-    function ringSpots(row, ri, count) {
-      var spots = [];
-      var a = rand() * Math.PI * 2, aEnd = a + Math.PI * 2;
-      var gap = Math.PI * 2 / count;
-      while (a < aEnd) {
-        var step = gap * (0.32 + Math.pow(rand(), 1.6) * 1.55);
-        if (rand() < 0.05) step *= 3.4; // radura
-        a += step;
-        if (a >= aEnd) break;
-        var dens = 0.5 + 0.28 * Math.sin(a * 2.3 + ri * 1.9) +
-                   0.22 * Math.sin(a * 5.1 + ri * 4.3);
-        if (rand() > 0.35 + dens * 0.85) continue; // settore rado
-        var r = row.r + (rand() - 0.5) * (6 + ri * 2) + Math.sin(a * 4 + ri * 2.1) * 1.6;
-        spots.push({ a: a, r: r });
-      }
-      return spots;
-    }
-    rows.forEach(function (row, ri) {
-      var count = Math.round(row.n * (softwareGL ? 0.75 : 1));
-      var spots = { abete: [], pino: [] };
-      ringSpots(row, ri, count).forEach(function (sp) {
-        var sc = row.s0 + rand() * (row.s1 - row.s0);
-        if (rand() < 0.07) sc *= 1.38;       // emergente sopra gli altri
-        else if (rand() < 0.13) sc *= 0.62;  // giovane basso
-        var pineP = 0.2 - 0.1 * Math.sin(sp.a * 2 + ri * 1.3);
-        var isPine = rand() < pineP;
-        var wsc = sc * (0.95 + rand() * 0.8) * (isPine ? 0.78 : 1);
-        if (isPine) sc *= 0.9;
-        _e.set(0, rand() * Math.PI * 2, 0);
-        _q.setFromEuler(_e);
-        _p.set(Math.cos(sp.a) * sp.r, -0.25 - rand() * 0.35, Math.sin(sp.a) * sp.r);
-        _s.set(wsc, sc, wsc);
-        var v = 0.8 + rand() * 0.45;
-        spots[isPine ? "pino" : "abete"].push({
-          m: new THREE.Matrix4().compose(_p, _q, _s),
-          c: _col.setRGB(v * 0.92, v * 0.98, v * 1.1).clone()
-        });
-      });
-      ["abete", "pino"].forEach(function (sp) {
-        var list = spots[sp];
-        if (!list.length) return;
-        [[sp + "_chioma", true], [sp + "_tronco", false]].forEach(function (pair) {
-          var src = parts[pair[0]];
-          if (!src) return;
-          var inst = new THREE.InstancedMesh(
-            src.geometry, silhouetteMaterial(src.material, row, pair[1]), list.length);
-          inst.frustumCulled = false;
-          list.forEach(function (it, k) {
-            inst.setMatrixAt(k, it.m);
-            inst.setColorAt(k, it.c);
-          });
-          forestGroup.add(inst);
-        });
-      });
-    });
-    // Sottobosco: masse basse e irregolari alla base degli alberi,
-    // rompono la linea retta dove la foresta incontra il prato
-    if (parts.cespuglio) {
-      [{ r: 40.5, n: 90, shade: 0x16241c, base: 0x141f18, fadeH: 0.7 },
-       { r: 49, n: 80, shade: 0x18262e, base: 0x1a2830, fadeH: 0.9 }].forEach(function (row, ri) {
-        var list = [];
-        ringSpots(row, ri + 7, Math.round(row.n * (softwareGL ? 0.75 : 1))).forEach(function (sp) {
-          _e.set(0, rand() * Math.PI * 2, 0);
-          _q.setFromEuler(_e);
-          _p.set(Math.cos(sp.a) * sp.r, -0.12 - rand() * 0.2, Math.sin(sp.a) * sp.r);
-          _s.set(2 + rand() * 1.7, 4.5 + rand() * 2.5, 2 + rand() * 1.7);
-          var v = 0.8 + rand() * 0.45;
-          list.push({
-            m: new THREE.Matrix4().compose(_p, _q, _s),
-            c: _col.setRGB(v * 0.92, v * 0.98, v * 1.1).clone()
-          });
-        });
-        if (!list.length) return;
-        var inst = new THREE.InstancedMesh(
-          parts.cespuglio.geometry,
-          silhouetteMaterial(parts.cespuglio.material, row, true), list.length);
-        inst.frustumCulled = false;
-        list.forEach(function (it, k) {
-          inst.setMatrixAt(k, it.m);
-          inst.setColorAt(k, it.c);
-        });
-        forestGroup.add(inst);
-      });
-    }
-  }, undefined, function (e) { showErr("Foresta non caricata: " + (e.message || e)); });
-
   // ---------- Laser dagli occhi (sistema pulito) ----------
   // Due soli raggi, uno per occhio: la geometria del fascio del
   // modello fornito (laser_device.glb, solo la mesh "laser2" in
-  // assets/asset7.glb), materiale base rosso saturo senza luci e
+  // assets/asset6.glb), materiale base rosso saturo senza luci e
   // senza tone mapping (l'ACES sbiancava il rosso in giallo).
   // Creati nascosti: si accendono solo nei frame in cui la lumaca
   // spara a una formica davanti, orientati occhio -> formica, e
@@ -1431,7 +1313,7 @@ function init() {
   }
   laserRays[0] = makeLaserRay();
   laserRays[1] = makeLaserRay();
-  loader.load("assets/asset8.glb", function (gltf) {
+  loader.load("assets/asset7.glb", function (gltf) {
     var src = null;
     gltf.scene.traverse(function (o) { if (o.isMesh && !src) src = o; });
     if (!src) return;
@@ -1580,7 +1462,7 @@ function init() {
     // Proiettile 9mm del modello fornito
     var wLoader = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) wLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    wLoader.load("assets/asset9.glb", function (gltf) {
+    wLoader.load("assets/asset8.glb", function (gltf) {
       weaponBulletView = normalizedModel(gltf.scene, 1.55);
       weaponBulletView.rotation.z = -Math.PI / 3.2; // punta in alto a destra
       weaponBulletView.visible = weapon === "9mm";
@@ -1588,7 +1470,7 @@ function init() {
     }, undefined, function () { /* medaglione senza proiettile */ });
     var wLoader2 = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) wLoader2.setMeshoptDecoder(window.MeshoptDecoder);
-    wLoader2.load("assets/asset10.glb", function (gltf) {
+    wLoader2.load("assets/asset9.glb", function (gltf) {
       // Cartuccia lunga da fucile, asse +X con punta a +X
       weaponRifleView = normalizedModel(gltf.scene, 1.6);
       weaponRifleView.rotation.z = Math.PI / 3.4;
@@ -1597,7 +1479,7 @@ function init() {
     }, undefined, function () { /* medaglione senza fucile */ });
     var wLoader3 = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) wLoader3.setMeshoptDecoder(window.MeshoptDecoder);
-    wLoader3.load("assets/asset11.glb", function (gltf) {
+    wLoader3.load("assets/asset10.glb", function (gltf) {
       weaponFireView = makeFireJet(gltf);
       weaponFireView.holder.scale.setScalar(0.24);
       weaponFireView.holder.position.y = -0.75;
@@ -1716,8 +1598,8 @@ function init() {
       }
     }, undefined, function () { /* senza modello non spara */ });
   }
-  loadBulletPool("assets/asset12.glb", 0.15, new THREE.Vector3(0, 0, 1), 1, 15);
-  loadBulletPool("assets/asset13.glb", 0.34, new THREE.Vector3(1, 0, 0), 2, 11);
+  loadBulletPool("assets/asset11.glb", 0.15, new THREE.Vector3(0, 0, 1), 1, 15);
+  loadBulletPool("assets/asset12.glb", 0.34, new THREE.Vector3(1, 0, 0), 2, 11);
   var _bFrom = new THREE.Vector3(), _bTo = new THREE.Vector3(), _bDir = new THREE.Vector3();
   function fireBullets(target, dist, dmgWanted) {
     if (eyeAnchors.length < 2) return;
@@ -1752,9 +1634,8 @@ function init() {
       target.state = "dying"; target.deathT = 0;
       kills++; updateHud();
       _v3.set(target.x, 0.17, target.z);
-      burst(_v3, 0xffa040, 14, 2.2, 2.4);
-      burst(_v3, 0x5a2c12, 16, 1.9, 2.2);
-      burst(_v3, 0xffe08a, 8, 1.2, 2.6);
+      explode(_v3, target.tough ? 1.25 : 1.0); // uccisa: esplosione piena
+      burst(_v3, 0x5a2c12, 16, 1.9, 2.2); // detriti scuri
       thump(320, 0.09, 0.18);
     }
   }
@@ -1772,7 +1653,10 @@ function init() {
       if (b.traveled >= b.dist || b.mesh.position.y <= 0.02) {
         b.active = false;
         b.mesh.visible = false;
-        if (b.traveled >= b.dist - 0.05) damageAnt(b.target, b.dmg);
+        if (b.traveled >= b.dist - 0.05) {
+          explode(b.mesh.position, b.dmg === 2 ? 0.6 : 0.42);
+          damageAnt(b.target, b.dmg);
+        }
         b.target = null;
       }
     });
@@ -1834,6 +1718,238 @@ function init() {
     partMesh.instanceMatrix.needsUpdate = true;
   }
 
+  // ---------- Esplosioni vere all'impatto ----------
+  // Flash, palla di fuoco, scintille, onda a terra, fumo e luce
+  // dinamica sul prato: texture procedurali (niente modelli di
+  // scintille), dimensione in scala con la formica (corpo ~0,56).
+  // Impatto laser/proiettile: esplosione piccola; formica uccisa:
+  // esplosione piena, soddisfacente ma non enorme.
+  function puffTexture(hot) {
+    var c = document.createElement("canvas"); c.width = c.height = 256;
+    var ctx = c.getContext("2d");
+    var rand = rng(hot ? 777 : 888);
+    ctx.globalCompositeOperation = "lighter";
+    for (var i = 0; i < 850; i++) {
+      var a = rand() * Math.PI * 2;
+      var rr = Math.pow(rand(), 0.55) * 104;
+      var x = 128 + Math.cos(a) * rr, y = 128 + Math.sin(a) * rr * 0.92;
+      var rad = 7 + rand() * 30 * (1 - rr / 150);
+      var heat = Math.max(0, 1 - rr / 118);
+      var col;
+      if (hot) {
+        col = heat > 0.72 ? "255,246,214" : heat > 0.48 ? "255,196,84"
+          : heat > 0.26 ? "255,116,26" : "196,52,10";
+      } else {
+        var g = 52 + Math.round(rand() * 42);
+        col = g + "," + (g + 4) + "," + (g + 10);
+      }
+      var grad = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      grad.addColorStop(0, "rgba(" + col + "," + (hot ? 0.16 : 0.10) + ")");
+      grad.addColorStop(1, "rgba(" + col + ",0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    }
+    // maschera radiale: bordi che si dissolvono, niente cerchio netto
+    ctx.globalCompositeOperation = "destination-in";
+    var mask = ctx.createRadialGradient(128, 128, 30, 128, 128, 127);
+    mask.addColorStop(0, "rgba(0,0,0,1)");
+    mask.addColorStop(0.72, "rgba(0,0,0,0.85)");
+    mask.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = mask; ctx.fillRect(0, 0, 256, 256);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  var fireTex = puffTexture(true), smokeTex = puffTexture(false);
+  var explosions = [], explosionIdx = 0;
+  var boomLights = [];
+  for (var bl = 0; bl < 2; bl++) {
+    var boomLight = new THREE.PointLight(0xff8830, 0, 6.5, 1.8);
+    scene.add(boomLight);
+    boomLights.push(boomLight);
+  }
+  (function () {
+    for (var i = 0; i < 6; i++) {
+      var group = new THREE.Group();
+      group.visible = false;
+      var flash = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, color: 0xffe9bb, transparent: true, opacity: 0,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
+      }));
+      flash.renderOrder = 8;
+      group.add(flash);
+      var balls = [];
+      for (var b = 0; b < 2; b++) {
+        var ball = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: fireTex, transparent: true, opacity: 0,
+          blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+          rotation: Math.random() * Math.PI * 2
+        }));
+        ball.renderOrder = 7;
+        group.add(ball); balls.push(ball);
+      }
+      var smokes = [];
+      for (var sm = 0; sm < 3; sm++) {
+        var smoke = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: smokeTex, transparent: true, opacity: 0,
+          depthWrite: false, rotation: Math.random() * Math.PI * 2
+        }));
+        smoke.renderOrder = 6;
+        group.add(smoke); smokes.push(smoke);
+      }
+      var ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.40, 0.5, 44).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({
+          color: 0xffa050, transparent: true, opacity: 0,
+          blending: THREE.AdditiveBlending, depthWrite: false,
+          toneMapped: false, side: THREE.DoubleSide, fog: false
+        }));
+      ring.renderOrder = 4;
+      group.add(ring);
+      scene.add(group);
+      explosions.push({
+        group: group, flash: flash, balls: balls, smokes: smokes,
+        ring: ring, t: 99, dur: 1, base: 1, light: null
+      });
+    }
+  })();
+  // Scintille incandescenti con gravita, un solo Points
+  var SPARK_N = 600, sparkIdx = 0;
+  var sparkPos = new Float32Array(SPARK_N * 3);
+  var sparkCol = new Float32Array(SPARK_N * 3);
+  var sparkVel = new Float32Array(SPARK_N * 3);
+  var sparkLife = new Float32Array(SPARK_N);
+  var sparkGeo = new THREE.BufferGeometry();
+  for (var spi = 0; spi < SPARK_N; spi++) sparkPos[spi * 3 + 1] = -10;
+  sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3));
+  sparkGeo.setAttribute("color", new THREE.BufferAttribute(sparkCol, 3));
+  var sparkPoints = new THREE.Points(sparkGeo, new THREE.PointsMaterial({
+    size: 0.04, map: glowTex, vertexColors: true, transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+    sizeAttenuation: true, toneMapped: false
+  }));
+  sparkPoints.frustumCulled = false;
+  sparkPoints.renderOrder = 8;
+  scene.add(sparkPoints);
+  function boomSound(big) {
+    if (!audioCtx) return;
+    try {
+      var dur = big ? 0.55 : 0.3;
+      var buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+      var ch = buf.getChannelData(0), last = 0;
+      for (var i = 0; i < ch.length; i++) {
+        var white = Math.random() * 2 - 1;
+        last = (last + 0.06 * white) / 1.06;
+        ch[i] = last * 3.4 * Math.pow(1 - i / ch.length, 1.6);
+      }
+      var src = audioCtx.createBufferSource(); src.buffer = buf;
+      var lp = audioCtx.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = big ? 420 : 650;
+      var g = audioCtx.createGain();
+      g.gain.value = big ? 0.5 : 0.22;
+      src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+      src.start();
+    } catch (e) { /* silenzioso */ }
+  }
+  function explode(pos, base) {
+    var ex = explosions[explosionIdx];
+    explosionIdx = (explosionIdx + 1) % explosions.length;
+    ex.t = 0; ex.base = base; ex.dur = 0.55 + base * 0.75;
+    ex.group.position.copy(pos);
+    ex.group.visible = true;
+    ex.balls.forEach(function (ball, i) {
+      ball.position.set((Math.random() - 0.5) * 0.14 * base,
+        0.05 + i * 0.07 * base, (Math.random() - 0.5) * 0.14 * base);
+      ball.material.rotation = Math.random() * Math.PI * 2;
+    });
+    ex.smokes.forEach(function (smoke) {
+      smoke.position.set((Math.random() - 0.5) * 0.3 * base,
+        0.12 * base, (Math.random() - 0.5) * 0.3 * base);
+      smoke.material.rotation = Math.random() * Math.PI * 2;
+    });
+    ex.ring.position.y = -pos.y + 0.03;
+    // luce dinamica sul prato (pool di due, alla piu recente)
+    var light = boomLights[0].intensity <= boomLights[1].intensity
+      ? boomLights[0] : boomLights[1];
+    ex.light = light;
+    light.position.set(pos.x, pos.y + 0.3, pos.z);
+    light.intensity = 30 * base;
+    // scintille
+    var n = Math.round(46 * base) + 14;
+    for (var i = 0; i < n; i++) {
+      var j = sparkIdx; sparkIdx = (sparkIdx + 1) % SPARK_N;
+      var a = Math.random() * Math.PI * 2;
+      var sp = (0.7 + Math.random() * 2.1) * base;
+      sparkPos[j * 3] = pos.x; sparkPos[j * 3 + 1] = pos.y; sparkPos[j * 3 + 2] = pos.z;
+      sparkVel[j * 3] = Math.cos(a) * sp;
+      sparkVel[j * 3 + 1] = (1.1 + Math.random() * 2.3) * base;
+      sparkVel[j * 3 + 2] = Math.sin(a) * sp;
+      sparkLife[j] = 0.35 + Math.random() * 0.55;
+    }
+    boomSound(base >= 0.9);
+  }
+  function updateExplosions(dt) {
+    explosions.forEach(function (ex) {
+      if (ex.t > ex.dur) { ex.group.visible = false; return; }
+      ex.t += dt;
+      var k = Math.min(1, ex.t / ex.dur), b = ex.base;
+      // flash: botta immediata, via in un decimo di secondo
+      var fk = Math.min(1, ex.t / 0.13);
+      var fs = b * (0.55 + fk * 0.85);
+      ex.flash.scale.set(fs, fs, 1);
+      ex.flash.material.opacity = (1 - fk) * 0.95;
+      // palla di fuoco: si espande, sale, si spegne in fumo
+      ex.balls.forEach(function (ball, i) {
+        var bk = Math.min(1, Math.max(0, (ex.t - i * 0.05) / (0.42 + b * 0.22)));
+        var bs = b * (0.34 + bk * 0.62) * (i ? 0.72 : 1);
+        ball.scale.set(bs, bs * 0.92, 1);
+        ball.position.y += dt * 0.34 * b;
+        ball.material.rotation += dt * (i ? -1.4 : 1.1);
+        ball.material.opacity = Math.sin(Math.min(1, bk * 1.15) * Math.PI * 0.5) *
+          (1 - bk * bk) * 0.96;
+      });
+      // fumo leggero che resta e si dissolve
+      ex.smokes.forEach(function (smoke, i) {
+        var sk = Math.min(1, Math.max(0, (ex.t - 0.14 - i * 0.09) / (0.8 + b * 0.5)));
+        var ss = b * (0.42 + sk * 0.85);
+        smoke.scale.set(ss, ss * 0.8, 1);
+        smoke.position.y += dt * (0.3 + i * 0.07) * b;
+        smoke.material.rotation += dt * 0.35 * (i % 2 ? -1 : 1);
+        smoke.material.opacity = Math.sin(sk * Math.PI) * 0.34;
+      });
+      // onda a terra
+      var rk = Math.min(1, ex.t / 0.4);
+      var rs = b * (0.35 + rk * 1.65);
+      ex.ring.scale.set(rs, 1, rs);
+      ex.ring.material.opacity = (1 - rk) * 0.5;
+      if (ex.light) ex.light.intensity = 30 * b * Math.pow(1 - k, 2.2);
+    });
+    var anySpark = false;
+    for (var j = 0; j < SPARK_N; j++) {
+      if (sparkLife[j] <= 0) continue;
+      anySpark = true;
+      sparkLife[j] -= dt;
+      if (sparkLife[j] <= 0) { sparkPos[j * 3 + 1] = -10; sparkCol[j * 3] = sparkCol[j * 3 + 1] = sparkCol[j * 3 + 2] = 0; continue; }
+      sparkVel[j * 3 + 1] -= 6.2 * dt;
+      sparkPos[j * 3] += sparkVel[j * 3] * dt;
+      sparkPos[j * 3 + 1] += sparkVel[j * 3 + 1] * dt;
+      sparkPos[j * 3 + 2] += sparkVel[j * 3 + 2] * dt;
+      if (sparkPos[j * 3 + 1] < 0.02) {
+        sparkPos[j * 3 + 1] = 0.02;
+        sparkVel[j * 3 + 1] *= -0.42;
+        sparkVel[j * 3] *= 0.7; sparkVel[j * 3 + 2] *= 0.7;
+      }
+      var heat = Math.min(1, sparkLife[j] / 0.4);
+      sparkCol[j * 3] = 1.0 * heat + 0.25;
+      sparkCol[j * 3 + 1] = 0.55 * heat * heat;
+      sparkCol[j * 3 + 2] = 0.14 * heat * heat * heat;
+    }
+    if (anySpark) {
+      sparkGeo.attributes.position.needsUpdate = true;
+      sparkGeo.attributes.color.needsUpdate = true;
+    }
+  }
+
   // ---------- Lanciafiamme (modello fuoco.glb, animazione sua) ----------
   // Solo le sfere di fuoco del modello (via piano e sedia):
   // due getti continui, uno per occhio, convergenti sulla
@@ -1885,7 +2001,7 @@ function init() {
   (function () {
     var fLoader = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) fLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    fLoader.load("assets/asset14.glb", function (gltf) {
+    fLoader.load("assets/asset13.glb", function (gltf) {
       for (var i = 0; i < 2; i++) {
         var jet = makeFireJet(gltf);
         jet.holder.renderOrder = 6;
@@ -1964,6 +2080,325 @@ function init() {
       burst(_fTo, 0xffa040, 7, 1.4, 2.0);
       damageAnt(lockedAnt, 1);
     }
+  }
+
+  // ---------- Meteo: pioggia, fulmini, pozzanghere ----------
+  // Notte di pioggia vera, leggera su iPhone: un solo draw call per
+  // le gocce (segmenti inclinati dal vento, ancorati al mondo e
+  // riavvolti intorno alla lumaca, dissolti prima del riciclo),
+  // uno per le pozzanghere istanziate (specchio scuro con riflesso
+  // di luna, laser, fuoco e lampo, increspature degli anelli di
+  // pioggia), fulmini lontani a impulsi che illuminano cielo,
+  // prato e acqua. Le gocce si accendono nei fasci delle armi.
+  var reducedMotion = false;
+  try { reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* ok */ }
+  var rainCenterU = { value: new THREE.Vector3() };
+  var laserAU = { value: new THREE.Vector3() };
+  var laserBU = { value: new THREE.Vector3() };
+  var laserOnU = { value: 0 };
+  var firePosU = { value: new THREE.Vector3() };
+  var fireOnU = { value: 0 };
+  var moonDirU = { value: new THREE.Vector3(-4, 5.5, -12).normalize() };
+
+  // Pioggia: segmenti sottili inclinati, caduta veloce, alfa bassa
+  // vicino alla camera (non copre la vista) e ai bordi del volume.
+  var rainMesh = (function () {
+    var N = softwareGL ? 800 : 1900;
+    var R = 7.5, H = 6.5;
+    var pos = new Float32Array(N * 2 * 3);
+    var seed = new Float32Array(N * 2), tip = new Float32Array(N * 2);
+    var rand = rng(424242);
+    for (var i = 0; i < N; i++) {
+      var bx = (rand() * 2 - 1) * R, by = rand() * H, bz = (rand() * 2 - 1) * R;
+      var sd = rand();
+      for (var k = 0; k < 2; k++) {
+        var j = i * 2 + k;
+        pos[j * 3] = bx; pos[j * 3 + 1] = by; pos[j * 3 + 2] = bz;
+        seed[j] = sd; tip[j] = k;
+      }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+    geo.setAttribute("aTip", new THREE.BufferAttribute(tip, 1));
+    var mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: windUniform, uCenter: rainCenterU, uFlash: flashU,
+        uLaserA: laserAU, uLaserB: laserBU, uLaserOn: laserOnU,
+        uFirePos: firePosU, uFireOn: fireOnU
+      },
+      vertexShader:
+        "attribute float aSeed; attribute float aTip;" +
+        "uniform float uTime; uniform vec3 uCenter; uniform float uFlash;" +
+        "uniform vec3 uLaserA; uniform vec3 uLaserB; uniform float uLaserOn;" +
+        "uniform vec3 uFirePos; uniform float uFireOn;" +
+        "varying vec3 vCol; varying float vAlpha;" +
+        "float segDist(vec3 p, vec3 a, vec3 b){ vec3 pa = p - a, ba = b - a;" +
+        " float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);" +
+        " return length(pa - ba * h); }" +
+        "void main(){" +
+        " float speed = 7.6 + aSeed * 3.6;" +
+        " vec3 p = position;" +
+        " p.y = mod(position.y - uTime * speed, 6.5);" +
+        // ancorate al mondo: si riavvolgono intorno alla lumaca
+        " p.x = uCenter.x + mod(p.x - uCenter.x + 7.5, 15.0) - 7.5;" +
+        " p.z = uCenter.z + mod(p.z - uCenter.z + 7.5, 15.0) - 7.5;" +
+        " p.x += p.y * 0.045; p.z += p.y * 0.014;" + // deriva del vento
+        " float len = 0.14 + aSeed * 0.18;" +
+        " p += vec3(0.16, 1.0, 0.05) * (len * aTip);" + // scia inclinata
+        " float dCam = distance(p, cameraPosition);" +
+        " float dCtr = distance(p.xz, uCenter.xz);" +
+        " float alpha = smoothstep(0.55, 1.6, dCam) * (1.0 - smoothstep(5.2, 7.4, dCtr));" +
+        " alpha *= 0.18 + aSeed * 0.24;" +
+        " vec3 col = vec3(0.58, 0.68, 0.84);" + // luce lunare velata
+        // chiarore intorno alla lumaca (hero light)
+        " float hero = exp(-dCtr * dCtr * 0.10) * exp(-p.y * 0.55);" +
+        " col += vec3(0.30, 0.38, 0.55) * hero; alpha += hero * 0.05;" +
+        // gocce accese dal fascio laser
+        " float dl = segDist(p, uLaserA, uLaserB);" +
+        " float lg = uLaserOn * exp(-dl * dl * 2.6);" +
+        " col += vec3(1.0, 0.14, 0.06) * lg * 1.7; alpha += lg * 0.55;" +
+        // gocce accese dal lanciafiamme
+        " float df = distance(p, uFirePos);" +
+        " float fg = uFireOn * exp(-df * df * 0.30);" +
+        " col += vec3(1.0, 0.46, 0.13) * fg * 1.2; alpha += fg * 0.4;" +
+        // il lampo accende tutta la pioggia per un istante
+        " col += vec3(0.75, 0.82, 1.0) * uFlash * 0.85;" +
+        " alpha *= 1.0 + uFlash * 1.6;" +
+        " vCol = col; vAlpha = alpha;" +
+        " gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }",
+      fragmentShader:
+        "varying vec3 vCol; varying float vAlpha;" +
+        "void main(){ gl_FragColor = vec4(vCol, vAlpha); }"
+    });
+    var lines = new THREE.LineSegments(geo, mat);
+    lines.frustumCulled = false;
+    lines.renderOrder = 5;
+    scene.add(lines);
+    return lines;
+  })();
+
+  // Pozzanghere: dischi istanziati con bordo irregolare nello
+  // shader, superficie a specchio scuro. Posizioni deterministiche
+  // per cella del mondo (hash), riciclate intorno alla lumaca e
+  // dissolte in alfa ben prima del bordo di riciclo: niente pop-in.
+  var PUD_CELL = 4.6, PUD_GRID = 9;
+  var puddleMesh = null, puddleCenter = { x: 1e9, z: 1e9 };
+  (function () {
+    var geo = new THREE.CircleGeometry(1, 44);
+    geo.rotateX(-Math.PI / 2);
+    var seeds = new Float32Array(PUD_GRID * PUD_GRID);
+    for (var i = 0; i < seeds.length; i++) seeds[i] = hash2(i, i * 7, 31);
+    geo.setAttribute("aSeed", new THREE.InstancedBufferAttribute(seeds, 1));
+    var mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: {
+        uTime: windUniform, uCenter: rainCenterU, uFlash: flashU,
+        uMoonDir: moonDirU, uLaserPos: laserBU, uLaserOn: laserOnU,
+        uFirePos: firePosU, uFireOn: fireOnU
+      },
+      vertexShader:
+        "attribute float aSeed;" +
+        "varying vec2 vLocal; varying vec3 vWp; varying float vSeed;" +
+        "void main(){ vLocal = position.xz; vSeed = aSeed;" +
+        " vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);" +
+        " vWp = wp.xyz;" +
+        " gl_Position = projectionMatrix * viewMatrix * wp; }",
+      fragmentShader:
+        "uniform float uTime; uniform vec3 uCenter; uniform float uFlash;" +
+        "uniform vec3 uMoonDir; uniform vec3 uLaserPos; uniform float uLaserOn;" +
+        "uniform vec3 uFirePos; uniform float uFireOn;" +
+        "varying vec2 vLocal; varying vec3 vWp; varying float vSeed;" +
+        "float phash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }" +
+        "float pnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);" +
+        " return mix(mix(phash(i), phash(i + vec2(1, 0)), f.x)," +
+        " mix(phash(i + vec2(0, 1)), phash(i + vec2(1, 1)), f.x), f.y); }" +
+        "void main(){" +
+        " float r = length(vLocal);" +
+        " vec2 dir = r > 0.001 ? vLocal / r : vec2(1.0, 0.0);" +
+        // bordo naturale irregolare, diverso per pozzanghera
+        " float edge = 0.80 + 0.20 * pnoise(dir * 1.6 + vSeed * 23.0)" +
+        "   + 0.07 * pnoise(dir * 4.2 - vSeed * 11.0);" +
+        " float body = 1.0 - smoothstep(edge - 0.30, edge, r);" +
+        " if (body <= 0.003) discard;" +
+        // increspature: anelli che si allargano dove cadono le gocce
+        " vec2 rp = vWp.xz * 2.7;" +
+        " vec2 cell = floor(rp);" +
+        " float ringSum = 0.0; vec2 grad = vec2(0.0);" +
+        " for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {" +
+        "   vec2 c = cell + vec2(float(i), float(j));" +
+        "   float h = phash(c);" +
+        "   if (h > 0.78) continue;" +
+        "   vec2 ctr = c + 0.18 + 0.64 * vec2(phash(c + 7.0), phash(c + 13.0));" +
+        "   float age = fract(uTime * 0.42 + h * 7.31);" +
+        "   vec2 dv = rp - ctr; float d = length(dv);" +
+        "   float rad = age * 0.46;" +
+        "   float ring = exp(-pow((d - rad) * 24.0, 2.0)) * (1.0 - age);" +
+        "   ring += 0.55 * exp(-pow((d - rad * 0.55) * 30.0, 2.0)) * (1.0 - age);" +
+        "   ringSum += ring;" +
+        "   grad += (d > 0.001 ? dv / d : vec2(0.0)) * ring * (rad - d) * 6.0;" +
+        " }" +
+        " vec2 micro = vec2(pnoise(vWp.xz * 13.0 + uTime * 0.55)," +
+        "                   pnoise(vWp.xz * 13.0 - uTime * 0.48 + 40.0)) - 0.5;" +
+        " vec3 n = normalize(vec3(grad.x * 0.045 + micro.x * 0.02, 1.0," +
+        "                         grad.y * 0.045 + micro.y * 0.02));" +
+        " vec3 V = normalize(cameraPosition - vWp);" +
+        " float fres = 0.05 + 0.95 * pow(1.0 - max(V.y, 0.0), 4.0);" +
+        // specchio del cielo notturno nuvoloso
+        " vec3 skyRef = mix(vec3(0.004, 0.008, 0.014), vec3(0.020, 0.032, 0.052), fres);" +
+        " vec3 col = skyRef;" +
+        // riflesso della luna: glint stretto + alone largo, tremola
+        // con le increspature
+        " vec3 R = reflect(-V, n);" +
+        " float md = max(dot(R, uMoonDir), 0.0);" +
+        " col += vec3(0.80, 0.88, 1.0) * (pow(md, 320.0) * 0.85 + pow(md, 40.0) * 0.045);" +
+        // riflesso del laser sul punto colpito
+        " vec3 Ll = normalize(uLaserPos - vWp);" +
+        " vec3 Hl = normalize(Ll + V);" +
+        " col += vec3(1.0, 0.13, 0.05) * uLaserOn *" +
+        "   (pow(max(dot(n, Hl), 0.0), 110.0) * 1.6 + pow(max(dot(n, Hl), 0.0), 14.0) * 0.10);" +
+        // riflesso del lanciafiamme
+        " vec3 Lf = normalize(uFirePos - vWp);" +
+        " vec3 Hf = normalize(Lf + V);" +
+        " col += vec3(1.0, 0.45, 0.13) * uFireOn *" +
+        "   (pow(max(dot(n, Hf), 0.0), 90.0) * 1.4 + pow(max(dot(n, Hf), 0.0), 10.0) * 0.16);" +
+        // il fulmine si specchia in tutte le pozzanghere
+        " col += vec3(0.62, 0.70, 0.95) * uFlash * (0.09 + 0.38 * fres);" +
+        // anelli di pioggia che prendono la luce
+        " col += vec3(0.55, 0.65, 0.82) * ringSum * (0.055 + 0.13 * fres + uFlash * 0.30);" +
+        // riva di fango bagnato intorno al bordo
+        " float rim = smoothstep(edge - 0.30, edge - 0.05, r);" +
+        " col = mix(col, vec3(0.020, 0.026, 0.018), rim * 0.55);" +
+        " float dCtr = distance(vWp.xz, uCenter.xz);" +
+        " float fade = 1.0 - smoothstep(11.5, 15.5, dCtr);" +
+        " float alpha = body * fade * 0.86;" +
+        " gl_FragColor = vec4(col, alpha); }"
+    });
+    puddleMesh = new THREE.InstancedMesh(geo, mat, PUD_GRID * PUD_GRID);
+    puddleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    puddleMesh.frustumCulled = false;
+    puddleMesh.renderOrder = 0; // sotto ombre di contatto e bava
+    scene.add(puddleMesh);
+  })();
+  function layoutPuddles(cx, cz) {
+    puddleCenter.x = cx; puddleCenter.z = cz;
+    var half = Math.floor(PUD_GRID / 2), idx = 0;
+    for (var ix = -half; ix <= half; ix++) {
+      for (var iz = -half; iz <= half; iz++, idx++) {
+        var tx = cx + ix, tz = cz + iz;
+        if (hash2(tx, tz, 41) < 0.72) { // cella asciutta
+          puddleMesh.setMatrixAt(idx, _m.makeScale(0, 0, 0));
+          continue;
+        }
+        var px = tx * PUD_CELL + (hash2(tx, tz, 42) - 0.5) * 1.9;
+        var pz = tz * PUD_CELL + (hash2(tx, tz, 43) - 0.5) * 1.9;
+        var rx = 0.34 + hash2(tx, tz, 44) * 0.42;
+        var rz = rx * (0.52 + hash2(tx, tz, 45) * 0.36);
+        _e.set(0, hash2(tx, tz, 46) * Math.PI, 0); _q.setFromEuler(_e);
+        _p.set(px, 0.004, pz); _s.set(rx, 1, rz);
+        _m.compose(_p, _q, _s);
+        puddleMesh.setMatrixAt(idx, _m);
+      }
+    }
+    puddleMesh.instanceMatrix.needsUpdate = true;
+  }
+  layoutPuddles(0, 0);
+
+  // Fulmini lontani: primo dopo qualche secondo, poi ogni tanto
+  // (mai frequenti), a impulsi multipli come quelli veri. Il lampo
+  // illumina cielo, prato e pozzanghere; tuono lontano e basso,
+  // solo se l'audio e gia partito col primo tocco.
+  var flashNow = 0;
+  var nextStrike = 5.5 + Math.random() * 3;
+  var strikeT = -1, strikePulses = [];
+  var thunderAt = -1;
+  var fogBase = new THREE.Color(0x101a1e);
+  var fogFlash = new THREE.Color(0x3d4c66);
+  var _wEye = new THREE.Vector3();
+  function thunder() {
+    if (!audioCtx) return;
+    try {
+      var dur = 2.6;
+      var buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+      var ch = buf.getChannelData(0), last = 0;
+      for (var i = 0; i < ch.length; i++) {
+        var white = Math.random() * 2 - 1;
+        last = (last + 0.02 * white) / 1.02; // rumore marrone: rombo basso
+        ch[i] = last * 3.2;
+      }
+      var src = audioCtx.createBufferSource(); src.buffer = buf;
+      var lp = audioCtx.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 130;
+      var g = audioCtx.createGain();
+      var t0 = audioCtx.currentTime;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+      src.start();
+    } catch (e) { /* niente tuono, pazienza */ }
+  }
+  function updateWeather(dt, t, sx, sz) {
+    rainCenterU.value.set(sx, 0, sz);
+    var pcx = Math.round(sx / PUD_CELL), pcz = Math.round(sz / PUD_CELL);
+    if (pcx !== puddleCenter.x || pcz !== puddleCenter.z) layoutPuddles(pcx, pcz);
+    // fasci delle armi per pioggia e pozzanghere
+    if (laserT > 0 && eyeAnchors.length >= 2) {
+      eyeAnchors[0].getWorldPosition(_wEye);
+      laserAU.value.copy(_wEye);
+      laserBU.value.set(
+        sx + Math.sin(aimYaw) * laserDist, 0.17,
+        sz - Math.cos(aimYaw) * laserDist);
+      laserOnU.value = Math.min(1, laserT / 0.05);
+    } else {
+      laserOnU.value = 0;
+    }
+    firePosU.value.copy(fireLight.position);
+    fireOnU.value = Math.min(1, fireLight.intensity / 18);
+    // fulmini
+    if (strikeT < 0) {
+      nextStrike -= dt;
+      if (nextStrike <= 0) {
+        strikeT = 0;
+        var az = Math.random() * Math.PI * 2;
+        flashDirU.value.set(Math.sin(az), 0.24 + Math.random() * 0.18, -Math.cos(az)).normalize();
+        flashLight.position.set(sx + Math.sin(az) * 34, 20, sz - Math.cos(az) * 34);
+        strikePulses = [[0, 1]];
+        var np = 1 + Math.floor(Math.random() * 3);
+        var pt = 0;
+        for (var i = 0; i < np; i++) {
+          pt += 0.07 + Math.random() * 0.16;
+          strikePulses.push([pt, 0.35 + Math.random() * 0.6]);
+        }
+        thunderAt = t + 1.1 + Math.random() * 1.8; // tuono lontano, in ritardo
+      }
+    }
+    flashNow = 0;
+    if (strikeT >= 0) {
+      strikeT += dt;
+      for (var k = 0; k < strikePulses.length; k++) {
+        var age = strikeT - strikePulses[k][0];
+        if (age >= 0) {
+          flashNow = Math.max(flashNow,
+            strikePulses[k][1] * Math.exp(-age * 16) * Math.min(1, age / 0.018 + 0.25));
+        }
+      }
+      if (strikeT > 1.1) {
+        strikeT = -1;
+        nextStrike = 9 + Math.random() * 15; // ogni tanto, mai di continuo
+      }
+    }
+    if (thunderAt > 0 && t >= thunderAt) { thunderAt = -1; thunder(); }
+    var f = flashNow * (reducedMotion ? 0.35 : 1);
+    flashU.value = f;
+    flashLight.target.position.set(sx, 0, sz);
+    flashLight.intensity = f * 4.6;
+    hemi.intensity = 1.05 + f * 1.7;
+    sun.intensity = 1.85 + f * 1.1;
+    renderer.toneMappingExposure = 1.36 + f * 0.22;
+    scene.fog.color.copy(fogBase).lerp(fogFlash, Math.min(1, f) * 0.75);
+    sky.material.uniforms.bot.value.copy(scene.fog.color);
   }
 
   // ---------- Audio (piccoli effetti, parte al primo tocco) ----------
@@ -2214,7 +2649,7 @@ function init() {
       thump(weapon === "fucile" ? 130 : 190, 0.14, 0.12);
     } else {
       fireLasers(lockedAlong);
-      burst(_v3, 0xffa040, 12, 1.5, 1.7);
+      explode(_v3, 0.55); // esplosione vera sul punto d'impatto
       pew();
       damageAnt(target, 1);
     }
@@ -2308,6 +2743,7 @@ function init() {
       updateLasers(dt);
       updateBullets(dt);
       updateParticles(dt);
+      updateExplosions(dt);
 
       // ----- ondate -----
       if (started && !gameOver) {
@@ -2486,7 +2922,7 @@ function init() {
       fireflyGroup.position.set(sx, 0, sz);
       mistGroup.position.set(sx, 0, sz);
       mistGroup.rotation.y = t * 0.008;
-      forestGroup.position.set(sx, 0, sz); // foresta sempre intorno
+      updateWeather(dt, t, sx, sz); // pioggia, fulmini, pozzanghere
       updateTufts(sx, sz);
 
       // ----- camera: solo prima persona da dietro gli occhi -----
@@ -2553,8 +2989,8 @@ function init() {
       snailMats.forEach(function (m) {
         var dk = 0.48;
         m.color.setRGB(1.3 * dk, 1.22 * dk, 1.12 * dk);
-        m.envMapIntensity = 0.5;
-        m.roughness = 0.56;
+        m.envMapIntensity = 0.85;
+        m.roughness = 0.36; // guscio bagnato di pioggia, lucido
       });
 
       renderer.render(scene, camera);
