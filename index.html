@@ -1800,15 +1800,22 @@ function init() {
   var BARREL_CELL = 36;
   var barrelPool = [];
   var barrelCell = { x: 9999, z: 9999 };
-  // Struttura di gioco: ogni ondata si verifica vicino a un
-  // barile diverso, mai troppo vicino all'ultimo usato. Prima
-  // lo raggiungi (segnato sulla minimappa, nemici strada
-  // facendo), poi l'ondata parte intorno a esso. Il barile
-  // obiettivo ha uno slot dedicato nel pool (l'ultimo), cosi
-  // resta sempre presente e solido anche se la griglia
-  // riciclata intorno alla lumaca si sposta; la cella della
-  // griglia che coincide con lui si spegne, niente doppioni.
-  var gamePhase = "travel"; // "travel" verso il barile, "wave" intorno a esso
+  // Struttura di gioco: ogni ondata e legata a un barile
+  // diverso, mai troppo vicino all'ultimo usato. Prima lo
+  // raggiungi (nemici strada facendo), ma l'ondata NON si
+  // svolge addosso al barile: parte quando la lumaca e ancora
+  // a WAVE_CLEARANCE unita dalla sua superficie, e le formiche
+  // compaiono in un anello lontano intorno a lei, mai vicino
+  // a un barile, cosi arrivano da lontano e il combattimento
+  // ha spazio nel prato aperto. Il barile obiettivo ha uno
+  // slot dedicato nel pool (l'ultimo), cosi resta sempre
+  // presente e solido anche se la griglia riciclata intorno
+  // alla lumaca si sposta; la cella della griglia che coincide
+  // con lui si spegne, niente doppioni.
+  var WAVE_CLEARANCE = 8.5; // distanza dalla superficie del barile
+  var WAVE_SPAWN_MIN = 10;  // anello di comparsa intorno alla lumaca
+  var WAVE_SPAWN_MAX = 13.5;
+  var gamePhase = "travel"; // "travel" verso il barile, "wave" nel prato aperto
   var objective = null;     // {x,z,r,cellX,cellZ,rot,sc} barile da raggiungere
   var lastObjective = { x: BARREL.x, z: BARREL.z, cellX: 9999, cellZ: 9999 };
   var prevObjective = null; // quello prima ancora: niente ping-pong
@@ -5123,7 +5130,6 @@ function init() {
     velX = 0; velZ = 0; fpEyeInit = false;
     camYawInit = false;
     scuttleSound(true);
-    showToast("In sella · Tocca per sparare");
   }
 
   // Cadavere dello scarafaggio: clone separato (uno solo alla
@@ -5557,7 +5563,7 @@ function init() {
     var sx = snailRoot.position.x, sz = snailRoot.position.z;
     // --- barile obiettivo ---
     var showObj = gamePhase === "travel" && objective &&
-      objectiveDist() > objective.r + 4.2;
+      objectiveDist() > objective.r + WAVE_CLEARANCE;
     if (objectiveMarkerEl) {
       var objFade = 0, objRel = 0;
       if (showObj) {
@@ -5955,10 +5961,11 @@ function init() {
     travelSpawnTimer = n === 1 ? 3.2 : 2.2;
     objectiveHudTimer = 0;
     chooseObjective();
-    showBanner("Raggiungi il barile", "È segnato sulla minimappa");
+    showBanner("Raggiungi il barile");
     updateHud();
   }
-  // Arrivato al barile: l'ondata si verifica intorno a esso.
+  // Arrivato in zona, ancora lontano dal barile: l'ondata si
+  // svolge nel prato aperto, le formiche arrivano da lontano.
   // Unico annuncio «Ondata N» della partita per quel numero;
   // la guardia impedisce di farla ripartire una seconda
   // volta se la chiamata si ripete a ondata gia in corso.
@@ -5969,7 +5976,7 @@ function init() {
     toSpawn = 5 + (n - 1) * 3;
     spawnTimer = 0.35;
     wavePause = 0;
-    showBanner("Ondata " + n, toSpawn + " formiche intorno al barile!");
+    showBanner("Ondata " + n, toSpawn + " formiche in arrivo");
     updateHud();
   }
   // Ondata finita: la lumaca si riprende, lo scarafaggio segue
@@ -6034,15 +6041,37 @@ function init() {
   function spawnAnt(mode) {
     var ax = 0, az = 0, placed = false;
     if (mode === "wave" && objective) {
-      // intorno al barile obiettivo, fuori dal suo volume e
-      // mai addosso alla lumaca
-      for (var wt = 0; wt < 10 && !placed; wt++) {
+      // Lontano dal barile e dalla lumaca: anello ampio intorno
+      // a lei, mai a meno di 7,5 unita dalla superficie del
+      // barile obiettivo ne addosso a un altro barile. Le
+      // formiche arrivano da lontano, il combattimento resta
+      // nel prato aperto, con spazio intorno.
+      for (var wt = 0; wt < 24 && !placed; wt++) {
         var wa = Math.random() * Math.PI * 2;
-        var wr = objective.r + 2.2 + Math.random() * 3.0;
-        ax = objective.x + Math.sin(wa) * wr;
-        az = objective.z + Math.cos(wa) * wr;
-        placed = Math.hypot(ax - snailRoot.position.x,
-          az - snailRoot.position.z) >= 3.4;
+        var wr = WAVE_SPAWN_MIN +
+          Math.random() * (WAVE_SPAWN_MAX - WAVE_SPAWN_MIN);
+        ax = snailRoot.position.x + Math.sin(wa) * wr;
+        az = snailRoot.position.z - Math.cos(wa) * wr;
+        if (Math.hypot(ax - objective.x, az - objective.z) <
+            objective.r + 7.5) continue;
+        placed = true;
+        for (var bi = -1; bi < barrelPool.length; bi++) {
+          var bb = bi < 0 ? BARREL : barrelPool[bi];
+          if (bi >= 0 && !bb.active) continue;
+          if (Math.hypot(ax - bb.x, az - bb.z) < bb.r + 3.5) {
+            placed = false; break;
+          }
+        }
+      }
+      if (!placed) {
+        // ripiego: dalla parte opposta al barile, lontano da
+        // entrambi, con un po' di variazione angolare
+        var away = Math.atan2(snailRoot.position.x - objective.x,
+          -(snailRoot.position.z - objective.z)) +
+          (Math.random() - 0.5) * 1.2;
+        ax = snailRoot.position.x + Math.sin(away) * 11.5;
+        az = snailRoot.position.z - Math.cos(away) * 11.5;
+        placed = true;
       }
     } else if (mode === "travel" && objective) {
       // lungo il tragitto: soprattutto davanti, verso il
@@ -6056,8 +6085,9 @@ function init() {
         var tr = 6.8 + Math.random() * 1.9;
         ax = snailRoot.position.x + Math.sin(ta) * tr;
         az = snailRoot.position.z - Math.cos(ta) * tr;
+        // mai addosso al barile obiettivo, nemmeno in viaggio
         placed = Math.hypot(ax - objective.x, az - objective.z) >
-          objective.r + 1.2;
+          objective.r + 6;
       }
     }
     if (!placed) {
@@ -6488,7 +6518,7 @@ function init() {
       updateParticles(dt);
       updateExplosions(dt);
 
-      // ----- viaggio verso il barile / ondata intorno a esso -----
+      // ----- viaggio verso il barile / ondata nel prato aperto -----
       if (started && !gameOver && !introActive && !countdownActive) {
         if (gamePhase === "travel" && objective) {
           objectiveHudTimer -= dt;
@@ -6496,8 +6526,10 @@ function init() {
             objectiveHudTimer = 0.25;
             updateHud(); // distanza dal barile sempre aggiornata
           }
-          if (objectiveDist() <= objective.r + 4.2) {
-            startWave(wave); // arrivato: parte l'ondata vera
+          if (objectiveDist() <= objective.r + WAVE_CLEARANCE) {
+            // in zona ma ancora lontano dal barile: parte
+            // l'ondata vera, nel prato aperto
+            startWave(wave);
           } else if (wave > 1) {
             // Nemici strada facendo solo dalle ondate
             // successive: il primo tragitto, fino al primo
@@ -6510,7 +6542,7 @@ function init() {
                 return a.state === "alive"; }).length;
               if (aliveT < Math.min(3 + wave, 7) &&
                   ants.length < MAX_ANTS - 2 &&
-                  objectiveDist() > objective.r + 7) {
+                  objectiveDist() > objective.r + WAVE_CLEARANCE + 2.5) {
                 spawnAnt("travel");
                 if (wave >= 4 && Math.random() < 0.35 &&
                     aliveT + 1 < Math.min(3 + wave, 7)) {
@@ -6586,8 +6618,14 @@ function init() {
           // passo da insetto: accelerazioni e micro-pause, mai scivolamento
           var surge = 0.72 + 0.28 * Math.sin(t * 1.7 + a.phase * 3.0)
                     + 0.14 * Math.sin(t * 4.3 + a.phase * 5.0);
-          // di giorno piu attive, di notte piu lente
-          var sp = a.speed * antSpeedF * (dist < 2.2 ? 1.18 : 1) * Math.max(0.38, surge);
+          // di giorno piu attive, di notte piu lente. In ondata
+          // arrivano da lontano: finche sono lontane avanzano
+          // piu decise, vicino alla lumaca tornano alla velocita
+          // di sempre, cosi il combattimento non accelera.
+          var approachF = gamePhase !== "wave" ? 1
+            : dist > 7 ? 1.9 : dist > 4 ? 1.45 : 1;
+          var sp = a.speed * antSpeedF * approachF *
+            (dist < 2.2 ? 1.18 : 1) * Math.max(0.38, surge);
           a.curSpeed += (sp - a.curSpeed) * (1 - Math.exp(-dt * 7));
           a.x += Math.sin(a.heading) * a.curSpeed * dt;
           a.z += -Math.cos(a.heading) * a.curSpeed * dt;
