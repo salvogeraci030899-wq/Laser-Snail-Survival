@@ -231,11 +231,63 @@
     opacity: 0; transition: opacity .25s ease, transform .25s ease;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* HUD scarafaggio: stesso medaglione del personaggio (modello 3D
+     che sporge dall'anello, anello = vita, numero in basso), ma in
+     basso a sinistra. Pulsanti tondi SALI/SCENDI e FUOCO sopra i
+     medaglioni, stesso stile scuro semitrasparente. */
+  #roachHud {
+    position: fixed; z-index: 6; pointer-events: none;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 12px);
+    left: calc(env(safe-area-inset-left, 0px) + 10px);
+    width: 104px; filter: drop-shadow(0 3px 7px rgba(0,0,0,.55));
+  }
+  #roachHud svg { display: block; width: 100%; height: auto; position: relative; z-index: 0; }
+  #roachHud svg.badgeFront { position: absolute; inset: 0; z-index: 2; }
+  #roach3d {
+    position: absolute; z-index: 1; left: -12%; top: -12.5%;
+    width: 124%; aspect-ratio: 1;
+    filter: drop-shadow(0 5px 6px rgba(0,0,0,.6));
+  }
+  #roachring { transition: stroke-dashoffset .3s ease, stroke .3s ease; }
+  #roachHud.hp-low { animation: hudPulse .55s ease-in-out infinite alternate; }
+  @media (prefers-reduced-motion: reduce) { #roachHud.hp-low { animation: none; } }
+  #roachHud.dead { opacity: .72; filter: grayscale(.75) drop-shadow(0 3px 7px rgba(0,0,0,.55)); }
+  #carBtn, #fireBtn {
+    position: fixed; z-index: 7; pointer-events: auto; cursor: pointer;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 132px);
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.55);
+    color: #fff; font: inherit; font-weight: 900;
+    letter-spacing: .03em; line-height: 1.05;
+    box-shadow: 0 6px 18px rgba(0,0,0,.5);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    touch-action: none; padding: 0;
+  }
+  #carBtn {
+    left: calc(env(safe-area-inset-left, 0px) + 16px);
+    width: 78px; height: 78px; font-size: 14.5px; letter-spacing: 0;
+    background: rgba(90,52,20,.55);
+  }
+  #fireBtn {
+    right: calc(env(safe-area-inset-right, 0px) + 14px);
+    width: 90px; height: 90px; font-size: 18px;
+    background: rgba(190,32,18,.55);
+  }
+  #fireBtn.firing { background: rgba(235,60,30,.85);
+    border-color: #ffd23c; transform: scale(.95); }
+  #carBtn small { display: block; margin-top: 3px; font-size: 10px; font-weight: 800; opacity: .82; letter-spacing: .01em; }
+  #carBtn:disabled { opacity: .45; }
+  #carBtn.ready { border-color: #ffd23c; box-shadow: 0 0 0 3px rgba(255,210,60,.3), 0 6px 18px rgba(0,0,0,.5); }
+  @media (orientation: portrait) {
+    #roachHud { width: 96px; }
+    #carBtn { width: 76px; height: 76px; }
+  }
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
-<canvas id="minimap" width="264" height="264" aria-label="Minimappa: raccoglibili e formiche intorno a te"></canvas>
+<canvas id="minimap" width="264" height="264" aria-label="Minimappa: scarafaggio, raccoglibili e formiche intorno a te"></canvas>
 <div id="stats"><span id="wave">Ondata 1</span> &middot; <span id="kills">Formiche 0</span></div>
 <div id="toast" aria-live="polite"></div>
 <div id="hud" class="hp-ok" aria-label="Vita">
@@ -299,6 +351,35 @@
     </g>
   </svg>
 </div>
+<div id="roachHud" class="hp-ok" aria-label="Vita dello scarafaggio">
+  <svg viewBox="0 0 96 108" role="img" aria-label="Anello della vita dello scarafaggio">
+    <defs>
+      <radialGradient id="roachBg" cx="38%" cy="30%" r="80%">
+        <stop offset="0%" stop-color="#5b4632"/>
+        <stop offset="55%" stop-color="#33261a"/>
+        <stop offset="100%" stop-color="#171008"/>
+      </radialGradient>
+    </defs>
+    <circle cx="48" cy="46" r="33.5" fill="url(#roachBg)"/>
+    <circle cx="48" cy="46" r="43" fill="none" stroke="url(#rim)" stroke-width="5"/>
+    <circle cx="48" cy="46" r="38.5" fill="none" stroke="rgba(10,12,10,.72)" stroke-width="7"/>
+    <circle id="roachring" cx="48" cy="46" r="38.5" fill="none" stroke="#7ee06b" stroke-width="7"
+            stroke-linecap="round" stroke-dasharray="241.9" stroke-dashoffset="0"
+            transform="rotate(-90 48 46)"/>
+    <circle cx="48" cy="46" r="33.5" fill="none" stroke="#141512" stroke-width="2.4"/>
+  </svg>
+  <canvas id="roach3d" aria-label="Scarafaggio in 3D"></canvas>
+  <svg class="badgeFront" viewBox="0 0 96 108" aria-hidden="true">
+    <g transform="rotate(-2 48 93)">
+      <rect x="31" y="83" width="34" height="21" rx="9" fill="#15161a" stroke="#f2f2ee" stroke-width="2.4"/>
+      <text id="roachnum" x="48" y="98.5" text-anchor="middle"
+            font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+            font-size="15" font-weight="900" fill="#ffffff">100</text>
+    </g>
+  </svg>
+</div>
+<button id="carBtn" type="button" aria-label="Sali sullo scarafaggio">SALI<small>sulla blatta</small></button>
+<button id="fireBtn" type="button" aria-label="Fuoco: tieni premuto per sparare">FUOCO</button>
 <div id="weaponWheel" aria-label="Ruota delle armi">
   <div id="wheelRing">
     <button class="wheelSlot" id="slotLaser" type="button"><span class="slotIcon">━</span>LASER<small id="ammoLaser">raggi dagli occhi &middot; &#8734;</small></button>
@@ -308,7 +389,7 @@
     <div id="wheelHint">Trascina sull'arma e rilascia</div>
   </div>
 </div>
-<div id="hint">Trascina ovunque: su/giù ti muovi, destra/sinistra guardi</div>
+<div id="hint">Trascina per muoverti · FUOCO per sparare · SALI sullo scarafaggio</div>
 <div id="rotate">Ruota il telefono in verticale</div>
 <div id="banner"></div>
 <div id="photoVignette"></div>
@@ -801,6 +882,7 @@ function init() {
   var eyeAnchors = [];
   var snailMixer = null, snailAction = null;
 
+  var snailBlob = null;
   (function () {
     var c = document.createElement("canvas"); c.width = c.height = 128;
     var ctx = c.getContext("2d");
@@ -816,6 +898,7 @@ function init() {
     blob.rotation.x = -Math.PI / 2;
     blob.position.y = 0.012;
     blob.renderOrder = 1;
+    snailBlob = blob;
     snailRoot.add(blob);
   })();
 
@@ -1307,14 +1390,19 @@ function init() {
   // ancora il disegno del gel al terreno (niente texture che nuota).
   var slimePts = [], slimeLastS = 0, slimeDirty = true;
   var slimeHeadX = 1e9, slimeHeadZ = 1e9;
-  function seedSlime() {
+  function seedSlime(px, pz, yaw) {
+    // Senza argomenti: scia dietro l'origine all'avvio. Con
+    // posizione e direzione: riparte dietro di lei dove si trova
+    // (salita e discesa dallo scarafaggio, ovunque nel prato).
+    var cx = px || 0, cz = pz || 0, cy = yaw || 0;
+    var bx = -Math.sin(cy), bz = Math.cos(cy); // dietro
+    var rx = Math.cos(cy), rz = Math.sin(cy);  // destra
     slimePts = [];
     var now = windUniform.value;
-    // Una scia gia dietro di lei all'avvio, leggermente curva
-    // e gia un po invecchiata verso la coda.
     for (var z = 2.7; z > 0.04; z -= SLIME_STEP) {
+      var sway = Math.sin(z * 1.25) * 0.05;
       slimePts.push({
-        x: Math.sin(z * 1.25) * 0.05, z: z,
+        x: cx + bx * z + rx * sway, z: cz + bz * z + rz * sway,
         s: -z, birth: now - z * 2.4
       });
     }
@@ -2244,7 +2332,8 @@ function init() {
     }
   }
   function canCollect(type) {
-    if (type === "vita") return hp < 100;
+    if (type === "vita") return hp < 100 ||
+      (typeof car !== "undefined" && car.driving && !car.dead && car.hp < 100);
     if (type === "ammo9") return ammo["9mm"] < AMMO_MAX["9mm"];
     if (type === "fucile") return ammo.fucile < AMMO_MAX.fucile;
     if (type === "fuel") return ammo.fuoco < AMMO_MAX.fuoco;
@@ -2256,6 +2345,11 @@ function init() {
       var healed = Math.min(30, 100 - hp);
       hp += healed; msg = "+" + Math.round(healed) + " vita";
       updateHud();
+      if (typeof car !== "undefined" && car.driving && !car.dead && car.hp < 100) {
+        car.hp = Math.min(100, car.hp + 25);
+        updateRoachHud();
+        msg += " · blatta +25";
+      }
     } else if (type === "ammo9") {
       ammo["9mm"] = Math.min(AMMO_MAX["9mm"], ammo["9mm"] + 24);
       msg = "+24 colpi 9MM"; updateAmmoHud();
@@ -2373,6 +2467,26 @@ function init() {
       if (p[2] > MAP_RANGE) return;
       ctx.beginPath(); ctx.arc(p[0], p[1], 3.4, 0, Math.PI * 2); ctx.fill();
     });
+    // scarafaggio: rombo ambrato con anello bianco, agganciato al
+    // bordo se lontano (e la tua cavalcatura: non perderla)
+    if (typeof car !== "undefined" && car.group) {
+      var cp = toMap(car.x, car.z);
+      var cpx = cp[0], cpy = cp[1];
+      if (cp[2] > MAP_RANGE) {
+        var cvx = cpx - c, cvy = cpy - c, cvl = Math.hypot(cvx, cvy) || 1;
+        cpx = c + cvx / cvl * (R - 12);
+        cpy = c + cvy / cvl * (R - 12);
+      }
+      ctx.fillStyle = car.dead ? "rgba(150,150,150,0.85)" : "#e08a3c";
+      ctx.beginPath();
+      ctx.moveTo(cpx, cpy - 8); ctx.lineTo(cpx + 6, cpy);
+      ctx.lineTo(cpx, cpy + 8); ctx.lineTo(cpx - 6, cpy);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = "rgba(40,20,8,0.9)";
+      ctx.beginPath(); ctx.arc(cpx, cpy, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
     // raccoglibili: colore e forma per tipo, bordo se fuori portata
     pickups.forEach(function (s) {
       if (!s.active) return;
@@ -3130,8 +3244,10 @@ function init() {
   }
   function updateFire(dt) {
     updateFireSmoke(dt); // il fumo sale anche a getto spento
-    var active = weapon === "fuoco" && lockedAnt && !gameOver &&
-      lockedAlong > 0.4 && lockedAlong <= FIRE_RANGE &&
+    // Col pulsante FUOCO le fiamme escono SEMPRE, anche senza
+    // bersaglio davanti o con il bersaglio oltre gittata (la
+    // vampata si ferma a FIRE_RANGE). Solo il combustibile conta.
+    var active = weapon === "fuoco" && firing && !gameOver &&
       eyeAnchors.length >= 2 && ammo.fuoco > 0;
     if (active) {
       // combustibile: ~7 secondi di getto continuo a serbatoio pieno
@@ -3141,16 +3257,19 @@ function init() {
       if (ammo.fuoco <= 0) { emptyWeapon("fuoco"); hideFireJets(); return; }
       fireLinger = FIRE_LINGER;
       fireGrow = Math.min(1, fireGrow + dt / 0.14);
+      var fireHit = lockedAnt && lockedAlong > 0.4 &&
+        lockedAlong <= FIRE_RANGE;
+      var fireDist = fireHit ? lockedAlong : (lockedAnt ? FIRE_RANGE : 4.2);
       _fLastTo.set(
-        snailRoot.position.x + Math.sin(aimYaw) * lockedAlong, 0.17,
-        snailRoot.position.z - Math.cos(aimYaw) * lockedAlong);
+        snailRoot.position.x + Math.sin(aimYaw) * fireDist, 0.17,
+        snailRoot.position.z - Math.cos(aimYaw) * fireDist);
       poseFireJets(_fLastTo, fireGrow, 1, dt);
       // Danno continuo: 1 ogni 0,35 s finche resta davanti
       fireDmgTimer -= dt;
       if (fireDmgTimer <= 0) {
         fireDmgTimer = 0.35;
         burst(_fLastTo, 0xffa040, 7, 1.4, 2.0);
-        damageAnt(lockedAnt, 1);
+        if (fireHit) damageAnt(lockedAnt, 1);
       }
     } else if (weapon === "fuoco" && fireLinger > 0 &&
                eyeAnchors.length >= 2) {
@@ -3522,6 +3641,607 @@ function init() {
     o.start(t); o.stop(t + dur + 0.02);
   }
 
+  // ---------- Scarafaggio da cavalcare (come in Snails Theft Auto) ----------
+  // Niente corda: il veicolo e uno scarafaggio vero (modello
+  // fornito da Salvatore, assets/asset13.glb, con la sua
+  // animazione di camminata) e la lumaca ci sale SOPRA, a cavallo
+  // sul dorso come un cavaliere: piede appoggiato sulle elitre,
+  // guscio in vista, testa e antenne in avanti sopra la testa
+  // dello scarafaggio. Guidi sterzandolo col solito comando
+  // invisibile; in sella la camera passa in terza persona bassa
+  // verso il terreno, senza orizzonte (vedi frame). Ha vita
+  // propria, con medaglione in basso a sinistra come quello del
+  // personaggio: le formiche lo mordono quando ci sei sopra, se
+  // muore scendi e resta a terra (si rialza alla prossima ondata).
+  var car = {
+    x: 0.25, z: -3.45, yaw: 0.1, speed: 0, steer: 0,
+    driving: false, group: null, body: null,
+    mixer: null, action: null, placeholder: null, mats: [],
+    hp: 100, dead: false, deadT: 0, hurtFlash: 0,
+    gait: 0, shuffleT: 6, rideT: 0, rideAnim: false,
+    rideFromX: 0, rideFromY: 0, rideFromZ: 0, rideFromYaw: 0,
+    rideToX: 0, rideToY: 0, rideToZ: 0,
+    climbX1: 0, climbZ1: 0, climbX2: 0, climbZ2: 0, climbPitch: 0,
+    dustT: 0, prevSpeed: 0
+  };
+  var camBlend = 0; // 0 prima persona, 1 terza persona in sella
+  var camYaw = 0, camYawInit = false;
+  var _tpPos = new THREE.Vector3(), _tpLook = new THREE.Vector3();
+  var carBtnEl = document.getElementById("carBtn");
+  var carBtnLabel = "";
+
+  // Fruscio di zampe chitinose sull'erba bagnata (niente motore):
+  // rumore filtrato, volume e ritmo con la velocita.
+  var scuttleSrc = null, scuttleGain = null, scuttleFilter = null;
+  function scuttleSound(on) {
+    if (!audioCtx) return;
+    if (on && !scuttleSrc) {
+      var len = audioCtx.sampleRate;
+      var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) *
+          (0.35 + 0.65 * Math.abs(Math.sin(i / len * Math.PI * 14)));
+      }
+      scuttleSrc = audioCtx.createBufferSource();
+      scuttleSrc.buffer = buf; scuttleSrc.loop = true;
+      scuttleFilter = audioCtx.createBiquadFilter();
+      scuttleFilter.type = "bandpass";
+      scuttleFilter.frequency.value = 900; scuttleFilter.Q.value = 0.7;
+      scuttleGain = audioCtx.createGain(); scuttleGain.gain.value = 0;
+      scuttleSrc.connect(scuttleFilter);
+      scuttleFilter.connect(scuttleGain);
+      scuttleGain.connect(audioCtx.destination);
+      scuttleSrc.start();
+    } else if (!on && scuttleSrc) {
+      try { scuttleSrc.stop(); } catch (e) { /* gia fermo */ }
+      scuttleSrc = null; scuttleGain = null; scuttleFilter = null;
+    }
+  }
+
+  function roachMat(color, rough, metal) {
+    return new THREE.MeshStandardMaterial({
+      color: color, roughness: rough == null ? 0.8 : rough,
+      metalness: metal || 0, envMapIntensity: 0.85
+    });
+  }
+  function roachMesh(parent, geo, mat, x, y, z, rx, ry, rz) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.rotation.set(rx || 0, ry || 0, rz || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  (function buildRoach() {
+    car.group = new THREE.Group();
+    car.body = new THREE.Group();
+    car.group.add(car.body);
+    scene.add(car.group);
+    // Ombra morbida sotto lo scarafaggio.
+    var shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.8),
+      new THREE.MeshBasicMaterial({
+        map: glowTex, color: 0x020604, transparent: true, opacity: 0.42,
+        depthWrite: false
+      }));
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.018;
+    shadow.renderOrder = 1;
+    car.group.add(shadow);
+    // Sagoma provvisoria finche il modello vero non e caricato:
+    // corpo ovale marrone, testa e antenne, muso a -Z.
+    var ph = new THREE.Group();
+    var shellMat = roachMat(0x6e3d1c, 0.38, 0.05);
+    var abdomen = roachMesh(ph, new THREE.SphereGeometry(0.5, 20, 14),
+      shellMat, 0, 0.56, 0.18);
+    abdomen.scale.set(0.86, 0.76, 1.75);
+    var thorax = roachMesh(ph, new THREE.SphereGeometry(0.34, 16, 12),
+      roachMat(0x7d4a22, 0.4, 0.05), 0, 0.52, -0.62);
+    thorax.scale.set(0.95, 0.85, 1.05);
+    [-1, 1].forEach(function (side) {
+      var ant = roachMesh(ph, new THREE.CylinderGeometry(0.012, 0.02, 0.95, 6),
+        roachMat(0x3a2210, 0.7), side * 0.3, 0.52, -1.18, 1.15, 0, side * 0.5);
+      ant.frustumCulled = false;
+      for (var lg = 0; lg < 3; lg++) {
+        var leg = roachMesh(ph, new THREE.CylinderGeometry(0.02, 0.028, 0.85, 6),
+          roachMat(0x4a2c14, 0.7), side * 0.62, 0.2, -0.55 + lg * 0.55,
+          0.25 - lg * 0.3, 0, side * 1.15);
+        leg.frustumCulled = false;
+      }
+    });
+    ph.scale.setScalar(1.22);
+    car.placeholder = ph;
+    car.body.add(ph);
+    car.group.position.set(car.x, 0, car.z);
+    car.group.rotation.y = -car.yaw;
+
+    // Modello vero fornito da Salvatore: testa a +Z nel GLB,
+    // girato con muso a -Z come tutto il resto. Scala: corpo
+    // lungo ~2,5: la lumaca in sella scala 0,78 (lunga ~1,22),
+    // via di mezzo: intera sul dorso senza coprire lo scarafaggio.
+    loader.load("assets/asset14.glb", function (gltf) {
+      var model = gltf.scene;
+      model.traverse(function (o) {
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.frustumCulled = false;
+          if (o.material) {
+            o.material.roughness = 0.36; // chitina bagnata di pioggia
+            o.material.metalness = 0;
+            o.material.metalnessMap = null;
+            o.material.roughnessMap = null;
+            o.material.envMapIntensity = 1.15;
+            o.material.color.setRGB(1.18, 1.08, 0.98);
+            if (o.material.emissive) o.material.emissive.set(0xff2211);
+            if ("emissiveIntensity" in o.material) o.material.emissiveIntensity = 0;
+            car.mats.push(o.material);
+          }
+        }
+      });
+      model.scale.setScalar(1.22);
+      var yawG = new THREE.Group();
+      yawG.rotation.y = Math.PI;
+      yawG.add(model);
+      car.body.add(yawG);
+      if (car.placeholder) car.placeholder.visible = false;
+      if (gltf.animations && gltf.animations.length) {
+        car.mixer = new THREE.AnimationMixer(model);
+        car.action = car.mixer.clipAction(gltf.animations[0]);
+        car.action.play();
+      }
+    }, undefined, function (e) {
+      showErr("Scarafaggio non caricato: " + (e.message || e));
+    });
+  })();
+
+  // Medaglione scarafaggio in basso a sinistra: stesso modello 3D
+  // vero, inquadratura frontale come il medaglione della lumaca.
+  // A vita bassa si abbassa e rallenta; da morto resta fermo.
+  var roachMedalRenderer = null, roachMedalScene = null, roachMedalCam = null;
+  var roachMedalMixer = null, roachMedalAction = null, roachMedalGroup = null;
+  var roachMedalMats = [];
+  (function () {
+    var faceCanvas = document.getElementById("roach3d");
+    try {
+      roachMedalRenderer = new THREE.WebGLRenderer({ canvas: faceCanvas, alpha: true, antialias: true });
+    } catch (e) { roachMedalRenderer = null; return; }
+    roachMedalRenderer.setPixelRatio(1);
+    roachMedalRenderer.setSize(96, 96, false);
+    roachMedalRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    roachMedalRenderer.toneMappingExposure = 1.3;
+    roachMedalScene = new THREE.Scene();
+    roachMedalScene.add(new THREE.HemisphereLight(0xbdd0ee, 0x2a3d2a, 1.4));
+    var moon = new THREE.DirectionalLight(0xdfe9ff, 2.4);
+    moon.position.set(-1.6, 2.6, -2.2);
+    roachMedalScene.add(moon);
+    var fillL = new THREE.PointLight(0xffd9a0, 5.5, 8, 1.8);
+    fillL.position.set(0.7, 0.95, -2.0);
+    roachMedalScene.add(fillL);
+    roachMedalCam = new THREE.PerspectiveCamera(28, 1, 0.05, 20);
+    roachMedalCam.position.set(0, 0, -3);
+    roachMedalCam.lookAt(0, 0, 0);
+    var medalLoader = new THREE.GLTFLoader();
+    if (window.MeshoptDecoder) medalLoader.setMeshoptDecoder(window.MeshoptDecoder);
+    medalLoader.load("assets/asset15.glb", function (gltf) {
+      var model = gltf.scene;
+      model.traverse(function (o) {
+        if (o.isMesh) {
+          o.frustumCulled = false;
+          if (o.material) {
+            o.material.roughness = 0.36;
+            o.material.metalness = 0;
+            o.material.metalnessMap = null;
+            o.material.roughnessMap = null;
+            o.material.aoMap = null;
+            o.material.color.setRGB(1.25, 1.14, 1.02);
+            if (o.material.emissive) o.material.emissive.set(0xff2211);
+            if ("emissiveIntensity" in o.material) o.material.emissiveIntensity = 0;
+            roachMedalMats.push(o.material);
+          }
+        }
+      });
+      model.scale.setScalar(0.62);
+      var yaw = new THREE.Group();
+      yaw.rotation.y = Math.PI; // testa verso la camera del medaglione
+      yaw.add(model);
+      roachMedalGroup = new THREE.Group();
+      var centerGroup = new THREE.Group();
+      centerGroup.add(yaw);
+      roachMedalGroup.add(centerGroup);
+      roachMedalScene.add(roachMedalGroup);
+      // Centratura matematica sulla bbox vera dello skinned mesh,
+      // come per la lumaca: centro bbox sull'origine, altezza
+      // proiettata 0,81 diametri d'anello (pop-out sul contorno).
+      roachMedalScene.updateMatrixWorld(true);
+      var bbox = new THREE.Box3();
+      var bboxOk = false;
+      model.traverse(function (o) {
+        if (o.isSkinnedMesh && o.computeBoundingBox) {
+          o.computeBoundingBox();
+          if (o.boundingBox && !o.boundingBox.isEmpty()) {
+            bbox.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld));
+            bboxOk = true;
+          }
+        }
+      });
+      var bboxCenter = bbox.getCenter(new THREE.Vector3());
+      var bboxSize = bbox.getSize(new THREE.Vector3());
+      if (!bboxOk || !(bboxSize.y > 0.05 && bboxSize.y < 10)) {
+        bboxCenter.set(0, 0.55, 0);
+        bboxSize.set(1.25, 1.09, 1.82);
+      }
+      centerGroup.position.set(-bboxCenter.x,
+        -bboxCenter.y + bboxSize.y * 0.17, -bboxCenter.z);
+      var ringFrac = 86 / 119;
+      var targetFrac = ringFrac * 1.18;
+      var halfTan = Math.tan(THREE.MathUtils.degToRad(roachMedalCam.fov / 2));
+      var distY = (bboxSize.y / 2) / (halfTan * targetFrac);
+      var distX = (bboxSize.x / 2) / (halfTan * targetFrac);
+      roachMedalCam.position.set(0, 0, -Math.max(distY, distX));
+      roachMedalCam.lookAt(0, 0, 0);
+      if (gltf.animations && gltf.animations.length) {
+        roachMedalMixer = new THREE.AnimationMixer(model);
+        roachMedalAction = roachMedalMixer.clipAction(gltf.animations[0]);
+        roachMedalAction.play();
+      }
+    }, undefined, function () { /* medaglione senza scarafaggio: resta anello e numero */ });
+  })();
+
+  var roachHudEl = document.getElementById("roachHud");
+  var roachRing = document.getElementById("roachring");
+  var roachNum = document.getElementById("roachnum");
+  function updateRoachHud() {
+    var clamped = Math.max(0, Math.min(100, car.hp));
+    roachRing.style.strokeDashoffset = (241.9 * (1 - clamped / 100)).toFixed(1);
+    roachRing.style.stroke = car.dead ? "#8a8a84" :
+      (car.hp > 50 ? "#7ee06b" : (car.hp > 25 ? "#ffc93c" : "#ff5340"));
+    roachNum.textContent = Math.round(clamped);
+    roachHudEl.className = car.dead ? "dead" :
+      (car.hp > 50 ? "hp-ok" : (car.hp > 25 ? "hp-mid" : "hp-low"));
+  }
+
+  function carDistance() {
+    return Math.hypot(car.x - snailRoot.position.x,
+      car.z - snailRoot.position.z);
+  }
+  // Sella: piede della lumaca appoggiato sul dorso (elitre a
+  // y~0,99 col modello in scala, piede affondato un filo nella
+  // curva), centro un poco indietro cosi testa e antenne stanno
+  // in avanti sopra la testa dello scarafaggio.
+  // Dal bbox reale: le ali coprono dal pronoto (z modello 0,2)
+  // alla coda (z -1,6); in coordinate gioco (scala 1,22, muso -Z)
+  // il centro delle ali sta ~0,95 dietro l'origine dello
+  // scarafaggio, dorso a y=0,891*1,22=1,09. Piede della lumaca
+  // (scala 0,78) appoggiato a 0,97, affondato nella curva delle
+  // elitre: seduta a meta dorso, testa e antenne in avanti,
+  // guscio dietro, non sulla testa.
+  var SADDLE_Y = 0.97, SADDLE_BACK = 0.95;
+  var rideScale = 1; // 1 a piedi, 0,78 in sella
+  function saddlePos(out) {
+    out.x = car.x - Math.sin(car.yaw) * SADDLE_BACK;
+    out.y = SADDLE_Y;
+    out.z = car.z + Math.cos(car.yaw) * SADDLE_BACK;
+    return out;
+  }
+  var _saddle = { x: 0, y: 0, z: 0 };
+  // Per salire devi essere dietro il culo dello scarafaggio,
+  // allineata al suo asse: da davanti o di lato non si sale.
+  // Corridoio dietro la coda: along = quanto sei dietro il
+  // centro (negativo), lateral = quanto sei fuori asse.
+  function mountZone() {
+    var fx = Math.sin(car.yaw), fz = -Math.cos(car.yaw);
+    var rx = Math.cos(car.yaw), rz = Math.sin(car.yaw);
+    var relX = snailRoot.position.x - car.x;
+    var relZ = snailRoot.position.z - car.z;
+    var along = relX * fx + relZ * fz;
+    var lateral = relX * rx + relZ * rz;
+    return along <= -2.55 && along >= -4.2 && Math.abs(lateral) <= 0.9;
+  }
+  function updateCarButton() {
+    var dist = carDistance();
+    var label, sub, disabled = false, ready = false;
+    if (car.dead) {
+      label = "A TERRA"; sub = "scarafaggio"; disabled = true;
+    } else if (car.driving) {
+      label = "SCENDI"; sub = "dalla blatta"; ready = true;
+    } else if (mountZone()) {
+      label = "SALI"; sub = "sulla blatta"; ready = true;
+    } else if (dist <= 4.8) {
+      label = "SALI"; sub = "da dietro"; disabled = true;
+    } else {
+      label = "SALI"; sub = Math.round(dist) + " m"; disabled = true;
+    }
+    var key = label + "|" + sub + "|" + disabled + "|" + ready;
+    if (key === carBtnLabel) return;
+    carBtnLabel = key;
+    carBtnEl.innerHTML = label + "<small>" + sub + "</small>";
+    carBtnEl.disabled = disabled;
+    carBtnEl.classList.toggle("ready", ready);
+    carBtnEl.setAttribute("aria-label", car.driving
+      ? "Scendi dallo scarafaggio" : "Sali sullo scarafaggio");
+  }
+  // Corpo solido: ellisse sul volume vero dello scarafaggio.
+  // L'origine del modello NON e il centro del corpo: testa a
+  // +1,13 davanti, ali fino a 1,95 dietro, coda a 2,46 dietro.
+  // Quindi ellisse centrata 0,5 dietro l'origine, semiassi
+  // 1,8 (lunghezza) x 0,88 (larghezza): copre da -2,3 a +1,3.
+  // Chi ci cammina contro viene spinto fuori sul bordo e
+  // scivola lungo il corpo, senza mai compenetrarlo.
+  function pushOutOfRoach(px, pz, expand) {
+    var e = expand || 0;
+    var fx = Math.sin(car.yaw), fz = -Math.cos(car.yaw);
+    var rx = Math.cos(car.yaw), rz = Math.sin(car.yaw);
+    var cx = car.x - fx * 0.5, cz = car.z - fz * 0.5;
+    var relX = px - cx, relZ = pz - cz;
+    var along = relX * fx + relZ * fz;
+    var lateral = relX * rx + relZ * rz;
+    var a = 1.8 + e, b = 0.88 + e;
+    var q = (along / a) * (along / a) + (lateral / b) * (lateral / b);
+    if (q >= 1 || q < 1e-6) return null;
+    var k = 1 / Math.sqrt(q);
+    along *= k; lateral *= k;
+    return {
+      x: cx + fx * along + rx * lateral,
+      z: cz + fz * along + rz * lateral
+    };
+  }
+  // Collisione della lumaca a piedi: centro con il suo raggio
+  // piu la testa in avanti, due passate. Cosi ne guscio ne
+  // testa/antenne entrano mai nel corpo, da nessun lato.
+  function snailRoachCollision() {
+    for (var pass = 0; pass < 2; pass++) {
+      var pushed = pushOutOfRoach(snailRoot.position.x,
+        snailRoot.position.z, 0.38);
+      if (pushed) {
+        snailRoot.position.x = pushed.x;
+        snailRoot.position.z = pushed.z;
+      }
+      var hx = snailRoot.position.x + Math.sin(heading) * 0.72;
+      var hz = snailRoot.position.z - Math.cos(heading) * 0.72;
+      var headPushed = pushOutOfRoach(hx, hz, 0.05);
+      if (headPushed) {
+        snailRoot.position.x += headPushed.x - hx;
+        snailRoot.position.z += headPushed.z - hz;
+      }
+    }
+  }
+  function dismount() {
+    // Scende di lato con un piccolo salto, anche in corsa:
+    // atterra nell'erba e la visuale torna in prima persona.
+    car.driving = false;
+    car.rideAnim = true; car.rideT = 0;
+    car.rideFromX = snailRoot.position.x;
+    car.rideFromY = snailRoot.position.y;
+    car.rideFromZ = snailRoot.position.z;
+    car.rideFromYaw = heading;
+    var sideX = Math.cos(car.yaw), sideZ = Math.sin(car.yaw);
+    car.rideToX = car.x + sideX * 1.5;
+    car.rideToY = 0;
+    car.rideToZ = car.z + sideZ * 1.5;
+    scuttleSound(false);
+  }
+  function toggleCar() {
+    if (gameOver || car.rideAnim || car.dead) return;
+    ensureAudio();
+    if (car.driving) {
+      dismount();
+      showToast("Sei scesa dalla blatta");
+    } else {
+      if (!mountZone()) {
+        showToast("Sali da dietro lo scarafaggio");
+        return;
+      }
+      car.driving = true;
+      car.rideAnim = true; car.rideT = 0;
+      car.speed = 0; car.steer = 0;
+      car.rideFromX = snailRoot.position.x;
+      car.rideFromY = snailRoot.position.y;
+      car.rideFromZ = snailRoot.position.z;
+      car.rideFromYaw = heading;
+      // Arrampicata da dietro: prima ai piedi della coda, poi
+      // su per il posteriore e infine in sella sulle elitre.
+      var cfx2 = Math.sin(car.yaw), cfz2 = -Math.cos(car.yaw);
+      car.climbX1 = car.x - cfx2 * 2.38;
+      car.climbZ1 = car.z - cfz2 * 2.38;
+      car.climbX2 = car.x - cfx2 * 1.85;
+      car.climbZ2 = car.z - cfz2 * 1.85;
+      velX = 0; velZ = 0; fpEyeInit = false;
+      camYawInit = false;
+      scuttleSound(true);
+      showToast("In sella: trascina su per farlo correre");
+    }
+    updateCarButton();
+  }
+  carBtnEl.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    toggleCar();
+  }, { passive: false });
+  window.addEventListener("keydown", function (e) {
+    if (e.key.toLowerCase() === "e" || e.key.toLowerCase() === "f") toggleCar();
+  });
+
+  // Danno allo scarafaggio: le formiche lo mordono quando ci sei
+  // sopra (la lumaca in sella prende solo una parte dei morsi).
+  // A zero vita si ribalta a terra e scendi di forza.
+  function hurtRoach(amount, fromX, fromZ) {
+    if (car.dead || gameOver) return;
+    car.hp -= amount;
+    car.hurtFlash = 1;
+    shake = Math.min(0.55, shake + 0.22);
+    updateRoachHud();
+    thump(95, 0.13, 0.18);
+    _v3.set(car.x + (fromX - car.x) * 0.5, 0.5,
+      car.z + (fromZ - car.z) * 0.5);
+    burst(_v3, 0xc98a4a, 9, 1.15, 1.7);
+    if (car.hp <= 0) {
+      car.hp = 0; car.dead = true; car.deadT = 0;
+      car.speed = 0; car.steer = 0;
+      if (car.driving) dismount();
+      scuttleSound(false);
+      showBanner("Scarafaggio a terra!", "Si rialzera alla prossima ondata");
+      updateRoachHud();
+      updateCarButton();
+    }
+  }
+  function reviveRoach(hpNow) {
+    car.dead = false; car.deadT = 0;
+    car.hp = hpNow;
+    if (car.body) { car.body.rotation.z = 0; car.body.position.y = 0; }
+    updateRoachHud();
+    updateCarButton();
+  }
+  function resetCar() {
+    car.x = 0.25; car.z = -3.45; car.yaw = 0.1;
+    car.speed = 0; car.steer = 0; car.driving = false;
+    car.rideAnim = false; car.rideT = 0; camBlend = 0;
+    car.hp = 100; car.dead = false; car.deadT = 0; car.hurtFlash = 0;
+    rideScale = 1;
+    scuttleSound(false);
+    if (car.group) {
+      car.group.position.set(car.x, 0, car.z);
+      car.group.rotation.y = -car.yaw;
+    }
+    if (car.body) { car.body.rotation.set(0, 0, 0); car.body.position.y = 0; }
+    carBtnLabel = "";
+    updateRoachHud();
+    updateCarButton();
+  }
+
+  function updateCar(dt, t) {
+    if (!car.group) return;
+    car.hurtFlash = Math.max(0, car.hurtFlash - dt * 3.2);
+    car.mats.forEach(function (m) {
+      if ("emissiveIntensity" in m) m.emissiveIntensity = car.hurtFlash * 0.55;
+    });
+    if (car.dead) {
+      // Ribaltato sul dorso, zampe in aria che si spengono piano.
+      car.deadT += dt;
+      var dk = Math.min(1, car.deadT / 0.7);
+      var ease = dk * dk * (3 - 2 * dk);
+      if (car.body) {
+        car.body.rotation.z = ease * Math.PI * 0.92;
+        car.body.position.y = ease * 0.42;
+      }
+      car.speed = 0;
+      if (car.mixer) {
+        if (car.action) car.action.timeScale =
+          Math.max(0, 0.35 - car.deadT * 0.12);
+        car.mixer.update(dt);
+      }
+      car.group.position.set(car.x, 0, car.z);
+      car.group.rotation.y = -car.yaw;
+      if (snailBlob) snailBlob.visible = camBlend < 0.4;
+      updateCarButton();
+      return;
+    }
+    // Da libero ogni tanto fa un passetto per i fatti suoi,
+    // antenne sempre in movimento: e vivo, non un veicolo. Nel
+    // prato infinito non si perde: se resti indietro lontano,
+    // corre a raggiungerti (lo vedi sul radar).
+    if (!car.driving && !gameOver) {
+      var distSnail = carDistance();
+      if (distSnail > 13 && !car.rideAnim) {
+        var wantYaw = Math.atan2(snailRoot.position.x - car.x,
+          -(snailRoot.position.z - car.z));
+        car.yaw += Math.max(-2.4 * dt, Math.min(2.4 * dt,
+          angleDiff(car.yaw, wantYaw)));
+        car.speed += (2.6 - car.speed) * (1 - Math.exp(-dt * 2.2));
+        car.x += Math.sin(car.yaw) * car.speed * dt;
+        car.z += -Math.cos(car.yaw) * car.speed * dt;
+      } else if (distSnail < 3.4 && !car.rideAnim) {
+        // Troppo vicino alla faccia della lumaca: si scosta piano.
+        var awayYaw = Math.atan2(car.x - snailRoot.position.x,
+          -(car.z - snailRoot.position.z));
+        car.yaw += Math.max(-2.0 * dt, Math.min(2.0 * dt,
+          angleDiff(car.yaw, awayYaw)));
+        car.speed += (0.4 - car.speed) * (1 - Math.exp(-dt * 2.2));
+        car.x += Math.sin(car.yaw) * car.speed * dt;
+        car.z += -Math.cos(car.yaw) * car.speed * dt;
+      } else {
+        car.shuffleT -= dt;
+        if (car.shuffleT <= 0) {
+          car.shuffleT = 5 + Math.random() * 6;
+          car.yaw += (Math.random() - 0.5) * 0.9;
+          car.speed = 0.55;
+        }
+        if (car.speed > 0.01) {
+          car.x += Math.sin(car.yaw) * car.speed * dt;
+          car.z += -Math.cos(car.yaw) * car.speed * dt;
+          car.speed *= Math.exp(-dt * 1.6);
+        } else car.speed = 0;
+      }
+    }
+    // Passo sincronizzato con l'avanzamento: falcata misurata
+    // sull'animazione ~0,99 unita modello = 1,21 in gioco.
+    car.gait += dt * Math.abs(car.speed) * 5.2;
+    car.group.position.set(car.x, 0, car.z);
+    car.group.rotation.y = -car.yaw;
+    if (car.body) {
+      var speedF = Math.min(1, Math.abs(car.speed) / 4);
+      // Corpo che ondeggia sulle zampe, rollio in curva,
+      // beccheggio in accelerazione e frenata.
+      car.body.position.y = Math.abs(Math.sin(car.gait * 2)) * 0.022 * speedF;
+      car.body.rotation.z = -car.steer * speedF * 0.10 +
+        Math.sin(car.gait) * 0.02 * speedF;
+      var accelNow = dt > 0 ? (car.speed - car.prevSpeed) / dt : 0;
+      car.body.rotation.x = Math.max(-0.06, Math.min(0.06,
+        accelNow * 0.012)) + Math.sin(car.gait * 2 + 1) * 0.012 * speedF;
+    }
+    car.prevSpeed = car.speed;
+    // Animazione vera di camminata: lenta da fermo (antenne e
+    // zampe che si muovono appena), frenetica in corsa, al
+    // contrario in retromarcia.
+    if (car.mixer) {
+      if (car.action) {
+        // Frequenza proporzionale alla velocita reale: un ciclo
+        // (0,29 s) copre una falcata di 1,21 unita, quindi
+        // timeScale = velocita * 0,29 / 1,21. Niente slittamento,
+        // niente frullio da fermo (solo antenne, lentissime).
+        car.action.timeScale = Math.abs(car.speed) > 0.08
+          ? Math.sign(car.speed) * Math.abs(car.speed) * 0.241
+          : 0.07;
+      }
+      car.mixer.update(dt);
+    }
+    // In sella niente ombra/alone sotto la lumaca sul dorso:
+    // resta solo l'appoggio naturale del piede sulle elitre.
+    if (snailBlob) snailBlob.visible = !car.driving && camBlend < 0.4;
+    if (scuttleGain && scuttleFilter) {
+      var sf2 = Math.min(1, Math.abs(car.speed) / 4.5);
+      scuttleGain.gain.value = car.driving ? 0.008 + sf2 * 0.05 : 0;
+      scuttleFilter.frequency.value = 650 + sf2 * 1100;
+    }
+    // Investire in sella: lo scarafaggio travolge le formiche
+    // che gli restano davanti, con la lumaca sopra a guardare.
+    if (car.driving && Math.abs(car.speed) > 1.25 && !gameOver) {
+      var hit = false;
+      ants.forEach(function (a) {
+        if (a.state !== "alive") return;
+        if (Math.hypot(a.x - car.x, a.z - car.z) < 1.3) {
+          damageAnt(a, 3);
+          hit = true;
+        }
+      });
+      if (hit) {
+        car.speed *= 0.84;
+        shake = Math.min(0.5, shake + 0.22);
+        thump(105, 0.14, 0.16);
+      }
+      // Terra e fili d'erba calciati dalle zampe in corsa.
+      car.dustT -= dt;
+      if (car.dustT <= 0 && Math.abs(car.speed) > 2.2) {
+        car.dustT = 0.16;
+        _v3.set(car.x - Math.sin(car.yaw) * 0.8, 0.12,
+          car.z + Math.cos(car.yaw) * 0.8);
+        burst(_v3, 0x5a6b3a, 2, 0.5, 0.9);
+      }
+    }
+    updateCarButton();
+  }
+  updateRoachHud();
+  updateCarButton();
+
   // ---------- Stato di gioco ----------
   var heading = 0;
   var speedNow = 0, movePhase = 0;
@@ -3543,6 +4263,30 @@ function init() {
   var _fpPos = new THREE.Vector3(), _fpLook = new THREE.Vector3();
   var _lookFinal = new THREE.Vector3();
   var lockedAnt = null, lockedAlong = 0;
+  var firing = false; // solo col pulsante FUOCO (o spazio)
+  (function () {
+    var fireBtn = document.getElementById("fireBtn");
+    function setFire(on, e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      firing = on && !gameOver;
+      fireBtn.classList.toggle("firing", firing);
+      if (on) ensureAudio();
+    }
+    fireBtn.addEventListener("pointerdown", function (e) {
+      try { fireBtn.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
+      setFire(true, e);
+    }, { passive: false });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) {
+      fireBtn.addEventListener(ev, function (e) { setFire(false, e); },
+        { passive: false });
+    });
+    window.addEventListener("keydown", function (e) {
+      if (e.code === "Space") { e.preventDefault(); setFire(true); }
+    });
+    window.addEventListener("keyup", function (e) {
+      if (e.code === "Space") setFire(false);
+    });
+  })();
 
   var hudEl = document.getElementById("hud");
   var hpRing = document.getElementById("hpring");
@@ -3593,6 +4337,8 @@ function init() {
     fpEyeInit = false; // la prima persona si riaggancia subito agli occhi
     lookYaw = 0; lookPitch = 0.78; modelYaw = 0; aimYaw = 0;
     velX = 0; velZ = 0;
+    firing = false;
+    resetCar();
     document.getElementById("over").classList.remove("show");
     updateHud();
     startWave(1);
@@ -3652,7 +4398,7 @@ function init() {
   }
   window.addEventListener("pointerdown", function (e) {
     if (drag.active) return; // un solo dito comanda
-    if (e.target && e.target.closest && e.target.closest("#again, #weaponHud, #weaponWheel")) return;
+    if (e.target && e.target.closest && e.target.closest("#again, #weaponHud, #weaponWheel, #carBtn, #fireBtn")) return;
     ensureAudio();
     drag.active = true; drag.id = e.pointerId;
     drag.ox = e.clientX; drag.oy = e.clientY; drag.x = 0; drag.y = 0;
@@ -3732,8 +4478,12 @@ function init() {
     lockedAlong = best ? bestAlong : 0;
     return best;
   }
+  // FUOCO spara SEMPRE, anche senza bersaglio davanti: target
+  // puo essere null, in quel caso lockedAlong e la gittata a
+  // vuoto impostata dal frame e i colpi vanno dritti dove
+  // guardi, fino a terra.
   function shoot(target) {
-    if (eyeAnchors.length < 2 || !target) return;
+    if (eyeAnchors.length < 2) return;
     // Punto d'impatto dritto davanti agli occhi, sulla linea di mira:
     // i laser non inseguono mai di lato.
     _v3.set(
@@ -3743,14 +4493,15 @@ function init() {
       if (ammo[weapon] < 2) { emptyWeapon(weapon); return; }
       ammo[weapon] -= 2; // una cartuccia per occhio
       updateAmmoHud();
-      // Due proiettili veri simultanei, uno da ciascun occhio.
+      // Due proiettili veri simultanei, uno da ciascun occhio,
+      // anche a vuoto: volano in avanti e cadono a gittata.
       fireBullets(target, lockedAlong, weapon === "fucile" ? 2 : 1);
       thump(weapon === "fucile" ? 130 : 190, 0.14, 0.12);
     } else {
       fireLasers(lockedAlong);
-      explode(_v3, 0.55); // esplosione vera sul punto d'impatto
+      explode(_v3, target ? 0.55 : 0.4); // impatto vero, anche sull'erba
       pew();
-      damageAnt(target, 1);
+      if (target) damageAnt(target, 1);
     }
   }
 
@@ -3770,27 +4521,126 @@ function init() {
       var turnIn = drag.active ? drag.x : keyTurn();
       var moveIn = drag.active ? -drag.y : keyMove(); // su = avanti
       var turn = aimCurve(turnIn);
-      if (!gameOver && turn !== 0) lookYaw += turn * 2.6 * dt;
       var fwdIn = gameOver ? 0 : aimCurve(moveIn);
-      var ffx = Math.sin(lookYaw), ffz = -Math.cos(lookYaw);
-      var fwdSpeed = fwdIn >= 0 ? 0.95 : 0.52; // lenta da lumaca, indietro di piu
-      var wantVx = ffx * fwdIn * fwdSpeed;
-      var wantVz = ffz * fwdIn * fwdSpeed;
-      var velK = 1 - Math.exp(-dt * 3.4); // partenza/fermata smussate
-      velX += (wantVx - velX) * velK;
-      velZ += (wantVz - velZ) * velK;
-      snailRoot.position.x += velX * dt;
-      snailRoot.position.z += velZ * dt;
-      speedNow = Math.hypot(velX, velZ);
+      if (car.driving && !gameOver) {
+        // In sella: stesso comando invisibile, guidi lo
+        // scarafaggio. Su/giu = farlo correre o frenare,
+        // destra/sinistra = sterzarlo. La lumaca sta sopra,
+        // ancorata al dorso: sale con un piccolo arco, poi
+        // segue passo, rollio in curva e beccheggio.
+        if (car.rideAnim) {
+          // Arrampicata credibile da dietro: si avvicina alla
+          // coda a terra, sale sul posteriore col muso in su e
+          // si assesta in sella sulle elitre. Niente salti.
+          car.rideT = Math.min(1, car.rideT + dt / 1.25);
+          saddlePos(_saddle);
+          var px = [car.rideFromX, car.climbX1, car.climbX2, _saddle.x];
+          var py = [car.rideFromY, 0.04, 0.72, _saddle.y];
+          var pz = [car.rideFromZ, car.climbZ1, car.climbZ2, _saddle.z];
+          var seg = Math.min(2, Math.floor(car.rideT * 3));
+          var sk = car.rideT * 3 - seg;
+          sk = sk * sk * (3 - 2 * sk);
+          snailRoot.position.x = px[seg] + (px[seg + 1] - px[seg]) * sk;
+          snailRoot.position.y = py[seg] + (py[seg + 1] - py[seg]) * sk;
+          snailRoot.position.z = pz[seg] + (pz[seg + 1] - pz[seg]) * sk;
+          // Muso in su mentre scala il posteriore, poi si appiattisce
+          car.climbPitch = Math.sin(
+            Math.max(0, Math.min(1, (car.rideT - 0.3) / 0.55)) *
+            Math.PI) * 0.42;
+          heading = car.rideFromYaw +
+            angleDiff(car.rideFromYaw, car.yaw) *
+            Math.min(1, car.rideT * 1.6);
+          modelYaw = heading; lookYaw = car.yaw;
+          if (car.rideT >= 1) {
+            car.rideAnim = false;
+            car.climbPitch = 0;
+            seedSlime(snailRoot.position.x, snailRoot.position.z, heading);
+          }
+          speedNow = 0;
+        } else {
+          var accel = fwdIn >= 0 ? 3.1 : 1.7;
+          if (fwdIn !== 0 && Math.sign(fwdIn) !== Math.sign(car.speed) &&
+              Math.abs(car.speed) > 0.25) accel = 4.6; // frenata
+          car.speed += fwdIn * accel * dt;
+          car.speed *= Math.exp(-dt * (fwdIn === 0 ? 0.9 : 0.14));
+          car.speed = Math.max(-1.15, Math.min(4.8, car.speed));
+          if (Math.abs(car.speed) < 0.015 && fwdIn === 0) car.speed = 0;
+          car.steer += (turn * 0.6 - car.steer) * (1 - Math.exp(-dt * 8));
+          var steerAuthority = Math.min(1, Math.abs(car.speed) / 1.9);
+          car.yaw += car.steer * steerAuthority * 2.7 * dt *
+            (car.speed < 0 ? -1 : 1);
+          // Da fermo lo scarafaggio puo girarsi sul posto, come
+          // fanno gli insetti veri con le zampe.
+          if (Math.abs(car.speed) < 0.35) car.yaw += turn * 0.85 * dt;
+          lookYaw = car.yaw;
+          car.x += Math.sin(car.yaw) * car.speed * dt;
+          car.z += -Math.cos(car.yaw) * car.speed * dt;
+          // Ancorata in sella, con un filo di ritardo organico
+          // nella rotazione e il rimbalzo del passo sotto di lei.
+          saddlePos(_saddle);
+          snailRoot.position.x = _saddle.x;
+          snailRoot.position.z = _saddle.z;
+          snailRoot.position.y = _saddle.y +
+            Math.abs(Math.sin(car.gait * 2)) * 0.02 *
+            Math.min(1, Math.abs(car.speed) / 3);
+          heading += angleDiff(heading, car.yaw) * (1 - Math.exp(-dt * 10));
+          modelYaw = heading;
+          velX = Math.sin(car.yaw) * car.speed;
+          velZ = -Math.cos(car.yaw) * car.speed;
+          speedNow = Math.abs(car.speed);
+        }
+      } else if (car.rideAnim && !gameOver) {
+        // Discesa: piccolo salto di lato, atterraggio nell'erba.
+        car.rideT = Math.min(1, car.rideT + dt / 0.55);
+        var dk2 = car.rideT * car.rideT * (3 - 2 * car.rideT);
+        snailRoot.position.x = car.rideFromX + (car.rideToX - car.rideFromX) * dk2;
+        snailRoot.position.z = car.rideFromZ + (car.rideToZ - car.rideFromZ) * dk2;
+        snailRoot.position.y = car.rideFromY + (0 - car.rideFromY) * dk2 +
+          Math.sin(dk2 * Math.PI) * 0.22;
+        heading = car.rideFromYaw +
+          angleDiff(car.rideFromYaw, car.yaw) * dk2;
+        modelYaw = heading; lookYaw = heading;
+        car.speed *= Math.exp(-dt * 1.8);
+        car.x += Math.sin(car.yaw) * car.speed * dt;
+        car.z += -Math.cos(car.yaw) * car.speed * dt;
+        speedNow = 0;
+        if (car.rideT >= 1) {
+          car.rideAnim = false;
+          snailRoot.position.y = 0;
+          velX = 0; velZ = 0; fpEyeInit = false;
+          seedSlime(snailRoot.position.x, snailRoot.position.z, heading);
+        }
+      } else {
+        car.steer *= Math.exp(-dt * 6);
+        snailRoot.position.y = 0;
+        if (!gameOver && turn !== 0) lookYaw += turn * 2.6 * dt;
+        var ffx = Math.sin(lookYaw), ffz = -Math.cos(lookYaw);
+        var fwdSpeed = fwdIn >= 0 ? 0.95 : 0.52; // lenta da lumaca
+        var wantVx = ffx * fwdIn * fwdSpeed;
+        var wantVz = ffz * fwdIn * fwdSpeed;
+        var velK = 1 - Math.exp(-dt * 3.4); // partenza/fermata smussate
+        velX += (wantVx - velX) * velK;
+        velZ += (wantVz - velZ) * velK;
+        snailRoot.position.x += velX * dt;
+        snailRoot.position.z += velZ * dt;
+        // Scarafaggio solido: a piedi ci urti contro e scivoli
+        // lungo il corpo, da ogni lato, senza mai entrarci.
+        snailRoachCollision();
+        speedNow = Math.hypot(velX, velZ);
+      }
       if (speedNow > 0.004) {
         movePhase += speedNow * dt * 7.5;
       }
       // Il corpo si riallinea piano alla direzione guardata; testa e
-      // antenne seguono lo sguardo con un filo di ritardo.
-      heading += angleDiff(heading, lookYaw) * (1 - Math.exp(-dt * 2.2));
-      modelYaw += angleDiff(modelYaw, lookYaw) * (1 - Math.exp(-dt * 9));
+      // antenne seguono lo sguardo con un filo di ritardo. In sella
+      // (e in salita/discesa) sono gia allineati allo scarafaggio.
+      if (!car.driving && !car.rideAnim) {
+        heading += angleDiff(heading, lookYaw) * (1 - Math.exp(-dt * 2.2));
+        modelYaw += angleDiff(modelYaw, lookYaw) * (1 - Math.exp(-dt * 9));
+      }
       snailRoot.rotation.y = -heading; // muso -Z allineato alla marcia (sin,-cos)
-      var sf = Math.min(1, speedNow / 0.95);
+      var sf = car.driving ? Math.min(1, speedNow / 4.2) :
+        Math.min(1, speedNow / 0.95);
       // Animazione vera (testa e antenne): lenta da ferma, piu viva
       // mentre scivola
       if (snailMixer) {
@@ -3799,31 +4649,41 @@ function init() {
       }
       // piede che ondula e corpo che si allunga e si accorcia
       var squash = Math.sin(movePhase * 2) * 0.032 * sf;
+      rideScale += ((car.driving ? 0.78 : 1) - rideScale) *
+        (1 - Math.exp(-dt * 3.2));
       snailBob.scale.set(
-        1 - squash * 0.55,
-        1 + squash,
-        1 + Math.sin(movePhase * 2 + 0.9) * 0.028 * sf);
-      snailBob.rotation.z = Math.sin(movePhase) * 0.028 * sf;
+        rideScale * (1 - squash * 0.55),
+        rideScale * (1 + squash),
+        rideScale * (1 + Math.sin(movePhase * 2 + 0.9) * 0.028 * sf));
+      snailBob.rotation.z = Math.sin(movePhase) * 0.028 * sf +
+        (car.driving ? -car.steer * Math.min(1, Math.abs(car.speed) / 4) * 0.13 : 0);
       snailBob.rotation.y = Math.sin(movePhase) * 0.022 * sf
         + Math.sin(t * 0.9) * 0.012 * (1 - sf)
         // in prima persona testa e antenne puntano dove guardi, anche
         // se il corpo e ancora girato altrove (entra col blend)
         - angleDiff(heading, modelYaw);
       snailBob.rotation.x = Math.sin(movePhase * 2 + 1.2) * 0.016 * sf
-        + Math.sin(t * 1.3) * 0.006 * (1 - sf);
+        + Math.sin(t * 1.3) * 0.006 * (1 - sf)
+        + (car.rideAnim && car.driving ? car.climbPitch : 0);
       snailBob.position.y = Math.abs(Math.sin(movePhase)) * 0.016 * sf
         + Math.sin(t * 1.8) * 0.005 * (1 - sf);
 
-      // ----- fuoco automatico: solo formica dritto davanti agli occhi -----
-      // Mira: dritta nella direzione dello sguardo
-      aimYaw = lookYaw;
+      // ----- fuoco col pulsante: dritto davanti agli occhi -----
+      // Mira: dritta nella direzione dello sguardo (in sella gli
+      // occhi puntano in avanti, come lo scarafaggio)
+      aimYaw = car.driving ? heading : lookYaw;
       lockedAnt = gameOver ? null : findFrontAnt();
+      // Niente sparo automatico: si spara solo col pulsante
+      // FUOCO tenuto premuto. Ma col pulsante premuto si spara
+      // SEMPRE, anche senza bersaglio davanti: laser, proiettili
+      // e fiamme partono dritti dove guardi.
       fireCooldown -= dt;
-      if (weapon !== "fuoco" && lockedAnt && fireCooldown <= 0) {
+      if (firing && !gameOver && weapon !== "fuoco" && fireCooldown <= 0) {
+        if (!lockedAnt) lockedAlong = 6.5;
         shoot(lockedAnt);
         fireCooldown = weapon === "fucile" ? 0.85 : (weapon === "9mm" ? 0.45 : 0.27);
       }
-      if (weapon === "fuoco" && ammo.fuoco <= 0 && lockedAnt) {
+      if (firing && weapon === "fuoco" && ammo.fuoco <= 0) {
         emptyWeapon("fuoco");
       }
       updateFire(dt);
@@ -3846,6 +4706,13 @@ function init() {
           wavePause += dt;
           if (wavePause > 1.6) {
             hp = Math.min(100, hp + 18);
+            if (car.dead) {
+              reviveRoach(60);
+              showToast("Lo scarafaggio si rialza");
+            } else if (car.hp < 100) {
+              car.hp = Math.min(100, car.hp + 35);
+              updateRoachHud();
+            }
             startWave(wave + 1);
           }
         }
@@ -3875,11 +4742,25 @@ function init() {
         a.heading += Math.max(-aturn, Math.min(aturn, ddiff));
         a.biteCd -= dt;
         a.lunge = Math.max(0, a.lunge - dt * 4);
-        if (dist <= 0.92) { // ferma a mordere: passo che si spegne piano
+        // In sella lo scarafaggio e un bersaglio vero: le formiche
+        // lo raggiungono al corpo e lo mordono; la lumaca sopra
+        // prende solo una parte dei morsi. A piedi come sempre.
+        var distCar = Math.hypot(a.x - car.x, a.z - car.z);
+        var carFx = Math.sin(car.yaw), carFz = -Math.cos(car.yaw);
+        var carRx = Math.cos(car.yaw), carRz = Math.sin(car.yaw);
+        var aAlong = (a.x - car.x + carFx * 0.5) * carFx +
+                     (a.z - car.z + carFz * 0.5) * carFz;
+        var aLat = (a.x - car.x) * carRx + (a.z - car.z) * carRz;
+        var aQ = (aAlong / 1.8) * (aAlong / 1.8) +
+                 (aLat / 0.88) * (aLat / 0.88);
+        var nearPrey = car.driving && !car.dead
+          ? (dist <= 1.35 || aQ <= 1.5)
+          : dist <= 0.92;
+        if (nearPrey) { // ferma a mordere: passo che si spegne piano
           a.curSpeed *= Math.exp(-dt * 6);
           a.gait += dt * (1.5 + a.curSpeed * 10);
         }
-        if (dist > 0.92) {
+        if (!nearPrey) {
           // passo da insetto: accelerazioni e micro-pause, mai scivolamento
           var surge = 0.72 + 0.28 * Math.sin(t * 1.7 + a.phase * 3.0)
                     + 0.14 * Math.sin(t * 4.3 + a.phase * 5.0);
@@ -3891,7 +4772,12 @@ function init() {
         } else if (!gameOver && a.biteCd <= 0) {
           a.biteCd = 0.95 + Math.random() * 0.3;
           a.lunge = 1;
-          hp -= a.tough ? 9 : 6;
+          if (car.driving && !car.dead) {
+            hurtRoach(a.tough ? 7 : 5, a.x, a.z);
+            hp -= Math.ceil((a.tough ? 9 : 6) * 0.35);
+          } else {
+            hp -= a.tough ? 9 : 6;
+          }
           hurtFlash = 1; shake = Math.min(0.5, shake + 0.28);
           updateHud();
           thump(140, 0.12, 0.16);
@@ -3900,12 +4786,19 @@ function init() {
           _v3.set(sx + (a.x - sx) * 0.55, 0.42, sz + (a.z - sz) * 0.55);
           if (hp <= 0) {
             hp = 0; gameOver = true;
+            firing = false;
+            scuttleSound(false);
             document.getElementById("overstats").textContent =
               "Sei arrivato all'ondata " + wave + " e hai eliminato " + kills + " formiche.";
             document.getElementById("over").classList.add("show");
             updateHud();
           }
         }
+        // Il corpo dello scarafaggio e solido anche per le
+        // formiche: stessa ellisse, gli girano intorno e
+        // scivolano lungo i fianchi, non lo attraversano.
+        var aPushed = pushOutOfRoach(a.x, a.z, 0.12);
+        if (aPushed) { a.x = aPushed.x; a.z = aPushed.z; }
         // separazione tra formiche
         for (var j = 0; j < ants.length; j++) {
           if (j === i || ants[j].state !== "alive") continue;
@@ -3970,7 +4863,11 @@ function init() {
       }
 
       // ----- bava: nastro continuo sul percorso vero -----
-      updateSlime(sx, sz);
+      // In sella niente bava: riparte quando scende.
+      if (!car.driving && !car.rideAnim) updateSlime(sx, sz);
+
+      // ----- scarafaggio: passo, vita, investimenti -----
+      updateCar(dt, t);
 
       // ----- raccoglibili e minimappa -----
       updatePickups(dt, t, sx, sz);
@@ -4038,15 +4935,70 @@ function init() {
         _fpPos.x + lfx * Math.cos(lookPitch) * 6,
         _fpPos.y - Math.sin(lookPitch) * 6,
         _fpPos.z + lfz * Math.cos(lookPitch) * 6);
-      camera.position.copy(_fpPos);
+      // Terza persona in sella: stessa inquadratura «a terra»
+      // della prima persona, MAI panoramica. La camera sta
+      // dietro e sopra a distanza ravvicinata e guarda in
+      // basso con un'inclinazione fissa (tpPitch, un filo piu
+      // ripida del lookPitch della prima persona): lumaca a
+      // cavallo e scarafaggio interi nel quadro, ma dietro di
+      // loro solo erba e terreno fino in cima allo schermo.
+      // Niente orizzonte, niente cielo, niente alberi lontani,
+      // nemmeno in velocita: l'altezza della camera deriva
+      // dall'angolo, quindi l'angolo non cambia mai.
+      // Transizione morbida in entrata e uscita (camBlend),
+      // camera che segue le curve con un filo di ritardo.
+      camBlend += ((car.driving ? 1 : 0) - camBlend) *
+        (1 - Math.exp(-dt * 2.0));
+      if (camBlend < 0.001) camBlend = 0;
+      if (camBlend > 0.999) camBlend = 1;
+      var camK = camBlend * camBlend * (3 - 2 * camBlend);
+      if (!camYawInit) { camYaw = car.yaw; camYawInit = true; }
+      camYaw += angleDiff(camYaw, car.yaw) * (1 - Math.exp(-dt * 2.4));
+      var midX = car.x, midZ = car.z;
+      var cfx = Math.sin(camYaw), cfz = -Math.cos(camYaw);
+      var tpPitch = 0.84; // ~48 gradi in basso, sempre
+      var backDist = (portrait ? 3.9 : 3.6) +
+        Math.min(0.5, Math.abs(car.speed) * 0.1);
+      var sideDist = portrait ? 0.7 : 0.85; // filo di tre quarti
+      // Punto guardato: centro dello scarafaggio, un poco
+      // indietro verso la sella, cosi testa/antenne della
+      // lumaca e coda/zampe stanno tutte nel quadro.
+      _tpLook.set(midX - cfx * 0.35, 0.72, midZ - cfz * 0.35);
+      var tpHoriz = Math.hypot(backDist - 0.35, sideDist);
+      _tpPos.set(
+        midX - cfx * backDist + cfz * -sideDist,
+        _tpLook.y + Math.tan(tpPitch) * tpHoriz,
+        midZ - cfz * backDist + cfx * sideDist);
+      if (!car.driving && !car.rideAnim) snailRoachCollision();
+      camera.position.lerpVectors(_fpPos, _tpPos, camK);
+      _lookFinal.lerpVectors(_fpLook, _tpLook, camK);
+      // Camera mai dentro lo scarafaggio: se e bassa e dentro il
+      // volume allargato, arretra fuori sul bordo. In sella sta
+      // alta e lontana, non viene mai toccata.
+      if (camera.position.y < 1.5) {
+        var camPushed = pushOutOfRoach(camera.position.x,
+          camera.position.z, 0.22);
+        if (camPushed) {
+          camera.position.x = camPushed.x;
+          camera.position.z = camPushed.z;
+        }
+      }
       if (shake > 0.01) {
         camera.position.x += (Math.random() - 0.5) * shake * 0.12;
         camera.position.y += (Math.random() - 0.5) * shake * 0.1;
       }
-      camera.lookAt(_fpLook);
-      // Campo come in foto (testa e antenne al centro, guscio in
-      // basso a tutto quadro) e near corto (niente tagli sul guscio)
-      var wantFov = portrait ? 74 : 64;
+      camera.lookAt(_lookFinal);
+      // Campo come in foto in prima persona; in terza resta
+      // largo abbastanza per scarafaggio e zampe interi in
+      // verticale e si allarga appena con la velocita. Tetto
+      // fisso: anche al massimo, il bordo superiore del quadro
+      // resta ben sotto l'orizzonte (inclinazione ~48 gradi,
+      // mezzo campo al massimo 36), quindi cielo e alberi
+      // lontani non entrano mai, in nessuna delle due viste.
+      var wantFov = (portrait ? 74 : 64) * (1 - camK) +
+        (portrait ? 68 : 60) * camK +
+        (car.driving ? Math.min(4, Math.abs(car.speed) * 0.85) * camK : 0);
+      if (wantFov > 74) wantFov = 74;
       if (Math.abs(camera.fov - wantFov) > 0.01 || Math.abs(camera.near - 0.03) > 0.001) {
         camera.fov = wantFov;
         camera.near = 0.03;
@@ -4062,7 +5014,7 @@ function init() {
       // di bastoni pallidi.
       heroLight.intensity = 2.6;
       snailMats.forEach(function (m) {
-        var dk = 0.48;
+        var dk = 0.48 + camBlend * 0.62;
         m.color.setRGB(1.3 * dk, 1.22 * dk, 1.12 * dk);
         m.envMapIntensity = 0.85;
         m.roughness = 0.36; // guscio bagnato di pioggia, lucido
@@ -4071,10 +5023,10 @@ function init() {
       renderer.render(scene, camera);
       // Medaglione: testa 3D a frame alterni (leggero su iPhone)
       medalFrame++;
-      if (medalRenderer && medalGroup && (medalFrame % 2 === 0)) {
+      if (medalRenderer && medalGroup && (medalFrame % 3 === 0)) {
         if (medalMixer) {
           if (medalAction) medalAction.timeScale = hp > 50 ? 0.45 : (hp > 25 ? 0.38 : 0.25);
-          medalMixer.update(dt * 2);
+          medalMixer.update(dt * 3);
         }
         var droop = hp > 50 ? 0 : (hp > 25 ? 0.35 : 1);
         medalGroup.position.y = -0.055 * droop;
@@ -4087,10 +5039,30 @@ function init() {
         });
         medalRenderer.render(medalScene, medalCam);
       }
-      if (weaponRenderer && weaponViewGroup && (medalFrame % 2 === 1)) {
+      if (weaponRenderer && weaponViewGroup && (medalFrame % 3 === 1)) {
         weaponViewGroup.rotation.y = Math.sin(t * 0.9) * 0.55;
         weaponViewGroup.position.y = Math.sin(t * 1.7) * 0.05;
         weaponRenderer.render(weaponScene, weaponCam);
+      }
+      if (roachMedalRenderer && roachMedalGroup && (medalFrame % 6 === 5)) {
+        if (roachMedalMixer) {
+          if (roachMedalAction) roachMedalAction.timeScale = car.dead ? 0 :
+            (car.driving ? 0.3 + Math.abs(car.speed) * 0.24 :
+            (car.hp > 50 ? 0.32 : (car.hp > 25 ? 0.24 : 0.15)));
+          roachMedalMixer.update(dt * 6);
+        }
+        var rdroop = car.dead ? 1 : (car.hp > 50 ? 0 : (car.hp > 25 ? 0.35 : 1));
+        roachMedalGroup.position.y = -0.07 * rdroop;
+        roachMedalGroup.rotation.y = Math.sin(t * 0.7) * 0.16;
+        roachMedalGroup.rotation.z = car.dead ? 0.5 :
+          0.05 * rdroop + Math.sin(t * 1.3) * 0.01;
+        roachMedalGroup.rotation.x = 0.08 * rdroop;
+        roachMedalGroup.position.x = car.hurtFlash > 0.05
+          ? (Math.random() - 0.5) * car.hurtFlash * 0.06 : 0;
+        roachMedalMats.forEach(function (m) {
+          if ("emissiveIntensity" in m) m.emissiveIntensity = car.hurtFlash * 0.5;
+        });
+        roachMedalRenderer.render(roachMedalScene, roachMedalCam);
       }
     } catch (e) {
       showErr("Errore: " + (e.message || e));
