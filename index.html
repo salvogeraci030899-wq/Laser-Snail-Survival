@@ -148,6 +148,61 @@
     font-size: 17px; font-weight: 900; letter-spacing: .04em;
     padding: 13px 34px; cursor: pointer;
   }
+
+  /* HUD armi: medaglione in basso a destra, stesso stile di quello
+     della vita; arma attuale in 3D che esce dal contorno. */
+  #weaponHud {
+    position: fixed; z-index: 6; pointer-events: auto; cursor: pointer;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 12px);
+    right: calc(env(safe-area-inset-right, 0px) + 10px);
+    width: 104px; filter: drop-shadow(0 3px 7px rgba(0,0,0,.55));
+    touch-action: none;
+  }
+  #weaponHud svg { display: block; width: 100%; height: auto; position: relative; z-index: 0; }
+  #weaponHud svg.badgeFront { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  #weapon3d {
+    position: absolute; z-index: 1; left: -12%; top: -12.5%;
+    width: 124%; aspect-ratio: 1; pointer-events: none;
+    filter: drop-shadow(0 5px 6px rgba(0,0,0,.6));
+  }
+  @media (orientation: portrait) { #weaponHud { width: 96px; } }
+  /* Ruota delle armi: tieni premuto il medaglione, trascina
+     sull'arma e rilascia; oppure tocca il medaglione e poi l'arma. */
+  #weaponWheel {
+    position: fixed; inset: 0; z-index: 7; display: none;
+    align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(4,8,6,.18) 0%, rgba(4,8,6,.55) 78%);
+    touch-action: none;
+  }
+  #weaponWheel.show { display: flex; }
+  #wheelRing {
+    position: relative; width: min(78vw, 320px); aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid rgba(242,242,238,.35);
+    background: radial-gradient(circle, transparent 52%, rgba(12,14,16,.45) 53%, rgba(12,14,16,.45) 78%, transparent 79%);
+  }
+  .wheelSlot {
+    position: absolute; top: 50%; width: 108px; height: 108px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%; border: 3px solid rgba(242,242,238,.55);
+    background: radial-gradient(circle at 38% 30%, #46536b, #232c3d 55%, #10151f);
+    color: #fff; font: inherit; font-weight: 900; font-size: 17px;
+    letter-spacing: .04em; cursor: pointer; padding: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.5);
+  }
+  .wheelSlot small { font-size: 10.5px; font-weight: 700; opacity: .75; letter-spacing: .02em; }
+  .wheelSlot .slotIcon { font-size: 26px; line-height: 1; font-weight: 900; }
+  #slotLaser { left: 12%; } #slotLaser .slotIcon { color: #ff2a12; }
+  #slot9mm { left: 88%; } #slot9mm .slotIcon { color: #f2c14e; }
+  #slotFucile { left: 50%; top: 12%; } #slotFucile .slotIcon { color: #e0a458; }
+  #slotFuoco { left: 50%; top: 88%; font-size: 13px; } #slotFuoco .slotIcon { color: #ff7a26; font-size: 22px; }
+  .wheelSlot.sel { border-color: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.25), 0 6px 16px rgba(0,0,0,.5); transform: translate(-50%,-50%) scale(1.1); }
+  #wheelHint {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    color: #fff; font-weight: 800; font-size: 13px; text-align: center;
+    text-shadow: 0 2px 8px rgba(0,0,0,.7); pointer-events: none; width: 40%;
+  }
 </style>
 </head>
 <body>
@@ -186,6 +241,41 @@
             font-size="15" font-weight="900" fill="#ffffff">100</text>
     </g>
   </svg>
+</div>
+
+<div id="weaponHud" aria-label="Arma attuale: tieni premuto per scegliere">
+  <svg viewBox="0 0 96 108" role="img" aria-label="Medaglione armi">
+    <defs>
+      <radialGradient id="weaponBg" cx="38%" cy="30%" r="80%">
+        <stop offset="0%" stop-color="#46536b"/>
+        <stop offset="55%" stop-color="#232c3d"/>
+        <stop offset="100%" stop-color="#10151f"/>
+      </radialGradient>
+    </defs>
+    <circle cx="48" cy="46" r="33.5" fill="url(#weaponBg)"/>
+    <circle cx="48" cy="46" r="43" fill="none" stroke="url(#rim)" stroke-width="5"/>
+    <circle cx="48" cy="46" r="38.5" fill="none" stroke="rgba(10,12,10,.72)" stroke-width="7"/>
+    <circle id="weaponRing" cx="48" cy="46" r="38.5" fill="none" stroke="#ff2a12" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="48" cy="46" r="33.5" fill="none" stroke="#141512" stroke-width="2.4"/>
+  </svg>
+  <canvas id="weapon3d" aria-label="Arma attuale in 3D"></canvas>
+  <svg class="badgeFront" viewBox="0 0 96 108" aria-hidden="true">
+    <g transform="rotate(-2 48 93)">
+      <rect x="24" y="83" width="48" height="21" rx="9" fill="#15161a" stroke="#f2f2ee" stroke-width="2.4"/>
+      <text id="weaponName" x="48" y="98.5" text-anchor="middle"
+            font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+            font-size="13" font-weight="900" fill="#ffffff">LASER</text>
+    </g>
+  </svg>
+</div>
+<div id="weaponWheel" aria-label="Ruota delle armi">
+  <div id="wheelRing">
+    <button class="wheelSlot" id="slotLaser" type="button"><span class="slotIcon">━</span>LASER<small>raggi dagli occhi</small></button>
+    <button class="wheelSlot" id="slot9mm" type="button"><span class="slotIcon">●</span>9MM<small>proiettili veri</small></button>
+    <button class="wheelSlot" id="slotFucile" type="button"><span class="slotIcon">➤</span>FUCILE<small>lento e potente</small></button>
+    <button class="wheelSlot" id="slotFuoco" type="button"><span class="slotIcon">▲</span>LANCIAFIAMME<small>getto continuo</small></button>
+    <div id="wheelHint">Trascina sull'arma e rilascia</div>
+  </div>
 </div>
 <div id="hint">Trascina ovunque: su/giù ti muovi, destra/sinistra guardi</div>
 <div id="rotate">Ruota il telefono in verticale</div>
@@ -679,7 +769,6 @@ function init() {
     return new THREE.CanvasTexture(c);
   }
   var glowTex = glowTexture();
-  var eyeGlows = [];
 
   loader.load("assets/asset3.glb", function (gltf) {
     var model = gltf.scene;
@@ -732,13 +821,6 @@ function init() {
         a.position.copy(yaw.worldToLocal(eyeWorld.clone()));
       }
       eyeAnchors.push(a);
-      var sp = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: glowTex, color: 0xff6644, transparent: true, opacity: 0,
-        blending: THREE.AdditiveBlending, depthWrite: false
-      }));
-      sp.scale.set(0.34, 0.34, 1);
-      scene.add(sp); // posizione copiata dall'ancora a ogni frame
-      eyeGlows.push(sp);
     });
   }, undefined, function (e) { showErr("Lumaca non caricata: " + (e.message || e)); });
 
@@ -851,99 +933,6 @@ function init() {
     }, undefined, function () { /* medaglione senza testa: resta anello e numero */ });
   })();
 
-  // ---------- Esplosioni formiche (modello esplosione.glb) ----------
-  // Nessuna animazione nel file: procedurale. Pool di 8 istanze
-  // riusate, ognuna con rotazione casuale su tutti gli assi, lieve
-  // offset e verso di rotazione diverso, ma dimensione sempre
-  // coerente con la formica (diametro ~0.85, corazzata ~1.0).
-  // Compare, si espande in fretta ruotando e svanisce in 0,55 s.
-  var explosions = [];
-  var explosionIdx = 0;
-  (function () {
-    var boomLoader = new THREE.GLTFLoader();
-    if (window.MeshoptDecoder) boomLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    boomLoader.load("assets/asset5.glb", function (gltf) {
-      var src = gltf.scene;
-      src.updateMatrixWorld(true);
-      var box = new THREE.Box3().setFromObject(src);
-      var center = box.getCenter(new THREE.Vector3());
-      var size = box.getSize(new THREE.Vector3());
-      var maxDim = Math.max(size.x, size.y, size.z) || 1;
-      for (var i = 0; i < 8; i++) {
-        var inner = src.clone(true);
-        var mats = [];
-        inner.traverse(function (o) {
-          if (o.isMesh) {
-            o.frustumCulled = false;
-            o.castShadow = false; o.receiveShadow = false;
-            if (o.material) {
-              o.material = o.material.clone();
-              o.material.transparent = true;
-              o.material.depthWrite = false;
-              mats.push(o.material);
-            }
-          }
-        });
-        // Normalizza: centro all'origine, dimensione massima = 1
-        var norm = new THREE.Group();
-        inner.position.set(-center.x, -center.y, -center.z);
-        norm.add(inner);
-        norm.scale.setScalar(1 / maxDim);
-        var holder = new THREE.Group();
-        holder.add(norm);
-        holder.visible = false;
-        holder.renderOrder = 5;
-        scene.add(holder);
-        explosions.push({
-          holder: holder, mats: mats, t: 1e9, life: 0.55,
-          baseScale: 0.85, spinX: 0, spinY: 0, spinZ: 0
-        });
-      }
-    }, undefined, function () { /* senza modello restano le scintille */ });
-  })();
-  function spawnExplosion(x, z, tough) {
-    if (!explosions.length) return;
-    var e = explosions[explosionIdx % explosions.length];
-    explosionIdx++;
-    e.t = 0;
-    e.life = 0.5 + Math.random() * 0.12; // sempre sotto il secondo
-    e.baseScale = (tough ? 1.0 : 0.85) * (0.92 + Math.random() * 0.16);
-    e.spinX = (Math.random() - 0.5) * 7;
-    e.spinY = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 5);
-    e.spinZ = (Math.random() - 0.5) * 7;
-    e.holder.position.set(
-      x + (Math.random() - 0.5) * 0.12,
-      0.24 + Math.random() * 0.08,
-      z + (Math.random() - 0.5) * 0.12);
-    e.holder.rotation.set(
-      Math.random() * Math.PI * 2,
-      Math.random() * Math.PI * 2,
-      Math.random() * Math.PI * 2);
-    e.holder.scale.setScalar(e.baseScale * 0.3);
-    e.holder.visible = true;
-    e.mats.forEach(function (m) { m.opacity = 1; });
-  }
-  function updateExplosions(dt) {
-    explosions.forEach(function (e) {
-      if (e.t >= e.life) { if (e.holder.visible) e.holder.visible = false; return; }
-      e.t += dt;
-      var k = Math.min(1, e.t / e.life);
-      // Espansione rapida con ease-out, poi lieve contrazione
-      var grow = 0.3 + 0.95 * (1 - Math.pow(1 - k, 3));
-      e.holder.scale.setScalar(e.baseScale * grow);
-      e.holder.rotation.x += e.spinX * dt;
-      e.holder.rotation.y += e.spinY * dt;
-      e.holder.rotation.z += e.spinZ * dt;
-      e.holder.position.y += dt * 0.35; // sale un filo mentre svanisce
-      var fade = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45;
-      e.mats.forEach(function (m) {
-        m.opacity = fade;
-        if ("emissiveIntensity" in m) m.emissiveIntensity = 1.6 * fade;
-      });
-      if (k >= 1) e.holder.visible = false;
-    });
-  }
-
   // ---------- Formiche (nemici con ossa, passo a tripode) ----------
   // Nel GLB: testa con antenne a +Z, addome a -Z, unita enormi
   // (1315 di lunghezza con le antenne, 814 di apertura zampe).
@@ -988,7 +977,7 @@ function init() {
     scene.add(m);
     return m;
   })();
-  loader.load("assets/asset6.glb", function (gltf) {
+  loader.load("assets/asset5.glb", function (gltf) {
     antTemplate = gltf.scene;
     antTemplate.traverse(function (o) {
       if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; }
@@ -1270,7 +1259,7 @@ function init() {
   // all'orizzonte e non si puo raggiungere.
   var forestGroup = new THREE.Group();
   scene.add(forestGroup);
-  loader.load("assets/asset7.glb", function (gltf) {
+  loader.load("assets/asset6.glb", function (gltf) {
     var parts = {};
     gltf.scene.traverse(function (o) { if (o.isMesh) parts[o.name] = o; });
     if (!parts.abete_chioma || !parts.pino_chioma) return;
@@ -1406,106 +1395,390 @@ function init() {
     }
   }, undefined, function (e) { showErr("Foresta non caricata: " + (e.message || e)); });
 
-  // ---------- Laser, impatto, particelle ----------
-  // Raggio vero estratto dal modello fornito (laser_device.glb):
-  // solo la mesh "laser2" col suo materiale rosso emissivo e le sue
-  // texture, niente strumento (assets/asset8.glb). Il fascio originale
-  // e un cilindro lungo +Z; qui viene riancorato a ogni occhio,
-  // dritto davanti, allungato fino alla formica colpita. Intorno:
-  // alone rosso morbido e centro quasi bianco, come un laser vero.
-  // Finche il modello non e caricato (o se manca) restano core+alone.
-  var beamGeo = new THREE.CylinderGeometry(1, 1, 1, 16, 1, true);
-  beamGeo.translate(0, 0.5, 0);
-  var beams = [];
-  for (var bi = 0; bi < 10; bi++) {
-    var core = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({
-      color: 0xfff2e0, transparent: true, opacity: 0,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: false
-    }));
-    var glow = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({
-      color: 0xff2a18, transparent: true, opacity: 0,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: false
-    }));
-    core.visible = glow.visible = false;
-    core.frustumCulled = glow.frustumCulled = false;
-    core.renderOrder = 6; glow.renderOrder = 4;
-    scene.add(core); scene.add(glow);
-    beams.push({ core: core, glow: glow, beam: null, life: 0, eye: 0, dist: 0 });
+  // ---------- Laser dagli occhi (sistema pulito) ----------
+  // Due soli raggi, uno per occhio: la geometria del fascio del
+  // modello fornito (laser_device.glb, solo la mesh "laser2" in
+  // assets/asset7.glb), materiale base rosso saturo senza luci e
+  // senza tone mapping (l'ACES sbiancava il rosso in giallo).
+  // Creati nascosti: si accendono solo nei frame in cui la lumaca
+  // spara a una formica davanti, orientati occhio -> formica, e
+  // si spengono subito dopo. Niente aloni, niente luci extra,
+  // niente sprite: senza bersaglio non si vede alcun raggio.
+  var laserRays = [null, null];   // mesh dei due raggi
+  var laserT = 0;                 // tempo residuo di accensione
+  var laserDist = 0;              // distanza della formica colpita
+  var laserGeo = null;            // geometria del modello, quando arriva
+  var laserLen = 1, laserRad = 1; // lunghezza/raggio originali del fascio
+  var laserMat = new THREE.MeshBasicMaterial({
+    color: 0xff1604, transparent: true, opacity: 0.95,
+    toneMapped: false, blending: THREE.AdditiveBlending,
+    depthWrite: false, fog: false, side: THREE.DoubleSide
+  });
+  function makeLaserRay() {
+    // Finche il modello non e caricato: cilindro sottile equivalente.
+    var geo = laserGeo;
+    if (!geo) {
+      geo = new THREE.CylinderGeometry(0.012, 0.012, 1, 10, 1, true);
+      geo.translate(0, 0.5, 0);
+      geo.rotateX(Math.PI / 2); // asse +Z, origine all'occhio
+    }
+    var m = new THREE.Mesh(geo, laserMat.clone());
+    m.visible = false;
+    m.frustumCulled = false;
+    m.renderOrder = 6;
+    scene.add(m);
+    return m;
   }
-  var laserBeamLen = 1, laserBeamRad = 1;
-  loader.load("assets/asset9.glb", function (gltf) {
+  laserRays[0] = makeLaserRay();
+  laserRays[1] = makeLaserRay();
+  loader.load("assets/asset8.glb", function (gltf) {
     var src = null;
     gltf.scene.traverse(function (o) { if (o.isMesh && !src) src = o; });
     if (!src) return;
     var geo = src.geometry;
     geo.computeBoundingBox();
     var bb = geo.boundingBox;
-    laserBeamLen = bb.max.z - bb.min.z;
-    laserBeamRad = Math.max(bb.max.x, bb.max.y);
+    laserLen = bb.max.z - bb.min.z;
+    laserRad = Math.max(bb.max.x, bb.max.y);
     // Origine all'estremita che emette, asse +Z lungo il raggio
     geo.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -bb.min.z);
-    var mat = src.material;
-    mat.transparent = true;
-    mat.depthWrite = false;
-    mat.blending = THREE.AdditiveBlending; // luce sommata alla notte
-    mat.fog = false;
-    if ("emissiveIntensity" in mat) mat.emissiveIntensity = 2.4;
-    // La texture alfa del modello sfuma il primo terzo del fascio
-    // (emergerebbe staccato dall'occhio): la stessa sfumatura viene
-    // compressa sulla punta, cosi il raggio nasce dall'occhio e
-    // resta pieno fino alla formica.
-    if (mat.map) { mat.map.repeat.set(1, 0.56); mat.map.needsUpdate = true; }
-    beams.forEach(function (b) {
-      var m = new THREE.Mesh(geo, mat.clone());
-      m.visible = false;
-      m.frustumCulled = false;
-      m.renderOrder = 5;
-      scene.add(m);
-      b.beam = m;
+    laserGeo = geo;
+    laserRays.forEach(function (m) { m.geometry = geo; });
+  }, undefined, function () { /* resta il cilindro sottile */ });
+  var _laserDir = new THREE.Vector3(), _laserFwd = new THREE.Vector3(0, 0, 1),
+      _laserFrom = new THREE.Vector3(), _laserTo = new THREE.Vector3();
+  function fireLasers(dist) {
+    laserDist = dist;
+    laserT = 0.16;
+  }
+  function updateLasers(dt) {
+    if (laserT <= 0) {
+      laserRays.forEach(function (m) { m.visible = false; });
+      return;
+    }
+    laserT -= dt;
+    if (laserT <= 0 || eyeAnchors.length < 2) {
+      laserRays.forEach(function (m) { m.visible = false; });
+      return;
+    }
+    // Arrivo dritto davanti, alla distanza della formica colpita;
+    // partenza riancorata all'occhio vero a ogni frame, cosi il
+    // raggio resta attaccato anche mentre la lumaca si muove.
+    _laserTo.set(
+      snailRoot.position.x + Math.sin(aimYaw) * laserDist, 0.17,
+      snailRoot.position.z - Math.cos(aimYaw) * laserDist);
+    var fade = Math.min(1, laserT / 0.05);
+    laserRays.forEach(function (m, idx) {
+      eyeAnchors[idx].getWorldPosition(_laserFrom);
+      _laserDir.subVectors(_laserTo, _laserFrom);
+      var len = _laserDir.length();
+      _laserDir.normalize();
+      m.position.copy(_laserFrom);
+      m.quaternion.setFromUnitVectors(_laserFwd, _laserDir);
+      if (laserGeo) {
+        var r = 0.012 / laserRad; // raggio del fascio: 1,2 cm, sottile
+        m.scale.set(r, r, len / laserLen);
+      } else {
+        m.scale.set(1, 1, len);
+      }
+      m.material.opacity = 0.95 * fade;
+      m.visible = true;
     });
-  }, undefined, function () { /* niente raggio modello: restano core e alone */ });
-  var beamIdx = 0;
-  var _dir = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0),
-      _fwd = new THREE.Vector3(0, 0, 1);
-  function placeBeam(b, from, to) {
-    _dir.subVectors(to, from);
-    var len = _dir.length();
-    _dir.normalize();
-    // Il raggio nasce vicino alla camera: sottile, altrimenti il
-    // bagliore copre i bordi bassi del quadro.
-    [ [b.core, 0.011], [b.glow, 0.085] ].forEach(function (pair) {
-      pair[0].position.copy(from);
-      pair[0].quaternion.setFromUnitVectors(_up, _dir);
-      pair[0].scale.set(pair[1], len, pair[1]);
-      pair[0].visible = true;
+  }
+
+  // ---------- Armi: medaglione HUD, ruota, proiettili 9mm ----------
+  // Due armi: "laser" (raggi rossi dagli occhi) e "9mm"
+  // (proiettili 3D del modello fornito, dagli occhi alla formica).
+  var weapon = "laser";
+  var weaponHudEl = document.getElementById("weaponHud");
+  var weaponWheelEl = document.getElementById("weaponWheel");
+  var weaponNameEl = document.getElementById("weaponName");
+  var weaponRingEl = document.getElementById("weaponRing");
+  var slotLaserEl = document.getElementById("slotLaser");
+  var slot9mmEl = document.getElementById("slot9mm");
+  var slotFucileEl = document.getElementById("slotFucile");
+  var slotFuocoEl = document.getElementById("slotFuoco");
+
+  // Bounding box vera anche con posizioni quantizzate (int16
+  // normalizzate): Box3 le leggerebbe grezze, scatola enorme.
+  function denormBox(src) {
+    src.updateMatrixWorld(true);
+    var box = new THREE.Box3();
+    var p = new THREE.Vector3();
+    src.traverse(function (o) {
+      if (!o.isMesh) return;
+      var attr = o.geometry.attributes.position;
+      var f = 1;
+      if (attr.normalized) {
+        f = attr.array instanceof Int16Array ? 1 / 32767
+          : attr.array instanceof Uint16Array ? 1 / 65535
+          : attr.array instanceof Int8Array ? 1 / 127 : 1 / 255;
+      }
+      for (var i = 0; i < attr.count; i++) {
+        p.set(attr.getX(i) * f, attr.getY(i) * f, attr.getZ(i) * f)
+          .applyMatrix4(o.matrixWorld);
+        box.expandByPoint(p);
+      }
     });
-    if (b.beam) {
-      var r = 0.030 / laserBeamRad; // raggio del fascio del modello
-      b.beam.position.copy(from);
-      b.beam.quaternion.setFromUnitVectors(_fwd, _dir);
-      b.beam.scale.set(r, r, len / laserBeamLen);
-      b.beam.visible = true;
+    return box;
+  }
+  // Modello centrato all'origine e scalato a lunghezza data.
+  function normalizedModel(src, len) {
+    var box = denormBox(src);
+    var center = box.getCenter(new THREE.Vector3());
+    var size = box.getSize(new THREE.Vector3());
+    var maxDim = Math.max(size.x, size.y, size.z) || 1;
+    var inner = src.clone(true);
+    inner.position.set(-center.x, -center.y, -center.z);
+    var norm = new THREE.Group();
+    norm.add(inner);
+    norm.scale.setScalar(len / maxDim);
+    var holder = new THREE.Group();
+    holder.add(norm);
+    return holder;
+  }
+
+  // Medaglione armi: renderer suo, come quello della vita.
+  // Dentro, l'arma attuale in 3D che esce dal contorno.
+  var weaponRenderer = null, weaponScene = null, weaponCam = null;
+  var weaponLaserView = null, weaponBulletView = null, weaponRifleView = null, weaponFireView = null, weaponViewGroup = null;
+  (function () {
+    var cv = document.getElementById("weapon3d");
+    try {
+      weaponRenderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true });
+    } catch (e) { weaponRenderer = null; return; }
+    weaponRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    weaponRenderer.setSize(128, 128, false);
+    weaponRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    weaponRenderer.toneMappingExposure = 1.3;
+    weaponScene = new THREE.Scene();
+    weaponScene.add(new THREE.HemisphereLight(0xbdd0ee, 0x2a3d2a, 1.5));
+    var wMoon = new THREE.DirectionalLight(0xdfe9ff, 2.6);
+    wMoon.position.set(-1.6, 2.6, -2.2);
+    weaponScene.add(wMoon);
+    var wFill = new THREE.PointLight(0xffd9a0, 6, 8, 1.8);
+    wFill.position.set(0.7, 0.95, -2.0);
+    weaponScene.add(wFill);
+    weaponCam = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
+    weaponCam.position.set(0, 0.25, -3.1);
+    weaponCam.lookAt(0, 0, 0);
+    weaponViewGroup = new THREE.Group();
+    weaponScene.add(weaponViewGroup);
+    // Raggio laser in diagonale, rosso saturo
+    var beamGeoW = new THREE.CylinderGeometry(0.014, 0.014, 0.85, 12, 1, false);
+    weaponLaserView = new THREE.Group();
+    [-0.16, 0.16].forEach(function (off) {
+      var ray = new THREE.Mesh(beamGeoW, new THREE.MeshBasicMaterial({
+        color: 0xff1604, toneMapped: false
+      }));
+      ray.position.set(off, 0, 0);
+      weaponLaserView.add(ray);
+    });
+    weaponLaserView.rotation.z = Math.PI / 3.4;
+    weaponLaserView.position.set(0.08, 0.04, 0);
+    weaponViewGroup.add(weaponLaserView);
+    // Proiettile 9mm del modello fornito
+    var wLoader = new THREE.GLTFLoader();
+    if (window.MeshoptDecoder) wLoader.setMeshoptDecoder(window.MeshoptDecoder);
+    wLoader.load("assets/asset9.glb", function (gltf) {
+      weaponBulletView = normalizedModel(gltf.scene, 1.55);
+      weaponBulletView.rotation.z = -Math.PI / 3.2; // punta in alto a destra
+      weaponBulletView.visible = weapon === "9mm";
+      weaponViewGroup.add(weaponBulletView);
+    }, undefined, function () { /* medaglione senza proiettile */ });
+    var wLoader2 = new THREE.GLTFLoader();
+    if (window.MeshoptDecoder) wLoader2.setMeshoptDecoder(window.MeshoptDecoder);
+    wLoader2.load("assets/asset10.glb", function (gltf) {
+      // Cartuccia lunga da fucile, asse +X con punta a +X
+      weaponRifleView = normalizedModel(gltf.scene, 1.6);
+      weaponRifleView.rotation.z = Math.PI / 3.4;
+      weaponRifleView.visible = weapon === "fucile";
+      weaponViewGroup.add(weaponRifleView);
+    }, undefined, function () { /* medaglione senza fucile */ });
+    var wLoader3 = new THREE.GLTFLoader();
+    if (window.MeshoptDecoder) wLoader3.setMeshoptDecoder(window.MeshoptDecoder);
+    wLoader3.load("assets/asset11.glb", function (gltf) {
+      weaponFireView = makeFireJet(gltf);
+      weaponFireView.holder.scale.setScalar(0.24);
+      weaponFireView.holder.position.y = -0.75;
+      weaponFireView.holder.visible = weapon === "fuoco";
+      weaponViewGroup.add(weaponFireView.holder);
+    }, undefined, function () { /* medaglione senza fiamme */ });
+  })();
+  function setWeapon(w) {
+    weapon = w;
+    weaponNameEl.textContent = w === "9mm" ? "9MM" : (w === "fucile" ? "FUCILE" : (w === "fuoco" ? "FIAMME" : "LASER"));
+    weaponRingEl.setAttribute("stroke",
+      w === "9mm" ? "#f2c14e" : (w === "fucile" ? "#e0a458" : (w === "fuoco" ? "#ff7a26" : "#ff2a12")));
+    if (weaponLaserView) weaponLaserView.visible = w === "laser";
+    if (weaponBulletView) weaponBulletView.visible = w === "9mm";
+    if (weaponRifleView) weaponRifleView.visible = w === "fucile";
+    if (weaponFireView) weaponFireView.holder.visible = w === "fuoco";
+    wheelHighlight(w);
+  }
+  setWeapon("laser");
+
+  // Ruota delle armi: premi il medaglione, trascina sull'arma e
+  // rilascia per scegliere; un tocco secco la lascia aperta e poi
+  // tocchi l'arma. Il tocco sul medaglione non muove la lumaca.
+  var wheelDrag = null; // {id, ox, oy, moved, highlight, wasOpen}
+  function wheelShow(show) {
+    weaponWheelEl.classList.toggle("show", show);
+    if (show) wheelHighlight(weapon);
+  }
+  function wheelHighlight(w) {
+    slotLaserEl.classList.toggle("sel", w === "laser");
+    slot9mmEl.classList.toggle("sel", w === "9mm");
+    slotFucileEl.classList.toggle("sel", w === "fucile");
+    slotFuocoEl.classList.toggle("sel", w === "fuoco");
+  }
+  weaponHudEl.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    ensureAudio();
+    wheelDrag = {
+      id: e.pointerId, ox: e.clientX, oy: e.clientY,
+      moved: false, highlight: weapon,
+      wasOpen: weaponWheelEl.classList.contains("show")
+    };
+    wheelShow(true);
+    try { weaponHudEl.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
+  }, { passive: false });
+  window.addEventListener("pointermove", function (e) {
+    if (!wheelDrag || e.pointerId !== wheelDrag.id) return;
+    var dx = e.clientX - wheelDrag.ox;
+    var dy = e.clientY - wheelDrag.oy;
+    if (Math.hypot(dx, dy) > 26) {
+      wheelDrag.moved = true;
+      wheelDrag.highlight = (Math.abs(dy) > Math.abs(dx))
+        ? (dy < 0 ? "fucile" : "fuoco") : (dx > 0 ? "9mm" : "laser");
+      wheelHighlight(wheelDrag.highlight);
+    }
+  }, { passive: false });
+  window.addEventListener("pointerup", function (e) {
+    if (!wheelDrag || e.pointerId !== wheelDrag.id) return;
+    var wd = wheelDrag; wheelDrag = null;
+    if (wd.moved) { setWeapon(wd.highlight); wheelShow(false); }
+    else if (wd.wasOpen) wheelShow(false); // secondo tocco: chiudi
+    // tocco secco: la ruota resta aperta, tocchi l'arma
+  });
+  window.addEventListener("pointercancel", function (e) {
+    if (wheelDrag && e.pointerId === wheelDrag.id) { wheelDrag = null; wheelShow(false); }
+  });
+  slotLaserEl.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); e.stopPropagation(); setWeapon("laser"); wheelShow(false);
+  }, { passive: false });
+  slot9mmEl.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); e.stopPropagation(); setWeapon("9mm"); wheelShow(false);
+  }, { passive: false });
+  slotFucileEl.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); e.stopPropagation(); setWeapon("fucile"); wheelShow(false);
+  }, { passive: false });
+  slotFuocoEl.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); e.stopPropagation(); setWeapon("fuoco"); wheelShow(false);
+  }, { passive: false });
+  weaponWheelEl.addEventListener("pointerdown", function (e) {
+    if (e.target === weaponWheelEl) { e.preventDefault(); wheelShow(false); }
+  }, { passive: false });
+
+  // Proiettili in volo: pool di modelli veri. Sempre due
+  // simultanei, uno da ciascun occhio, verso la formica davanti.
+  // 9mm: piccoli e rapidi, danno 1 ciascuno. Fucile: cartuccia
+  // lunga, danno 2 ciascuno, cadenza lenta (vedi frame).
+  var bullets = [];
+  function loadBulletPool(file, len, axis, dmg, speed) {
+    var bLoader = new THREE.GLTFLoader();
+    if (window.MeshoptDecoder) bLoader.setMeshoptDecoder(window.MeshoptDecoder);
+    bLoader.load(file, function (gltf) {
+      for (var i = 0; i < 12; i++) {
+        var m = normalizedModel(gltf.scene, len);
+        if (dmg === 2) {
+          // Scia luminosa discreta dietro la cartuccia del fucile,
+          // cosi si segue in volo di notte. Asse del modello +X.
+          var trailGeo = new THREE.CylinderGeometry(0.014, 0.002, 0.55, 8, 1, true);
+          trailGeo.rotateZ(Math.PI / 2); // asse Y -> X
+          var trail = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({
+            color: 0xff7a26, transparent: true, opacity: 0.4,
+            toneMapped: false, blending: THREE.AdditiveBlending,
+            depthWrite: false, fog: false, side: THREE.DoubleSide
+          }));
+          trail.position.x = -0.42;
+          trail.frustumCulled = false;
+          m.add(trail);
+        }
+        m.visible = false;
+        m.traverse(function (o) { o.frustumCulled = false; });
+        scene.add(m);
+        bullets.push({
+          mesh: m, active: false, target: null, axis: axis,
+          dmg: dmg, speed: speed,
+          vx: 0, vy: 0, vz: 0, traveled: 0, dist: 0
+        });
+      }
+    }, undefined, function () { /* senza modello non spara */ });
+  }
+  loadBulletPool("assets/asset12.glb", 0.15, new THREE.Vector3(0, 0, 1), 1, 15);
+  loadBulletPool("assets/asset13.glb", 0.34, new THREE.Vector3(1, 0, 0), 2, 11);
+  var _bFrom = new THREE.Vector3(), _bTo = new THREE.Vector3(), _bDir = new THREE.Vector3();
+  function fireBullets(target, dist, dmgWanted) {
+    if (eyeAnchors.length < 2) return;
+    _bTo.set(
+      snailRoot.position.x + Math.sin(aimYaw) * dist, 0.17,
+      snailRoot.position.z - Math.cos(aimYaw) * dist);
+    for (var eye = 0; eye < 2; eye++) {
+      var b = null;
+      for (var i = 0; i < bullets.length; i++) {
+        if (!bullets[i].active && bullets[i].dmg === dmgWanted) { b = bullets[i]; break; }
+      }
+      if (!b) continue;
+      eyeAnchors[eye].getWorldPosition(_bFrom);
+      _bDir.subVectors(_bTo, _bFrom).normalize();
+      b.mesh.position.copy(_bFrom);
+      b.mesh.quaternion.setFromUnitVectors(b.axis, _bDir);
+      b.vx = _bDir.x * b.speed; b.vy = _bDir.y * b.speed; b.vz = _bDir.z * b.speed;
+      b.traveled = 0;
+      b.dist = _bFrom.distanceTo(_bTo);
+      b.target = target;
+      b.active = true;
+      b.mesh.visible = true;
     }
   }
-  // Ogni raggio ricorda da quale occhio nasce e a che distanza colpisce:
-  // finche e acceso viene riancorato all'occhio a ogni frame (vedi frame),
-  // cosi resta attaccato anche mentre la lumaca si muove, si gira e dondola.
-  function fireBeam(from, to, eye, dist) {
-    var b = beams[beamIdx++ % beams.length];
-    b.eye = eye;
-    b.dist = dist;
-    placeBeam(b, from, to);
-    b.life = 0.19;
+  function damageAnt(target, dmg) {
+    if (!target || target.state !== "alive") return;
+    target.hp -= dmg;
+    target.flash = 1;
+    target.x += Math.sin(aimYaw) * 0.14;
+    target.z += -Math.cos(aimYaw) * 0.14;
+    if (target.hp <= 0) {
+      target.state = "dying"; target.deathT = 0;
+      kills++; updateHud();
+      _v3.set(target.x, 0.17, target.z);
+      burst(_v3, 0xffa040, 14, 2.2, 2.4);
+      burst(_v3, 0x5a2c12, 16, 1.9, 2.2);
+      burst(_v3, 0xffe08a, 8, 1.2, 2.6);
+      thump(320, 0.09, 0.18);
+    }
   }
-  var impactLight = new THREE.PointLight(0xff4422, 0, 5.5, 1.6);
-  scene.add(impactLight);
-  var impactSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: glowTex, color: 0xffaa66, transparent: true, opacity: 0,
-    blending: THREE.AdditiveBlending, depthWrite: false
-  }));
-  impactSprite.scale.set(0.7, 0.7, 1);
-  scene.add(impactSprite);
+  function updateBullets(dt) {
+    bullets.forEach(function (b) {
+      if (!b.active) return;
+      b.vy -= 2.2 * dt; // filo di gravita sulla traiettoria
+      var step = Math.hypot(b.vx, b.vy, b.vz) * dt;
+      b.mesh.position.x += b.vx * dt;
+      b.mesh.position.y += b.vy * dt;
+      b.mesh.position.z += b.vz * dt;
+      b.traveled += step;
+      _bDir.set(b.vx, b.vy, b.vz).normalize();
+      b.mesh.quaternion.setFromUnitVectors(b.axis, _bDir);
+      if (b.traveled >= b.dist || b.mesh.position.y <= 0.02) {
+        b.active = false;
+        b.mesh.visible = false;
+        if (b.traveled >= b.dist - 0.05) damageAnt(b.target, b.dmg);
+        b.target = null;
+      }
+    });
+  }
 
+  // ---------- Esplosioni originali (particelle) ----------
   var MAX_PART = 260;
   var partMesh = new THREE.InstancedMesh(
     new THREE.IcosahedronGeometry(0.03, 0),
@@ -1537,6 +1810,160 @@ function init() {
       partIdx = (partIdx + 1) % MAX_PART;
     }
     if (partMesh.instanceColor) partMesh.instanceColor.needsUpdate = true;
+  }
+  function updateParticles(dt) {
+    for (var pi2 = 0; pi2 < MAX_PART; pi2++) {
+      var pt = parts[pi2];
+      if (!pt) continue;
+      pt.life -= dt;
+      if (pt.life <= 0) {
+        parts[pi2] = null;
+        partMesh.setMatrixAt(pi2, new THREE.Matrix4().makeScale(0, 0, 0));
+        continue;
+      }
+      pt.vy -= 5.5 * dt;
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt;
+      if (pt.y < 0.03) { pt.y = 0.03; pt.vy *= -0.35; }
+      var psc = pt.size * Math.min(1, pt.life / 0.3);
+      _q.identity();
+      _p.set(pt.x, pt.y, pt.z);
+      _s.set(psc, psc, psc);
+      _m.compose(_p, _q, _s);
+      partMesh.setMatrixAt(pi2, _m);
+    }
+    partMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------- Lanciafiamme (modello fuoco.glb, animazione sua) ----------
+  // Solo le sfere di fuoco del modello (via piano e sedia):
+  // due getti continui, uno per occhio, convergenti sulla
+  // formica davanti. Portata corta, danno continuo, luce calda.
+  // Spento senza bersaglio davanti.
+  function makeFireJet(gltf) {
+    var model = gltf.scene.clone(true);
+    var remove = [];
+    model.traverse(function (o) {
+      if (/Plane|vibrationssessel/.test(o.name || "")) remove.push(o);
+      if (o.isMesh) {
+        o.frustumCulled = false;
+        o.castShadow = false; o.receiveShadow = false;
+        if (o.material) {
+          // Il materiale originale e quasi invisibile: alfa della
+          // texture ~0,11 media x fattore 0,56 = ~0,06 in additivo.
+          // Qui la texture fa da maschera (canale verde: macchia
+          // bianca su nero) e il colore e fuoco pieno luminoso.
+          o.material = new THREE.MeshBasicMaterial({
+            color: 0xff6a1a,
+            alphaMap: o.material.map || null,
+            transparent: true, opacity: 0.85,
+            toneMapped: false,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false, fog: false,
+            side: THREE.DoubleSide
+          });
+        }
+      }
+    });
+    remove.forEach(function (o) { if (o.parent) o.parent.remove(o); });
+    // Base della fiamma all'origine, asse del getto +Y
+    model.position.set(0.328, -1.247, 0.454);
+    var holder = new THREE.Group();
+    holder.add(model);
+    holder.visible = false;
+    var mixer = null;
+    if (gltf.animations && gltf.animations.length) {
+      mixer = new THREE.AnimationMixer(model);
+      var action = mixer.clipAction(gltf.animations[0]);
+      action.play();
+    }
+    return { holder: holder, mixer: mixer };
+  }
+  var fireJets = [];
+  var fireLight = new THREE.PointLight(0xff7722, 0, 7, 1.7);
+  scene.add(fireLight);
+  var fireDmgTimer = 0;
+  (function () {
+    var fLoader = new THREE.GLTFLoader();
+    if (window.MeshoptDecoder) fLoader.setMeshoptDecoder(window.MeshoptDecoder);
+    fLoader.load("assets/asset14.glb", function (gltf) {
+      for (var i = 0; i < 2; i++) {
+        var jet = makeFireJet(gltf);
+        jet.holder.renderOrder = 6;
+        scene.add(jet.holder);
+        fireJets.push(jet);
+      }
+    }, undefined, function () { /* senza modello niente fiamme */ });
+  })();
+  var _fFrom = new THREE.Vector3(), _fTo = new THREE.Vector3(),
+      _fDir = new THREE.Vector3(), _fUp = new THREE.Vector3(0, 1, 0);
+  var FIRE_RANGE = 7; // vampata lunga ~7 m, piu corta del laser (8,5)
+  var FIRE_LINGER = 1.6; // getto sostenuto: resta acceso 1,6 s in piu
+  var fireLinger = 0;
+  var _fLastTo = new THREE.Vector3();
+  function updateFire(dt) {
+    var active = weapon === "fuoco" && lockedAnt && !gameOver &&
+      lockedAlong > 0.4 && lockedAlong <= FIRE_RANGE &&
+      fireJets.length === 2 && eyeAnchors.length >= 2;
+    if (active) {
+      fireLinger = FIRE_LINGER;
+      _fLastTo.set(
+        snailRoot.position.x + Math.sin(aimYaw) * lockedAlong, 0.17,
+        snailRoot.position.z - Math.cos(aimYaw) * lockedAlong);
+    } else if (weapon === "fuoco" && fireLinger > 0 &&
+               fireJets.length === 2 && eyeAnchors.length >= 2) {
+      // Vampata che si esaurisce piano: getto ancora acceso verso
+      // l'ultimo punto, senza danno, luce che cala.
+      fireLinger -= dt;
+      fireJets.forEach(function (jet, idx) {
+        eyeAnchors[idx].getWorldPosition(_fFrom);
+        _fDir.subVectors(_fLastTo, _fFrom);
+        var len = _fDir.length();
+        _fDir.normalize();
+        jet.holder.position.copy(_fFrom);
+        jet.holder.quaternion.setFromUnitVectors(_fUp, _fDir);
+        var sy = len / 6.26;
+        jet.holder.scale.set(sy * 0.75, sy, sy * 0.75);
+        jet.holder.visible = fireLinger > 0;
+        if (jet.mixer) jet.mixer.update(dt);
+      });
+      fireLight.position.set(_fLastTo.x, 0.55, _fLastTo.z);
+      fireLight.intensity = Math.max(0, 16 * fireLinger / FIRE_LINGER);
+      fireDmgTimer = 0;
+      return;
+    } else {
+      fireJets.forEach(function (j) { j.holder.visible = false; });
+      fireLight.intensity = 0;
+      fireDmgTimer = 0;
+      return;
+    }
+    // Getti dagli occhi alla formica, come nella versione che
+    // funzionava; la vampata arriva fino a ~7 m di portata e si
+    // esaurisce sulla formica colpita.
+    _fTo.set(
+      snailRoot.position.x + Math.sin(aimYaw) * lockedAlong, 0.17,
+      snailRoot.position.z - Math.cos(aimYaw) * lockedAlong);
+    fireJets.forEach(function (jet, idx) {
+      eyeAnchors[idx].getWorldPosition(_fFrom);
+      _fDir.subVectors(_fTo, _fFrom);
+      var len = _fDir.length();
+      _fDir.normalize();
+      jet.holder.position.copy(_fFrom);
+      jet.holder.quaternion.setFromUnitVectors(_fUp, _fDir);
+      var sy = len / 6.26; // lunghezza del modello fuoco
+      jet.holder.scale.set(sy * 0.75, sy, sy * 0.75);
+      jet.holder.visible = true;
+      if (jet.mixer) jet.mixer.update(dt);
+    });
+    // Luce calda sul prato intorno al bersaglio, tremolante
+    fireLight.position.set(_fTo.x, 0.55, _fTo.z);
+    fireLight.intensity = 16 + Math.random() * 9;
+    // Danno continuo: 1 ogni 0,35 s finche resta davanti
+    fireDmgTimer -= dt;
+    if (fireDmgTimer <= 0) {
+      fireDmgTimer = 0.35;
+      burst(_fTo, 0xffa040, 7, 1.4, 2.0);
+      damageAnt(lockedAnt, 1);
+    }
   }
 
   // ---------- Audio (piccoli effetti, parte al primo tocco) ----------
@@ -1576,7 +2003,7 @@ function init() {
   var lastNow = performance.now(), elapsed = 0;
   var hp = 100, wave = 1, kills = 0;
   var toSpawn = 0, spawnTimer = 0, wavePause = 0, started = false, gameOver = false;
-  var fireCooldown = 0, eyeFlare = 0, hurtFlash = 0, shake = 0;
+  var fireCooldown = 0, hurtFlash = 0, shake = 0;
   // Solo prima persona, da dietro gli occhi/antenne, altezza fissa.
   // lookYaw = dove guarda (destra/sinistra col trascinamento),
   // lookPitch fisso (altezza vista come sempre), modelYaw =
@@ -1694,7 +2121,7 @@ function init() {
   }
   window.addEventListener("pointerdown", function (e) {
     if (drag.active) return; // un solo dito comanda
-    if (e.target && e.target.closest && e.target.closest("#again")) return;
+    if (e.target && e.target.closest && e.target.closest("#again, #weaponHud, #weaponWheel")) return;
     ensureAudio();
     drag.active = true; drag.id = e.pointerId;
     drag.ox = e.clientX; drag.oy = e.clientY; drag.x = 0; drag.y = 0;
@@ -1781,33 +2208,15 @@ function init() {
     _v3.set(
       snailRoot.position.x + Math.sin(aimYaw) * lockedAlong, 0.17,
       snailRoot.position.z - Math.cos(aimYaw) * lockedAlong);
-    eyeAnchors.forEach(function (a, idx) {
-      a.getWorldPosition(_v1);
-      fireBeam(_v1, _v3, idx, lockedAlong);
-    });
-    eyeFlare = 1;
-    impactLight.position.copy(_v3).y += 0.25;
-    impactLight.intensity = 26;
-    impactSprite.position.copy(_v3);
-    impactSprite.material.opacity = 0.95;
-    impactSprite.scale.set(0.9, 0.9, 1);
-    burst(_v3, 0xffa040, 12, 1.5, 1.7);
-    pew();
-    {
-      target.hp -= 1;
-      target.flash = 1;
-      // piccola spinta indietro, lungo la linea di fuoco
-      target.x += Math.sin(aimYaw) * 0.14;
-      target.z += -Math.cos(aimYaw) * 0.14;
-      if (target.hp <= 0) {
-        target.state = "dying"; target.deathT = 0;
-        kills++; updateHud();
-        spawnExplosion(target.x, target.z, target.tough);
-        burst(_v3, 0xffa040, 14, 2.2, 2.4); // scintille dell'esplosione
-        burst(_v3, 0x5a2c12, 16, 1.9, 2.2);
-        burst(_v3, 0xffe08a, 8, 1.2, 2.6);
-        thump(320, 0.09, 0.18);
-      }
+    if (weapon === "9mm" || weapon === "fucile") {
+      // Due proiettili veri simultanei, uno da ciascun occhio.
+      fireBullets(target, lockedAlong, weapon === "fucile" ? 2 : 1);
+      thump(weapon === "fucile" ? 130 : 190, 0.14, 0.12);
+    } else {
+      fireLasers(lockedAlong);
+      burst(_v3, 0xffa040, 12, 1.5, 1.7);
+      pew();
+      damageAnt(target, 1);
     }
   }
 
@@ -1891,46 +2300,14 @@ function init() {
       aimYaw = lookYaw;
       lockedAnt = gameOver ? null : findFrontAnt();
       fireCooldown -= dt;
-      if (lockedAnt && fireCooldown <= 0) {
+      if (weapon !== "fuoco" && lockedAnt && fireCooldown <= 0) {
         shoot(lockedAnt);
-        fireCooldown = 0.27;
+        fireCooldown = weapon === "fucile" ? 0.85 : (weapon === "9mm" ? 0.45 : 0.27);
       }
-      eyeFlare = Math.max(0, eyeFlare - dt * 6);
-      eyeGlows.forEach(function (sp, idx) {
-        if (eyeAnchors[idx]) eyeAnchors[idx].getWorldPosition(sp.position);
-        sp.material.opacity = eyeFlare * 1.0;
-        // Gli occhi sono vicini alla camera: bagliore ridotto, o
-        // riempie gli angoli bassi del quadro.
-        var sc = (0.42 + eyeFlare * 0.55) * 0.32;
-        sp.scale.set(sc, sc, 1);
-      });
-      beams.forEach(function (b) {
-        if (b.life <= 0) return;
-        b.life -= dt;
-        // Riancora il raggio all'apice dell'occhio in questo frame, con la
-        // lumaca gia mossa/girata/dondolata: partenza sempre dall'occhio,
-        // arrivo dritto davanti a lei alla stessa distanza del colpo.
-        if (eyeAnchors[b.eye]) {
-          eyeAnchors[b.eye].getWorldPosition(_v1);
-          _v2.set(
-            snailRoot.position.x + Math.sin(aimYaw) * b.dist, 0.17,
-            snailRoot.position.z - Math.cos(aimYaw) * b.dist);
-          placeBeam(b, _v1, _v2);
-        }
-        var k = Math.max(0, b.life / 0.19);
-        b.core.material.opacity = 0.9 * k;
-        b.glow.material.opacity = 0.38 * k;
-        if (b.beam) b.beam.material.opacity = 1.0 * k;
-        if (b.life <= 0) {
-          b.core.visible = b.glow.visible = false;
-          if (b.beam) b.beam.visible = false;
-        }
-      });
-      updateExplosions(dt);
-      impactLight.intensity *= Math.exp(-dt * 16);
-      impactSprite.material.opacity *= Math.exp(-dt * 13);
-      var isc = impactSprite.scale.x + dt * 2.4;
-      impactSprite.scale.set(isc, isc, 1);
+      updateFire(dt);
+      updateLasers(dt);
+      updateBullets(dt);
+      updateParticles(dt);
 
       // ----- ondate -----
       if (started && !gameOver) {
@@ -1997,6 +2374,7 @@ function init() {
           thump(140, 0.12, 0.16);
           _v3.set(sx + (a.x - sx) * 0.55, 0.42, sz + (a.z - sz) * 0.55);
           burst(_v3, 0xbfe89a, 8, 1.1, 1.6);
+          _v3.set(sx + (a.x - sx) * 0.55, 0.42, sz + (a.z - sz) * 0.55);
           if (hp <= 0) {
             hp = 0; gameOver = true;
             document.getElementById("overstats").textContent =
@@ -2086,28 +2464,6 @@ function init() {
         slimeMesh.setMatrixAt(si, _m);
       }
       slimeMesh.instanceMatrix.needsUpdate = true;
-
-      // ----- particelle -----
-      for (var pi2 = 0; pi2 < MAX_PART; pi2++) {
-        var pt = parts[pi2];
-        if (!pt) continue;
-        pt.life -= dt;
-        if (pt.life <= 0) {
-          parts[pi2] = null;
-          partMesh.setMatrixAt(pi2, new THREE.Matrix4().makeScale(0, 0, 0));
-          continue;
-        }
-        pt.vy -= 5.5 * dt;
-        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt;
-        if (pt.y < 0.03) { pt.y = 0.03; pt.vy *= -0.35; }
-        var psc = pt.size * Math.min(1, pt.life / 0.3);
-        _q.identity();
-        _p.set(pt.x, pt.y, pt.z);
-        _s.set(psc, psc, psc);
-        _m.compose(_p, _q, _s);
-        partMesh.setMatrixAt(pi2, _m);
-      }
-      partMesh.instanceMatrix.needsUpdate = true;
 
       // ----- danno subito: flash e tremolio -----
       hurtFlash = Math.max(0, hurtFlash - dt * 2.4);
@@ -2219,6 +2575,12 @@ function init() {
           if ("emissiveIntensity" in m) m.emissiveIntensity = hurtFlash * 0.5;
         });
         medalRenderer.render(medalScene, medalCam);
+      }
+      if (weaponRenderer && weaponViewGroup && (medalFrame % 2 === 1)) {
+        if (weaponFireView && weaponFireView.mixer) weaponFireView.mixer.update(dt * 2);
+        weaponViewGroup.rotation.y = Math.sin(t * 0.9) * 0.55;
+        weaponViewGroup.position.y = Math.sin(t * 1.7) * 0.05;
+        weaponRenderer.render(weaponScene, weaponCam);
       }
     } catch (e) {
       showErr("Errore: " + (e.message || e));
