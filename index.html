@@ -408,6 +408,29 @@ function init() {
   var windUniform = { value: 0 }; // tempo condiviso: vento, stelle, lucciole
   var flashU = { value: 0 }; // intensita lampo dei fulmini (cielo, pioggia, pozzanghere)
   var flashDirU = { value: new THREE.Vector3(0.3, 0.28, -1).normalize() };
+  // ---------- Tempo e meteo: uniform condivisi ----------
+  // Ciclo giorno/notte continuo + meteo variabile (sereno,
+  // nuvoloso, pioggia, temporale, nebbia, vento, arcobaleno).
+  // La camera resta bassa senza orizzonte: il cielo si percepisce
+  // dalla luce su erba e terreno e dai riflessi in pozzanghere e
+  // bava. updateWeather aggiorna tutto ogni frame con transizioni
+  // morbide; questi uniform portano lo stato a tutti gli shader.
+  var dayU = { value: 0 };       // 0 notte, 1 giorno pieno
+  var wetU = { value: 1 };       // terreno bagnato: pozzanghere, fango
+  var rainAmtU = { value: 0.55 };// quantita di pioggia 0..1
+  var windAmpU = { value: 0.7 }; // forza del vento (erba, pioggia, nuvole)
+  var cloudU = { value: 0.9 };   // copertura nuvolosa 0..1
+  var rainbowU = { value: 0 };   // arcobaleno dopo la pioggia
+  var sunDirU = { value: new THREE.Vector3(0, -1, 0) }; // sole vero (cielo)
+  var moonDirSkyU = { value: new THREE.Vector3(-0.29, 0.4, -0.87) };
+  var glintColU = { value: new THREE.Color(0.8, 0.88, 1.0) }; // riflesso sole/luna
+  var skyRefU = { value: new THREE.Color(0.02, 0.032, 0.052) }; // cielo specchiato
+  var lightDirVec = new THREE.Vector3(-0.29, 0.4, -0.87); // luce principale
+  var dayFactor = 0;             // come dayU, per la logica JS
+  var antSpeedF = 0.84;          // formiche: lente di notte, attive di giorno
+  var heroBase = 1.7;            // luce sulla protagonista (forte solo di notte)
+  var mistMats = [];             // sprite di foschia bassa
+  var tuftMatRef = null;         // materiale ciuffi (emissivo notturno)
   (function () {
     var gc = document.createElement("canvas"); gc.width = gc.height = 128;
     var gctx = gc.getContext("2d");
@@ -426,35 +449,55 @@ function init() {
   var camera = new THREE.PerspectiveCamera(55, 1, 0.08, 260);
   camera.position.set(0, 3, 4.6);
 
+  var envNightTex = null, envDayTex = null, envIsDay = false;
   try {
     if (softwareGL) throw new Error("skip");
     var pmrem = new THREE.PMREMGenerator(renderer);
-    // Ambiente di riflessione notturno: cielo blu scuro, suolo quasi
-    // nero e il disco della luna. Guscio e chitina riflettono la
-    // notte vera, non una stanza illuminata.
-    var envScene = new THREE.Scene();
-    var envSky = new THREE.Mesh(
-      new THREE.SphereGeometry(10, 16, 12),
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader: "varying vec3 vP; void main(){ float h = normalize(vP).y;" +
-          " vec3 c = mix(vec3(0.012, 0.02, 0.014), vec3(0.05, 0.09, 0.19), smoothstep(-0.25, 0.65, h));" +
-          " c += vec3(0.10, 0.13, 0.20) * exp(-abs(h) * 6.0);" +
-          " gl_FragColor = vec4(c, 1.0); }"
-      }));
-    envScene.add(envSky);
-    var envMoon = new THREE.Mesh(
-      new THREE.SphereGeometry(0.4, 12, 8),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.5, 3) }));
-    envMoon.position.set(-2.7, 2.3, -8);
-    envScene.add(envMoon);
-    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    // Ambienti di riflessione notte e giorno: guscio e chitina
+    // riflettono il cielo vero (blu scuro e luna di notte, azzurro
+    // e sole di giorno), non una stanza illuminata. Si scambiano
+    // all'alba/tramonto, quando la luce sta gia cambiando.
+    function makeEnv(ground, sky, band, discCol, discPos) {
+      var envScene = new THREE.Scene();
+      var envSky = new THREE.Mesh(
+        new THREE.SphereGeometry(10, 16, 12),
+        new THREE.ShaderMaterial({
+          side: THREE.BackSide,
+          uniforms: {
+            uGround: { value: new THREE.Color(ground[0], ground[1], ground[2]) },
+            uSky: { value: new THREE.Color(sky[0], sky[1], sky[2]) },
+            uBand: { value: new THREE.Color(band[0], band[1], band[2]) }
+          },
+          vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+          fragmentShader: "varying vec3 vP; uniform vec3 uGround; uniform vec3 uSky; uniform vec3 uBand;" +
+            " void main(){ float h = normalize(vP).y;" +
+            " vec3 c = mix(uGround, uSky, smoothstep(-0.25, 0.65, h));" +
+            " c += uBand * exp(-abs(h) * 6.0);" +
+            " gl_FragColor = vec4(c, 1.0); }"
+        }));
+      envScene.add(envSky);
+      var disc = new THREE.Mesh(
+        new THREE.SphereGeometry(0.4, 12, 8),
+        new THREE.MeshBasicMaterial({ color: discCol }));
+      disc.position.copy(discPos);
+      envScene.add(disc);
+      return pmrem.fromScene(envScene, 0.04).texture;
+    }
+    envNightTex = makeEnv([0.012, 0.02, 0.014], [0.05, 0.09, 0.19],
+      [0.10, 0.13, 0.20], new THREE.Color(2.2, 2.5, 3),
+      new THREE.Vector3(-2.7, 2.3, -8));
+    envDayTex = makeEnv([0.10, 0.16, 0.07], [0.30, 0.52, 0.95],
+      [0.55, 0.62, 0.66], new THREE.Color(6, 5.4, 4.4),
+      new THREE.Vector3(3.5, 6.5, -6));
+    scene.environment = envNightTex;
     if ("environmentIntensity" in scene) scene.environmentIntensity = 0.5;
   } catch (e) { /* senza environment va bene lo stesso */ }
 
-  // Cielo notturno: blu profondo, stelle che brillano piano, luna con
-  // alone davanti a sinistra (stessa direzione della luce lunare).
+  // Cielo completo: sole e luna che si muovono, stelle di notte,
+  // colori di alba/tramonto, nuvole che velano secondo il meteo,
+  // arcobaleno dopo la pioggia, bagliore dei fulmini. La camera
+  // bassa lo mostra di rado: conta soprattutto la luce che il
+  // sistema tempo/meteo sparge su prato e riflessi.
   var MOON_OFFSET = new THREE.Vector3(-4, 5.5, -12);
   var sky = new THREE.Mesh(
     new THREE.SphereGeometry(120, 24, 14),
@@ -465,14 +508,20 @@ function init() {
         mid: { value: new THREE.Color(0x12203c) },
         horizon: { value: new THREE.Color(0x1a2836) },
         bot: { value: new THREE.Color(0x101a1e) }, // = colore nebbia: niente stacco
-        moonDir: { value: new THREE.Vector3(-4, 3.4, -12).normalize() }, // stessa direzione della luce
+        moonDir: moonDirSkyU,
         moonCol: { value: new THREE.Color(0xdfe9f7) },
+        sunDir: sunDirU,
+        sunCol: { value: new THREE.Color(0xfff2dd) },
+        cloudCol: { value: new THREE.Color(0.03, 0.042, 0.062) },
+        uDay: dayU, uCloud: cloudU, uRainbow: rainbowU, uWind: windAmpU,
         uTime: windUniform, uFlash: flashU, uFlashDir: flashDirU
       },
       vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
       fragmentShader:
         "varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 bot;" +
-        "uniform vec3 moonDir; uniform vec3 moonCol; uniform float uTime;" +
+        "uniform vec3 moonDir; uniform vec3 moonCol; uniform vec3 sunDir; uniform vec3 sunCol;" +
+        "uniform vec3 cloudCol; uniform float uDay; uniform float uCloud;" +
+        "uniform float uRainbow; uniform float uWind; uniform float uTime;" +
         "uniform float uFlash; uniform vec3 uFlashDir;" +
         "float hash13(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }" +
         "float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);" +
@@ -482,23 +531,41 @@ function init() {
         " vec3 c = mix(horizon, mid, smoothstep(0.0, 0.12, h));" +
         " c = mix(c, top, smoothstep(0.09, 0.5, h));" +
         " c = mix(bot, c, smoothstep(-0.07, 0.002, h));" +
-        // stelle: punti fissi nella volta, svaniscono all'orizzonte
+        // stelle: solo di notte serena, svaniscono all'orizzonte
         " vec3 sp = d * 170.0; vec3 id = floor(sp); float sh = hash13(id);" +
         " vec3 ctr = id + 0.5 + (vec3(hash13(id + 1.0), hash13(id + 2.0), hash13(id + 3.0)) - 0.5) * 0.65;" +
         " float star = smoothstep(0.17, 0.0, length(sp - ctr)) * step(0.90, sh);" +
         " star *= smoothstep(0.015, 0.22, h) * (0.72 + 0.28 * sin(uTime * 2.2 + sh * 43.0)) * 0.22;" +
-        " c += vec3(0.85, 0.9, 1.0) * star * 0.85;" +
-        // chiarore all'orizzonte verso la luna, come in una foto notturna
-        " float az = max(dot(normalize(d.xz), normalize(moonDir.xz)), 0.0);" +
-        " c += vec3(0.36, 0.44, 0.58) * pow(az, 3.0) * exp(-abs(h) * 10.0) * 0.025;" +
-        // luna: alone morbido + disco
+        " c += vec3(0.85, 0.9, 1.0) * star * 0.85 * (1.0 - uDay) * (1.0 - uCloud * 0.9);" +
+        // chiarore all'orizzonte verso sole (alba/tramonto) e luna
+        " float azS = max(dot(normalize(d.xz + vec2(0.0001)), normalize(sunDir.xz + vec2(0.0001))), 0.0);" +
+        " float duskGlow = exp(-abs(sunDir.y) * 5.0) * step(-0.18, sunDir.y);" +
+        " c += sunCol * pow(azS, 3.0) * exp(-abs(h) * 7.0) * (0.10 + duskGlow * 0.55) * (1.0 - uCloud * 0.7);" +
+        " float az = max(dot(normalize(d.xz + vec2(0.0001)), normalize(moonDir.xz + vec2(0.0001))), 0.0);" +
+        " c += vec3(0.36, 0.44, 0.58) * pow(az, 3.0) * exp(-abs(h) * 10.0) * 0.025 * (1.0 - uDay);" +
+        // luna: alone morbido + disco, velata da giorno e nuvole
         " float md = max(dot(d, moonDir), 0.0);" +
-        " c += moonCol * (pow(md, 28.0) * 0.030 + pow(md, 700.0) * 0.05);" +
-        " c += moonCol * smoothstep(0.99993, 0.99998, md) * 0.45;" +
-        // nuvole basse in movimento: velano luna e stelle
-        " vec2 cuv = d.xz / max(h + 0.32, 0.12) * 1.15 + vec2(uTime * 0.011, uTime * 0.004);" +
+        " float moonVis = (1.0 - uDay * 0.88) * (1.0 - uCloud * 0.92) * smoothstep(-0.04, 0.05, moonDir.y);" +
+        " c += moonCol * (pow(md, 28.0) * 0.030 + pow(md, 700.0) * 0.05) * moonVis;" +
+        " c += moonCol * smoothstep(0.99993, 0.99998, md) * 0.45 * moonVis;" +
+        // sole: alone caldo + disco, velato dalle nuvole
+        " float sd = max(dot(d, sunDir), 0.0);" +
+        " float sunVis = (1.0 - uCloud * 0.88) * smoothstep(-0.06, 0.01, sunDir.y);" +
+        " c += sunCol * (pow(sd, 18.0) * 0.22 + pow(sd, 220.0) * 0.85) * sunVis;" +
+        " c += sunCol * smoothstep(0.99955, 0.99985, sd) * 2.6 * sunVis;" +
+        // arcobaleno: arco a 42 gradi dal punto antisolare, dopo la pioggia
+        " vec3 anti = normalize(vec3(-sunDir.x, -sunDir.y, -sunDir.z));" +
+        " float ang = acos(clamp(dot(d, anti), -1.0, 1.0));" +
+        " float band = smoothstep(0.055, 0.0, abs(ang - 0.733));" +
+        " vec3 spectral = 0.5 + 0.5 * cos(6.2831 * ((ang - 0.678) * 9.0 + vec3(0.0, 0.33, 0.67)));" +
+        " c += spectral * band * uRainbow * smoothstep(-0.01, 0.06, h) * 0.30;" +
+        // nuvole in movimento col vento: copertura secondo il meteo
+        " vec2 cuv = d.xz / max(h + 0.32, 0.12) * 1.15" +
+        "   + vec2(uTime * (0.004 + uWind * 0.016), uTime * (0.002 + uWind * 0.006));" +
         " float cloud = vnoise(cuv) * 0.62 + vnoise(cuv * 2.7) * 0.38;" +
-        " c = mix(c, vec3(0.030, 0.042, 0.062), smoothstep(0.38, 0.78, cloud) * smoothstep(-0.02, 0.16, h) * 0.82);" +
+        " float cover = smoothstep(1.05 - uCloud * 0.85, 1.35 - uCloud * 0.85, cloud + uCloud * 0.38);" +
+        " vec3 cloudLit = cloudCol * (0.85 + 0.5 * pow(sd, 6.0) * sunVis + 0.3 * pow(md, 6.0) * moonVis);" +
+        " c = mix(c, cloudLit, cover * smoothstep(-0.02, 0.16, h) * (0.25 + uCloud * 0.72));" +
         // bagliore del fulmine tra le nuvole, dal suo azimut
         " float fd = max(dot(d, uFlashDir), 0.0);" +
         " c += vec3(0.62, 0.70, 0.95) * uFlash * (pow(fd, 3.0) * 0.55 + pow(fd, 18.0) * 0.9) * (0.45 + cloud);" +
@@ -626,11 +693,13 @@ function init() {
     // riconosce a media distanza e il terreno arriva continuo,
     // scuro e desaturato, fino a perdersi nella foschia.
     groundMat.onBeforeCompile = function (sh) {
+      sh.uniforms.uDay = dayU;
+      sh.uniforms.uWet = wetU;
       sh.vertexShader = "varying vec2 vGroundWp;\n" + sh.vertexShader.replace(
         "#include <begin_vertex>",
         "#include <begin_vertex>\n" +
         "  vGroundWp = (modelMatrix * vec4(transformed, 1.0)).xz;");
-      sh.fragmentShader = ("varying vec2 vGroundWp;\n" +
+      sh.fragmentShader = ("varying vec2 vGroundWp;\nuniform float uDay;\nuniform float uWet;\n" +
         "float gHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n" +
         "float gNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);" +
         " return mix(mix(gHash(i), gHash(i + vec2(1, 0)), f.x)," +
@@ -641,12 +710,18 @@ function init() {
           "  float gPatch = gNoise(vGroundWp * 0.055) * 0.62 + gNoise(vGroundWp * 0.21) * 0.38;\n" +
           "  float gFine = gNoise(vGroundWp * 0.85);\n" +
           "  diffuseColor.rgb *= 0.82 + gPatch * 0.20;\n" +
-          "  diffuseColor.rgb = min(diffuseColor.rgb, vec3(0.045, 0.065, 0.042));\n" +
+          // di notte tetto scuro e desaturato; di giorno il prato
+          // si apre in verde vero, luminoso sotto il sole
+          "  diffuseColor.rgb *= mix(1.0, 8.5, uDay);\n" +
+          "  diffuseColor.rgb = min(diffuseColor.rgb,\n" +
+          "    mix(vec3(0.045, 0.065, 0.042), vec3(0.32, 0.46, 0.20), uDay));\n" +
           "  diffuseColor.rgb *= 0.86 + gFine * 0.28;\n" +
           "  float gLum = dot(diffuseColor.rgb, vec3(0.333));\n" +
-          "  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gLum) * vec3(0.95, 1.0, 1.08), 0.12);" +
-          // terreno fradicio: le macchie basse piu scure e lucide
-          "  float gWet = smoothstep(0.62, 0.28, gPatch);" +
+          "  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gLum) * vec3(0.95, 1.0, 1.08),\n" +
+          "    mix(0.12, 0.02, uDay));" +
+          // terreno bagnato dalla pioggia: macchie basse piu scure
+          // e lucide; col sole si asciuga e schiarisce
+          "  float gWet = smoothstep(0.62, 0.28, gPatch) * uWet;" +
           "  diffuseColor.rgb *= 1.0 - gWet * 0.34;");
     };
     var groundBaseCompile = groundMat.onBeforeCompile;
@@ -655,7 +730,7 @@ function init() {
       sh.fragmentShader = sh.fragmentShader.replace(
         "#include <roughnessmap_fragment>",
         "#include <roughnessmap_fragment>\n" +
-        "  roughnessFactor = mix(0.99, 0.88, smoothstep(0.62, 0.28, gPatch));");
+        "  roughnessFactor = mix(0.99, 0.82, smoothstep(0.62, 0.28, gPatch) * uWet);");
     };
     groundMat.customProgramCacheKey = function () { return "groundpatch"; };
     ground = new THREE.Mesh(new THREE.CircleGeometry(R, 96), groundMat);
@@ -799,7 +874,9 @@ function init() {
       function grassShader(start, end) {
         return function (sh) {
           sh.uniforms.uTime = windUniform;
-          sh.vertexShader = "uniform float uTime;\n" + sh.vertexShader.replace(
+          sh.uniforms.uWind = windAmpU;
+          sh.uniforms.uDay = dayU;
+          sh.vertexShader = "uniform float uTime;\nuniform float uWind;\n" + sh.vertexShader.replace(
             "#include <begin_vertex>",
             "#include <begin_vertex>\n" +
             "#ifdef USE_INSTANCING\n" +
@@ -808,15 +885,23 @@ function init() {
             "  vec2 ip = vec2(0.0);\n" +
             "#endif\n" +
             "  float bendAmt = smoothstep(-0.04, 0.18, transformed.z);\n" +
-            "  float w1 = sin(uTime * 1.7 + ip.x * 1.3 + ip.y * 1.9) + 0.5 * sin(uTime * 2.9 + ip.x * 2.7);\n" +
-            "  transformed.x += w1 * 0.011 * bendAmt;\n" +
-            "  transformed.y += cos(uTime * 1.35 + ip.y * 1.6 + ip.x) * 0.008 * bendAmt;\n"
+            // vento: onde che attraversano il prato, piu forti in
+            // temporale, appena un respiro nella nebbia
+            "  float gust = 0.55 + 0.45 * sin(uTime * 0.9 + ip.x * 0.55 + ip.y * 0.8);\n" +
+            "  float w1 = sin(uTime * (1.3 + uWind * 0.9) + ip.x * 1.3 + ip.y * 1.9)\n" +
+            "    + 0.5 * sin(uTime * (2.2 + uWind * 1.4) + ip.x * 2.7);\n" +
+            "  transformed.x += w1 * (0.004 + uWind * 0.013) * gust * bendAmt;\n" +
+            "  transformed.y += cos(uTime * 1.35 + ip.y * 1.6 + ip.x)\n" +
+            "    * (0.003 + uWind * 0.008) * bendAmt;\n"
           );
-          sh.fragmentShader = sh.fragmentShader.replace(
+          sh.fragmentShader = ("uniform float uDay;\n" + sh.fragmentShader).replace(
             "#include <map_fragment>",
             "#include <map_fragment>\n" +
             "  diffuseColor.rgb *= mix(0.10, 1.0, smoothstep(0.45, 0.92, diffuseColor.a));\n" +
-            "  diffuseColor.rgb = min(diffuseColor.rgb, vec3(0.055, 0.085, 0.050));");
+            // notte: lame scure desaturate; giorno: verde vivo in luce
+            "  diffuseColor.rgb *= mix(1.0, 6.5, uDay);\n" +
+            "  diffuseColor.rgb = min(diffuseColor.rgb,\n" +
+            "    mix(vec3(0.055, 0.085, 0.050), vec3(0.26, 0.52, 0.18), uDay));");
           injectFade(sh, start, end);
         };
       }
@@ -1231,7 +1316,8 @@ function init() {
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: {
         uTime: windUniform, uFlash: flashU, uFlashDir: flashDirU,
-        uMoonDir: { value: MOON_OFFSET.clone().normalize() },
+        uMoonDir: { value: lightDirVec }, // sole di giorno, luna di notte
+        uGlintCol: glintColU, uSkyRef: skyRefU, uDay: dayU,
         uCenter: slimeCenterU, uHeroPos: slimeHeroPosU,
         uLaserPos: slimeLaserPosU, uLaserOn: slimeLaserOnU,
         uFirePos: slimeFirePosU, uFireOn: slimeFireOnU
@@ -1248,7 +1334,8 @@ function init() {
         " gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }",
       fragmentShader:
         "uniform float uTime; uniform float uFlash; uniform vec3 uFlashDir;" +
-        "uniform vec3 uMoonDir; uniform vec3 uCenter; uniform vec3 uHeroPos;" +
+        "uniform vec3 uMoonDir; uniform vec3 uGlintCol; uniform vec3 uSkyRef;" +
+        "uniform float uDay; uniform vec3 uCenter; uniform vec3 uHeroPos;" +
         "uniform vec3 uLaserPos; uniform float uLaserOn;" +
         "uniform vec3 uFirePos; uniform float uFireOn;" +
         "varying vec3 vWp; varying vec2 vDir; varying float vU;" +
@@ -1303,20 +1390,21 @@ function init() {
         " float streak = 0.45 + 0.55 * snoise(vec2(vU * 13.0, vS * 1.15));" +
         " float gloss = body * thick * streak * (0.25 + 0.75 * fresh)" +
         "   * (0.72 + 0.55 * bead) * (0.85 + 0.30 * max(ridge, 0.0));" +
-        // base: terreno bagnato e scurito, quasi niente colore proprio
-        " vec3 col = vec3(0.008, 0.015, 0.010);" +
-        " col += mix(vec3(0.010, 0.017, 0.026), vec3(0.045, 0.068, 0.100)," +
-        "   fres) * (0.35 + 0.65 * fres) * body * (0.3 + 0.7 * fresh);" +
+        // base: terreno bagnato e scurito, quasi niente colore proprio;
+        // il film specchia il cielo dell'ora (notte blu, giorno azzurro)
+        " vec3 col = mix(vec3(0.008, 0.015, 0.010), vec3(0.045, 0.065, 0.038), uDay);" +
+        " col += uSkyRef * (0.5 + 1.1 * fres) * (0.35 + 0.65 * fres)" +
+        "   * body * (0.3 + 0.7 * fresh);" +
         // iridescenza da film sottile, appena accennata
         " vec3 irid = 0.5 + 0.5 * cos(6.2831 *" +
         "   (fres * 1.35 + thick * 0.30) + vec3(0.0, 2.1, 4.2));" +
         " col += irid * 0.016 * fres * gloss;" +
         " float spec = 0.0;" +
-        // luna: glint stretto + alone largo, come sulle pozzanghere
+        // sole/luna: glint stretto + alone largo, come sulle pozzanghere
         " vec3 Hm = normalize(uMoonDir + V);" +
         " float sm = pow(max(dot(n, Hm), 0.0), 260.0) * 0.95" +
         "   + pow(max(dot(n, Hm), 0.0), 42.0) * 0.055;" +
-        " col += vec3(0.80, 0.88, 1.0) * sm * gloss; spec += sm * gloss;" +
+        " col += uGlintCol * sm * gloss; spec += sm * gloss;" +
         // luce vicina sulla protagonista: la bava fresca luccica
         " vec3 Lh = uHeroPos - vWp; float dh = length(Lh); Lh /= dh;" +
         " vec3 Hh = normalize(Lh + V);" +
@@ -1493,7 +1581,7 @@ function init() {
     geo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
     fireflyMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uTime: windUniform, uTex: { value: glowTex } },
+      uniforms: { uTime: windUniform, uTex: { value: glowTex }, uDay: dayU },
       vertexShader:
         "attribute float aPhase; uniform float uTime; varying float vTw;" +
         "void main(){ vec3 p = position;" +
@@ -1505,9 +1593,10 @@ function init() {
         " gl_PointSize = clamp(34.0 / -mv.z, 2.5, 18.0) * (0.6 + 0.4 * vTw);" +
         " gl_Position = projectionMatrix * mv; }",
       fragmentShader:
-        "uniform sampler2D uTex; varying float vTw;" +
+        "uniform sampler2D uTex; uniform float uDay; varying float vTw;" +
         "void main(){ vec4 tx = texture2D(uTex, gl_PointCoord);" +
-        " gl_FragColor = vec4(vec3(0.78, 0.95, 0.42), 1.0) * tx * vTw * 0.26; }"
+        // lucciole solo al buio: col giorno si spengono
+        " gl_FragColor = vec4(vec3(0.78, 0.95, 0.42), 1.0) * tx * vTw * 0.26 * (1.0 - uDay); }"
     });
     var pts = new THREE.Points(geo, fireflyMat);
     pts.frustumCulled = false;
@@ -1537,6 +1626,7 @@ function init() {
           color: 0x5d6f88, opacity: 0.010 + (i % 3) * 0.004, fog: false
         })
       );
+      mistMats.push({ mat: m.material, base: m.material.opacity });
       m.rotation.x = -Math.PI / 2;
       m.rotation.z = i * 1.37;
       m.position.set(sp[0], 0.16 + (i % 3) * 0.07, sp[1]);
@@ -1604,16 +1694,19 @@ function init() {
       roughness: 0.95, metalness: 0, color: 0x55634c, envMapIntensity: 0.12,
       emissive: 0x1a2818, emissiveMap: tex, emissiveIntensity: 0.22
     });
+    tuftMatRef = mat;
     mat.onBeforeCompile = function (sh) {
       sh.uniforms.uTime = windUniform;
-      sh.vertexShader = "uniform float uTime;\n" + sh.vertexShader.replace(
+      sh.uniforms.uWind = windAmpU;
+      sh.vertexShader = "uniform float uTime;\nuniform float uWind;\n" + sh.vertexShader.replace(
         "#include <begin_vertex>",
         "#include <begin_vertex>\n" +
         "#ifdef USE_INSTANCING\n" +
         "  vec2 tip = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);\n" +
         "  float tb = position.y * position.y;\n" +
-        "  transformed.x += sin(uTime * 1.5 + tip.x * 1.4 + tip.y * 1.8) * 0.045 * tb;\n" +
-        "  transformed.z += cos(uTime * 1.15 + tip.y * 1.5 + tip.x) * 0.035 * tb;\n" +
+        "  float tw = 0.35 + uWind * 1.15;\n" +
+        "  transformed.x += sin(uTime * (1.1 + uWind) + tip.x * 1.4 + tip.y * 1.8) * 0.045 * tw * tb;\n" +
+        "  transformed.z += cos(uTime * (0.9 + uWind * 0.7) + tip.y * 1.5 + tip.x) * 0.035 * tw * tb;\n" +
         "#endif\n");
     };
     mat.customProgramCacheKey = function () { return "tuftwind"; };
@@ -2093,7 +2186,7 @@ function init() {
       explode(_v3, target.tough ? 1.25 : 1.0); // uccisa: esplosione piena
       burst(_v3, 0x5a2c12, 16, 1.9, 2.2); // detriti scuri
       thump(320, 0.09, 0.18);
-      if (Math.random() < 0.16) spawnDrop(target.x, target.z);
+      if (Math.random() < 0.07) spawnDrop(target.x, target.z); // caduta rara
     }
   }
   function updateBullets(dt) {
@@ -2120,12 +2213,15 @@ function init() {
   }
 
   // ---------- Raccoglibili nel prato + minimappa ----------
-  // Munizioni, vita e combustibile sparsi nel prato infinito:
-  // un gruppo ne resta sempre intorno alla lumaca (quelli troppo
-  // lontani si riciclano in una nuova posizione, come il terreno),
-  // altri cadono ogni tanto dalle formiche uccise e dopo un po
-  // spariscono. Sulla minimappa ogni tipo ha il suo colore e la
-  // sua forma; "scudo" e gia previsto nel registro per il futuro.
+  // Pochi, radi e ben distanziati, mai a mucchi: compaiono solo
+  // per cio che manca davvero (niente munizioni per un'arma gia
+  // al pieno, niente vita a vita piena, niente combustibile se
+  // la tanica e piena) e si diradano appena arrivi al pieno.
+  // Con tutto pieno nel prato non c'e quasi niente. Quelli
+  // troppo lontani si riciclano lontano e distanziati dagli
+  // altri; raramente uno cade da una formica uccisa.
+  // Sulla minimappa ogni tipo ha il suo colore e la sua forma;
+  // "scudo" e gia previsto nel registro per il futuro.
   var PICKUP_TYPES = {
     ammo9:  { color: 0xf2c14e, css: "#f2c14e", shape: "dot" },
     fucile: { color: 0xe08a3c, css: "#e08a3c", shape: "dot" },
@@ -2133,7 +2229,8 @@ function init() {
     vita:   { color: 0x7ee06b, css: "#7ee06b", shape: "cross" },
     scudo:  { color: 0x59d7ff, css: "#59d7ff", shape: "hex" } // futuro
   };
-  var PICKUP_AMBIENT = 13; // sempre presenti intorno alla lumaca
+  var PICKUP_MAX_AMBIENT = 5; // tetto massimo, e solo se manca qualcosa
+  var PICKUP_MIN_GAP = 7.5;   // distanza minima tra raccoglibili
   var pickups = [];
   function stdMat(color, rough, metal, emissive, ei) {
     return new THREE.MeshStandardMaterial({
@@ -2223,7 +2320,7 @@ function init() {
     return g;
   }
   (function buildPickupPool() {
-    for (var i = 0; i < 22; i++) {
+    for (var i = 0; i < 12; i++) {
       var group = new THREE.Group();
       var holder = new THREE.Group();
       group.add(holder);
@@ -2250,13 +2347,16 @@ function init() {
       pickups.push({
         group: group, holder: holder, glow: glow, ring: ring,
         models: {}, type: null, x: 0, z: 0, active: false,
-        ambient: false, life: 0, phase: Math.random() * Math.PI * 2
+        ambient: false, life: 0, phase: Math.random() * Math.PI * 2,
+        leaving: false, shrink: 1
       });
     }
   })();
   function assignPickup(slot, type, x, z, ambient, life) {
     slot.type = type; slot.x = x; slot.z = z;
     slot.active = true; slot.ambient = ambient; slot.life = life || 0;
+    slot.leaving = false; slot.shrink = 1;
+    slot.group.scale.setScalar(1);
     if (!slot.models[type]) slot.models[type] = makePickupModel(type);
     while (slot.holder.children.length) slot.holder.remove(slot.holder.children[0]);
     slot.holder.add(slot.models[type]);
@@ -2265,47 +2365,106 @@ function init() {
     slot.group.position.set(x, 0.32, z);
     slot.group.visible = true;
   }
-  // Tipo a sorte, pesato su cio che manca di piu
+  // Quanto manca di ogni tipo, 0 = pieno (non deve comparire
+  // niente), 1 = vuoto. La vita raccoglibile cura solo la lumaca.
+  function pickupNeed(type) {
+    if (type === "ammo9") return 1 - ammo["9mm"] / AMMO_MAX["9mm"];
+    if (type === "fucile") return 1 - ammo.fucile / AMMO_MAX.fucile;
+    if (type === "fuel") return 1 - ammo.fuoco / AMMO_MAX.fuoco;
+    if (type === "vita") return 1 - (typeof hp === "number" ? hp : 100) / 100;
+    return 0;
+  }
+  // Quanti raccoglibili ambientali servono adesso: zero se e
+  // tutto pieno, pochi se manca poco, fino a cinque se manca
+  // tutto. Mai mucchi ripetuti in giro.
+  function desiredAmbient() {
+    var total = 0;
+    ["ammo9", "fucile", "fuel", "vita"].forEach(function (type) {
+      var need = pickupNeed(type);
+      if (need > 0.001) total += 0.6 + need * 1.6;
+    });
+    return Math.min(PICKUP_MAX_AMBIENT, Math.round(total));
+  }
+  // Tipo a sorte solo tra quelli che mancano, pesato sull'urgenza,
+  // mai piu di due dello stesso tipo in giro (niente ripetuti)
   function pickPickupType() {
-    var w = [
-      ["ammo9", 30 + (ammo["9mm"] < 24 ? 22 : 0)],
-      ["fucile", 20 + (ammo.fucile < 8 ? 18 : 0)],
-      ["fuel", 20 + (ammo.fuoco < 40 ? 20 : 0)],
-      ["vita", 20 + (hp < 55 ? 30 : 0)]
-    ];
-    var tot = 0, i;
-    for (i = 0; i < w.length; i++) tot += w[i][1];
+    var w = [], tot = 0;
+    ["ammo9", "fucile", "fuel", "vita"].forEach(function (type) {
+      var need = pickupNeed(type);
+      if (need <= 0.001) return; // pieno: non compare
+      var same = 0;
+      for (var i = 0; i < pickups.length; i++) {
+        if (pickups[i].active && !pickups[i].leaving &&
+            pickups[i].type === type) same++;
+      }
+      if (same >= 2) return;
+      var weight = 0.25 + need * need * 2;
+      w.push([type, weight]);
+      tot += weight;
+    });
+    if (!w.length) return null;
     var r = Math.random() * tot;
-    for (i = 0; i < w.length; i++) { r -= w[i][1]; if (r <= 0) return w[i][0]; }
-    return "ammo9";
+    for (var i = 0; i < w.length; i++) {
+      r -= w[i][1];
+      if (r <= 0) return w[i][0];
+    }
+    return w[w.length - 1][0];
   }
   function ambientPos(sx, sz, minR, maxR) {
-    // meta delle volte davanti alla lumaca, dove sta andando
+    // Lontano dalla lumaca e ben distanziato dagli altri
+    // raccoglibili: distribuzione naturale e rada, mai raggruppata.
     var baseYaw = typeof lookYaw === "number" ? lookYaw : 0;
-    var a = Math.random() < 0.55
-      ? baseYaw + (Math.random() - 0.5) * 3.4
-      : Math.random() * Math.PI * 2;
-    var r = minR + Math.random() * (maxR - minR);
-    return [sx + Math.sin(a) * r, sz - Math.cos(a) * r];
+    var best = null, bestGap = -1;
+    for (var tries = 0; tries < 16; tries++) {
+      var a = Math.random() < 0.55
+        ? baseYaw + (Math.random() - 0.5) * 3.4
+        : Math.random() * Math.PI * 2;
+      var r = minR + Math.random() * (maxR - minR);
+      var x = sx + Math.sin(a) * r, z = sz - Math.cos(a) * r;
+      var gap = 1e9;
+      for (var i = 0; i < pickups.length; i++) {
+        var s = pickups[i];
+        if (!s.active || s.leaving) continue;
+        gap = Math.min(gap, Math.hypot(s.x - x, s.z - z));
+      }
+      if (gap >= PICKUP_MIN_GAP) return [x, z];
+      if (gap > bestGap) { bestGap = gap; best = [x, z]; }
+    }
+    return best;
   }
+  var pickupSpawnTimer = 0;
   function resetPickups() {
-    pickups.forEach(function (s) { s.active = false; s.group.visible = false; });
-    // i primi quattro davanti a lei, il resto sparso intorno
-    var first = [["ammo9", 2.0, -4.2], ["vita", -2.8, -5.6],
-                 ["fuel", 3.6, -7.6], ["fucile", -4.4, -9.2]];
-    var idx = 0;
-    first.forEach(function (f) { assignPickup(pickups[idx++], f[0], f[1], f[2], true); });
-    while (idx < PICKUP_AMBIENT) {
-      var p = ambientPos(0, 0, 5, 14);
-      assignPickup(pickups[idx++], pickPickupType(), p[0], p[1], true);
+    pickups.forEach(function (s) {
+      s.active = false; s.leaving = false; s.group.visible = false;
+    });
+    pickupSpawnTimer = 3;
+    // All'inizio solo cio che manca davvero, lontano e distanziato:
+    // con tutto pieno non compare quasi niente.
+    var want = Math.min(3, desiredAmbient());
+    for (var idx = 0; idx < want; idx++) {
+      var type = pickPickupType();
+      if (!type) break;
+      var p = ambientPos(0, 0, 11, 17);
+      assignPickup(pickups[idx], type, p[0], p[1], true);
     }
   }
   resetPickups();
-  // Caduta da una formica uccisa: resta un po, poi sparisce
+  // Caduta rara da una formica uccisa: solo se serve qualcosa,
+  // mai in mucchio con altri raccoglibili vicini.
   function spawnDrop(x, z) {
+    var type = pickPickupType();
+    if (!type) return;
+    var drops = 0;
     for (var i = 0; i < pickups.length; i++) {
-      if (!pickups[i].active) {
-        assignPickup(pickups[i], pickPickupType(), x, z, false, 42);
+      var s = pickups[i];
+      if (!s.active) continue;
+      if (!s.ambient) drops++;
+      if (Math.hypot(s.x - x, s.z - z) < 4) return; // niente mucchi
+    }
+    if (drops >= 2) return;
+    for (var j = 0; j < pickups.length; j++) {
+      if (!pickups[j].active) {
+        assignPickup(pickups[j], type, x, z, false, 42);
         return;
       }
     }
@@ -2338,28 +2497,47 @@ function init() {
     burst(_v3, PICKUP_TYPES[type].color, 18, 1.5, 2.1);
     pickupSound();
     showToast(msg);
-    if (slot.ambient) {
-      var p = ambientPos(sx, sz, 8, 15);
-      assignPickup(slot, pickPickupType(), p[0], p[1], true);
-    } else {
-      slot.active = false; slot.group.visible = false;
-    }
+    // Niente ricomparsa immediata: se serve ancora qualcosa, un
+    // nuovo raccoglibile arrivera lontano, col suo tempo.
+    slot.active = false; slot.group.visible = false;
   }
   function updatePickups(dt, t, sx, sz) {
+    var desired = desiredAmbient();
     var ambientActive = 0;
+    var farthest = null, farthestDist = -1;
     for (var i = 0; i < pickups.length; i++) {
       var s = pickups[i];
       if (!s.active) continue;
-      if (s.ambient) ambientActive++;
       var dx = s.x - sx, dz = s.z - sz;
       var dist = Math.hypot(dx, dz);
-      if (s.ambient && dist > 24) {
-        // troppo indietro: ricicla in una nuova posizione intorno
-        var p = ambientPos(sx, sz, 8, 15);
-        assignPickup(s, pickPickupType(), p[0], p[1], true);
+      // Arrivato al pieno di quel tipo: si dirada e sparisce
+      // (rimpicciolendo piano, niente pop), finche sei pieno
+      // non ricompare.
+      if (!s.leaving && !canCollect(s.type)) s.leaving = true;
+      if (s.ambient && !s.leaving && dist > 26) {
+        // troppo indietro: ricicla lontano e distanziato, o via
+        // se nel frattempo non serve piu.
+        var type = pickPickupType();
+        if (type) {
+          var p = ambientPos(sx, sz, 10, 17);
+          assignPickup(s, type, p[0], p[1], true);
+        } else {
+          s.leaving = true;
+        }
         continue;
       }
-      if (!s.ambient) {
+      if (s.leaving) {
+        s.shrink -= dt * 1.8;
+        if (s.shrink <= 0) {
+          s.active = false; s.leaving = false; s.group.visible = false;
+          continue;
+        }
+        s.group.scale.setScalar(Math.max(0.001, s.shrink));
+      } else if (s.ambient) {
+        ambientActive++;
+        if (dist > farthestDist) { farthestDist = dist; farthest = s; }
+      }
+      if (!s.ambient && !s.leaving) {
         s.life -= dt;
         if (s.life <= 0) { s.active = false; s.group.visible = false; continue; }
       }
@@ -2372,17 +2550,27 @@ function init() {
       s.ring.scale.setScalar(1 + pulse * 0.22);
       s.ring.material.opacity = (0.3 + pulse * 0.3) * blink;
       s.glow.material.opacity = (0.22 + pulse * 0.16) * blink;
-      if (!gameOver && dist < 0.88 && canCollect(s.type)) {
+      if (!gameOver && !s.leaving && dist < 0.88 && canCollect(s.type)) {
         collectPickup(s, sx, sz);
       }
     }
-    // se qualche caduta ha occupato gli slot, tieni il numero
-    if (ambientActive < PICKUP_AMBIENT) {
-      for (var j = 0; j < pickups.length; j++) {
-        if (!pickups[j].active) {
-          var q = ambientPos(sx, sz, 8, 15);
-          assignPickup(pickups[j], pickPickupType(), q[0], q[1], true);
-          break;
+    // Troppi rispetto a cio che manca: via il piu lontano, uno
+    // alla volta. Pochi: ne arriva uno nuovo lontano, ogni tanto.
+    if (ambientActive > desired && farthest) {
+      farthest.leaving = true;
+    } else if (ambientActive < desired) {
+      pickupSpawnTimer -= dt;
+      if (pickupSpawnTimer <= 0) {
+        pickupSpawnTimer = 2.5;
+        var newType = pickPickupType();
+        if (newType) {
+          for (var j = 0; j < pickups.length; j++) {
+            if (!pickups[j].active) {
+              var q = ambientPos(sx, sz, 10, 17);
+              assignPickup(pickups[j], newType, q[0], q[1], true);
+              break;
+            }
+          }
         }
       }
     }
@@ -2461,9 +2649,9 @@ function init() {
       ctx.fillStyle = "rgba(40,20,8,0.9)";
       ctx.beginPath(); ctx.arc(cpx, cpy, 2.2, 0, Math.PI * 2); ctx.fill();
     }
-    // raccoglibili: colore e forma per tipo, bordo se fuori portata
+    // raccoglibili: pochi punti, colore e forma per tipo
     pickups.forEach(function (s) {
-      if (!s.active) return;
+      if (!s.active || s.leaving) return;
       var def = PICKUP_TYPES[s.type];
       var p = toMap(s.x, s.z);
       var px = p[0], py = p[1], far = p[2] > MAP_RANGE;
@@ -3276,7 +3464,7 @@ function init() {
   var laserOnU = { value: 0 };
   var firePosU = { value: new THREE.Vector3() };
   var fireOnU = { value: 0 };
-  var moonDirU = { value: new THREE.Vector3(-4, 5.5, -12).normalize() };
+  var moonDirU = { value: lightDirVec }; // sole di giorno, luna di notte
 
   // Pioggia: segmenti sottili inclinati, caduta veloce, alfa bassa
   // vicino alla camera (non copre la vista) e ai bordi del volume.
@@ -3303,12 +3491,14 @@ function init() {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: {
         uTime: windUniform, uCenter: rainCenterU, uFlash: flashU,
+        uRainAmt: rainAmtU, uWind: windAmpU, uDay: dayU,
         uLaserA: laserAU, uLaserB: laserBU, uLaserOn: laserOnU,
         uFirePos: firePosU, uFireOn: fireOnU
       },
       vertexShader:
         "attribute float aSeed; attribute float aTip;" +
         "uniform float uTime; uniform vec3 uCenter; uniform float uFlash;" +
+        "uniform float uRainAmt; uniform float uWind; uniform float uDay;" +
         "uniform vec3 uLaserA; uniform vec3 uLaserB; uniform float uLaserOn;" +
         "uniform vec3 uFirePos; uniform float uFireOn;" +
         "varying vec3 vCol; varying float vAlpha;" +
@@ -3322,17 +3512,20 @@ function init() {
         // ancorate al mondo: si riavvolgono intorno alla lumaca
         " p.x = uCenter.x + mod(p.x - uCenter.x + 7.5, 15.0) - 7.5;" +
         " p.z = uCenter.z + mod(p.z - uCenter.z + 7.5, 15.0) - 7.5;" +
-        " p.x += p.y * 0.045; p.z += p.y * 0.014;" + // deriva del vento
+        // deriva e inclinazione secondo il vento del meteo
+        " p.x += p.y * (0.015 + uWind * 0.085); p.z += p.y * 0.014;" +
         " float len = 0.14 + aSeed * 0.18;" +
-        " p += vec3(0.16, 1.0, 0.05) * (len * aTip);" + // scia inclinata
+        " p += vec3(0.04 + uWind * 0.20, 1.0, 0.05) * (len * aTip);" +
         " float dCam = distance(p, cameraPosition);" +
         " float dCtr = distance(p.xz, uCenter.xz);" +
         " float alpha = smoothstep(0.55, 1.6, dCam) * (1.0 - smoothstep(5.2, 7.4, dCtr));" +
         " alpha *= 0.18 + aSeed * 0.24;" +
-        " vec3 col = vec3(0.58, 0.68, 0.84);" + // luce lunare velata
-        // chiarore intorno alla lumaca (hero light)
-        " float hero = exp(-dCtr * dCtr * 0.10) * exp(-p.y * 0.55);" +
-        " col += vec3(0.30, 0.38, 0.55) * hero; alpha += hero * 0.05;" +
+        // quantita: pioggia leggera = poche gocce tenui, temporale = fitta
+        " alpha *= step(aSeed, 0.12 + uRainAmt * 0.88) * (0.30 + 0.70 * uRainAmt);" +
+        " vec3 col = mix(vec3(0.58, 0.68, 0.84), vec3(0.72, 0.78, 0.86), uDay);" +
+        // chiarore intorno alla lumaca (hero light, solo di notte)
+        " float hero = exp(-dCtr * dCtr * 0.10) * exp(-p.y * 0.55) * (1.0 - uDay * 0.75);" +
+        " col += vec3(0.30, 0.38, 0.55) * hero; alpha += hero * 0.05 * uRainAmt;" +
         // gocce accese dal fascio laser
         " float dl = segDist(p, uLaserA, uLaserB);" +
         " float lg = uLaserOn * exp(-dl * dl * 2.6);" +
@@ -3373,7 +3566,9 @@ function init() {
       transparent: true, depthWrite: false,
       uniforms: {
         uTime: windUniform, uCenter: rainCenterU, uFlash: flashU,
-        uMoonDir: moonDirU, uLaserPos: laserBU, uLaserOn: laserOnU,
+        uMoonDir: moonDirU, uGlintCol: glintColU, uSkyRef: skyRefU,
+        uWet: wetU, uRainAmt: rainAmtU,
+        uLaserPos: laserBU, uLaserOn: laserOnU,
         uFirePos: firePosU, uFireOn: fireOnU
       },
       vertexShader:
@@ -3385,7 +3580,9 @@ function init() {
         " gl_Position = projectionMatrix * viewMatrix * wp; }",
       fragmentShader:
         "uniform float uTime; uniform vec3 uCenter; uniform float uFlash;" +
-        "uniform vec3 uMoonDir; uniform vec3 uLaserPos; uniform float uLaserOn;" +
+        "uniform vec3 uMoonDir; uniform vec3 uGlintCol; uniform vec3 uSkyRef;" +
+        "uniform float uWet; uniform float uRainAmt;" +
+        "uniform vec3 uLaserPos; uniform float uLaserOn;" +
         "uniform vec3 uFirePos; uniform float uFireOn;" +
         "varying vec2 vLocal; varying vec3 vWp; varying float vSeed;" +
         "float phash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }" +
@@ -3395,9 +3592,11 @@ function init() {
         "void main(){" +
         " float r = length(vLocal);" +
         " vec2 dir = r > 0.001 ? vLocal / r : vec2(1.0, 0.0);" +
-        // bordo naturale irregolare, diverso per pozzanghera
-        " float edge = 0.80 + 0.20 * pnoise(dir * 1.6 + vSeed * 23.0)" +
-        "   + 0.07 * pnoise(dir * 4.2 - vSeed * 11.0);" +
+        // bordo naturale irregolare, diverso per pozzanghera;
+        // si allarga con la pioggia e si ritira asciugandosi al sole
+        " float edge = (0.80 + 0.20 * pnoise(dir * 1.6 + vSeed * 23.0)" +
+        "   + 0.07 * pnoise(dir * 4.2 - vSeed * 11.0))" +
+        "   * (0.45 + 0.55 * smoothstep(0.05, 0.85, uWet));" +
         " float body = 1.0 - smoothstep(edge - 0.30, edge, r);" +
         " if (body <= 0.003) discard;" +
         // increspature: anelli che si allargano dove cadono le gocce
@@ -3419,18 +3618,18 @@ function init() {
         " }" +
         " vec2 micro = vec2(pnoise(vWp.xz * 13.0 + uTime * 0.55)," +
         "                   pnoise(vWp.xz * 13.0 - uTime * 0.48 + 40.0)) - 0.5;" +
-        " vec3 n = normalize(vec3(grad.x * 0.045 + micro.x * 0.02, 1.0," +
-        "                         grad.y * 0.045 + micro.y * 0.02));" +
+        " ringSum *= uRainAmt;" + // anelli solo mentre piove
+        " vec3 n = normalize(vec3(grad.x * 0.045 * uRainAmt + micro.x * 0.02, 1.0," +
+        "                         grad.y * 0.045 * uRainAmt + micro.y * 0.02));" +
         " vec3 V = normalize(cameraPosition - vWp);" +
         " float fres = 0.05 + 0.95 * pow(1.0 - max(V.y, 0.0), 4.0);" +
-        // specchio del cielo notturno nuvoloso
-        " vec3 skyRef = mix(vec3(0.004, 0.008, 0.014), vec3(0.020, 0.032, 0.052), fres);" +
-        " vec3 col = skyRef;" +
-        // riflesso della luna: glint stretto + alone largo, tremola
+        // specchio del cielo dell'ora: notte blu, alba rosa, giorno azzurro
+        " vec3 col = uSkyRef * (0.22 + 0.78 * fres);" +
+        // riflesso di sole/luna: glint stretto + alone largo, tremola
         // con le increspature
         " vec3 R = reflect(-V, n);" +
         " float md = max(dot(R, uMoonDir), 0.0);" +
-        " col += vec3(0.80, 0.88, 1.0) * (pow(md, 320.0) * 0.85 + pow(md, 40.0) * 0.045);" +
+        " col += uGlintCol * (pow(md, 320.0) * 0.85 + pow(md, 40.0) * 0.045);" +
         // riflesso del laser sul punto colpito
         " vec3 Ll = normalize(uLaserPos - vWp);" +
         " vec3 Hl = normalize(Ll + V);" +
@@ -3450,7 +3649,8 @@ function init() {
         " col = mix(col, vec3(0.020, 0.026, 0.018), rim * 0.55);" +
         " float dCtr = distance(vWp.xz, uCenter.xz);" +
         " float fade = 1.0 - smoothstep(11.5, 15.5, dCtr);" +
-        " float alpha = body * fade * 0.86;" +
+        // asciutta col sole: svanisce del tutto
+        " float alpha = body * fade * 0.86 * smoothstep(0.04, 0.30, uWet);" +
         " gl_FragColor = vec4(col, alpha); }"
     });
     puddleMesh = new THREE.InstancedMesh(geo, mat, PUD_GRID * PUD_GRID);
@@ -3483,12 +3683,89 @@ function init() {
   }
   layoutPuddles(0, 0);
 
-  // Fulmini lontani: primo dopo qualche secondo, poi ogni tanto
-  // (mai frequenti), a impulsi multipli come quelli veri. Il lampo
-  // illumina cielo, prato e pozzanghere; tuono lontano e basso,
-  // solo se l'audio e gia partito col primo tocco.
+  // ---------- Sistema completo di tempo e meteo ----------
+  // Ciclo giorno/notte continuo: 24 ore di gioco in 12 minuti
+  // reali (1 ora = 30 s). Alba, mattina, mezzogiorno, pomeriggio,
+  // tramonto, crepuscolo, notte: sole e luna si muovono, luce e
+  // colori cambiano gradualmente. Il meteo cambia da solo con
+  // transizioni morbide di una quindicina di secondi: sereno,
+  // nuvoloso, pioggia leggera, temporale con fulmini e tuoni,
+  // nebbia; vento a raffiche che piega l'erba, pozzanghere che si
+  // formano con la pioggia e si asciugano col sole, arcobaleno
+  // quando spiove col sole fuori. La camera resta bassa senza
+  // orizzonte: il cielo si percepisce dalla luce sul prato e dai
+  // riflessi. Partenza come sempre: notte di pioggia prima
+  // dell'alba, poi il cielo si apre e sorge il sole.
+  // Formiche piu attive di giorno, piu lente di notte.
+  var DAY_LEN = 720; // secondi reali per un giorno intero
+  var clockHour = 5.05; // prima dell'alba
+  var WEATHERS = {
+    sereno:    { cloud: 0.12, rain: 0,    fog: 0,    wind: 0.35, storm: 0 },
+    nuvoloso:  { cloud: 0.78, rain: 0,    fog: 0.10, wind: 0.55, storm: 0 },
+    pioggia:   { cloud: 0.92, rain: 0.55, fog: 0.28, wind: 0.70, storm: 0 },
+    temporale: { cloud: 1.0,  rain: 1.0,  fog: 0.38, wind: 1.30, storm: 1 },
+    nebbia:    { cloud: 0.55, rain: 0,    fog: 1.0,  wind: 0.15, storm: 0 }
+  };
+  var weatherName = "pioggia";
+  var wx = { cloud: 0.92, rain: 0.55, fog: 0.28, wind: 0.70, storm: 0 };
+  var wxTimer = 52; // poi il cielo si apre all'alba
+  var wxFirst = true;
+  var wetness = 1; // terreno fradicio, pozzanghere piene
+  var rainbowAmt = 0, wasRaining = true;
+  // Prova rapida da URL: ?ora=13&meteo=sereno (il meteo resta fermo)
+  try {
+    var qs = new URLSearchParams(location.search);
+    var qOra = parseFloat(qs.get("ora"));
+    if (isFinite(qOra)) clockHour = ((qOra % 24) + 24) % 24;
+    var qMeteo = qs.get("meteo");
+    if (qMeteo && WEATHERS[qMeteo]) {
+      weatherName = qMeteo;
+      var qw = WEATHERS[qMeteo];
+      wx = { cloud: qw.cloud, rain: qw.rain, fog: qw.fog, wind: qw.wind, storm: qw.storm };
+      wetness = qw.rain > 0 ? 1 : 0.3;
+      wxTimer = 1e9;
+      wxFirst = false;
+    }
+  } catch (e) { /* ok */ }
+  function pickWeather() {
+    if (wxFirst) { wxFirst = false; return "nuvoloso"; } // apertura all'alba
+    var foggyHours = (clockHour > 4.5 && clockHour < 8.5) ||
+      (clockHour > 17.5 && clockHour < 21.5) || clockHour < 4.5;
+    var pool = [
+      ["sereno", 3], ["nuvoloso", 3], ["pioggia", 2.2],
+      ["temporale", 1.1], ["nebbia", foggyHours ? 1.7 : 0.5]
+    ];
+    var tot = 0, i;
+    for (i = 0; i < pool.length; i++) {
+      if (pool[i][0] !== weatherName) tot += pool[i][1];
+    }
+    var r = Math.random() * tot;
+    for (i = 0; i < pool.length; i++) {
+      if (pool[i][0] === weatherName) continue;
+      r -= pool[i][1];
+      if (r <= 0) return pool[i][0];
+    }
+    return "nuvoloso";
+  }
+  var _sunDir = new THREE.Vector3(0, -1, 0);
+  var _moonDir = new THREE.Vector3(-0.41, 0.4, -0.84);
+  var _lightDir = new THREE.Vector3();
+  var _cTmp = new THREE.Color(), _cTmp2 = new THREE.Color();
+  function palColor(out, night, day, dusk, dayF, duskF) {
+    out.setHex(night).lerp(_cTmp.setHex(day), dayF);
+    if (duskF > 0.003) out.lerp(_cTmp.setHex(dusk), Math.min(1, duskF));
+    return out;
+  }
+  function smooth01(x) {
+    x = Math.max(0, Math.min(1, x));
+    return x * x * (3 - 2 * x);
+  }
+
+  // Fulmini: solo in temporale, a impulsi multipli come quelli
+  // veri. Il lampo illumina cielo, prato e pozzanghere; tuono
+  // lontano e basso, solo se l'audio e gia partito col primo tocco.
   var flashNow = 0;
-  var nextStrike = 5.5 + Math.random() * 3;
+  var nextStrike = 4 + Math.random() * 3;
   var strikeT = -1, strikePulses = [];
   var thunderAt = -1;
   var fogBase = new THREE.Color(0x101a1e);
@@ -3539,8 +3816,143 @@ function init() {
     slimeLaserOnU.value = laserOnU.value;
     slimeFirePosU.value.copy(firePosU.value);
     slimeFireOnU.value = fireOnU.value;
-    // fulmini
-    if (strikeT < 0) {
+
+    // ----- orologio e macchina del meteo -----
+    clockHour = (clockHour + dt * 24 / DAY_LEN) % 24;
+    wxTimer -= dt;
+    if (wxTimer <= 0) {
+      weatherName = pickWeather();
+      wxTimer = 55 + Math.random() * 60;
+    }
+    var target = WEATHERS[weatherName];
+    var wk = 1 - Math.exp(-dt / 6); // transizione morbida ~15 s
+    wx.cloud += (target.cloud - wx.cloud) * wk;
+    wx.rain += (target.rain - wx.rain) * wk;
+    wx.fog += (target.fog - wx.fog) * wk;
+    wx.wind += (target.wind - wx.wind) * wk;
+    wx.storm += (target.storm - wx.storm) * wk;
+
+    // sole: sorge ~6:06 a est, culmina a sud, tramonta ~18:30
+    var ph = (clockHour - 6.1) / 12.4 * Math.PI;
+    _sunDir.set(-Math.cos(ph) * 0.82, Math.sin(ph) * 0.98,
+      -0.42 - 0.18 * Math.cos(ph)).normalize();
+    // luna: ciclo opposto, sorge la sera e tramonta al mattino
+    var pm = ((clockHour - 18.4 + 24) % 24) / 12.2 * Math.PI;
+    _moonDir.set(Math.cos(pm) * 0.38, Math.sin(pm) * 0.72 + 0.06,
+      -0.80 + 0.22 * Math.sin(pm)).normalize();
+    var sunY = _sunDir.y;
+    var dayF = smooth01((sunY + 0.045) / 0.20); // 0 notte, 1 giorno
+    var duskF = Math.exp(-Math.pow(sunY / 0.13, 2)) *
+      smooth01((sunY + 0.17) / 0.10); // banda calda di alba/tramonto
+    dayFactor = dayF;
+    antSpeedF = 0.84 + 0.34 * dayF;
+
+    // terreno bagnato: la pioggia lo carica, sole e vento asciugano
+    wetness += (wx.rain * 0.045 -
+      (0.0025 + 0.016 * dayF * (1 - wx.cloud * 0.7) + 0.004 * wx.wind)) * dt;
+    wetness = Math.max(0, Math.min(1, wetness));
+    // arcobaleno: spiove col sole fuori e cielo che si apre
+    if (wasRaining && wx.rain < 0.18 && sunY > 0.06 && wx.cloud < 0.78) {
+      rainbowAmt = 1;
+    }
+    if (wx.rain > 0.35) wasRaining = true;
+    else if (wx.rain < 0.18) wasRaining = false;
+    rainbowAmt = Math.max(0, rainbowAmt - dt / 45 *
+      (wx.cloud > 0.85 || sunY < 0.02 ? 4 : 1));
+
+    // ----- luce principale: sole di giorno, luna di notte -----
+    var cloudDim = 1 - 0.62 * wx.cloud;
+    // sole basso di alba/tramonto: luce radente calda e forte,
+    // non un crepuscolo spento
+    var sunInt = 3.8 * Math.max(Math.max(0, Math.min(1, sunY * 1.9)),
+        duskF * 0.55) *
+      cloudDim * (1 - 0.20 * wx.rain) * (1 - 0.35 * wx.fog);
+    var moonInt = 1.85 * (1 - 0.55 * wx.cloud) *
+      Math.max(0.15, Math.min(1, _moonDir.y * 2.5 + 0.25));
+    _lightDir.copy(_sunDir);
+    if (_lightDir.y < 0.18) _lightDir.y = 0.18; // ombre lunghe ma sane
+    _lightDir.normalize();
+    lightDirVec.copy(_moonDir).lerp(_lightDir, dayF).normalize();
+    if (lightDirVec.y < 0.10) lightDirVec.y = 0.10;
+    lightDirVec.normalize();
+    sun.color.setHex(0xa8bfe0).lerp(
+      _cTmp.setHex(0xff9448).lerp(_cTmp2.setHex(0xfff2dd),
+        Math.max(0, Math.min(1, sunY * 2.2))), dayF);
+    var sunBaseInt = moonInt + (sunInt - moonInt) * dayF;
+    // cielo diffuso e rimbalzo dal prato
+    palColor(hemi.color, 0x3a4c72, 0xbcd8f5, 0x8a7a9e, dayF, duskF * 0.7);
+    palColor(hemi.groundColor, 0x24382a, 0x4a6b3a, 0x4a3a30, dayF, duskF * 0.7);
+    var hemiBaseInt = (1.05 + (1.25 - 1.05) * dayF) * (1 - 0.10 * wx.cloud) +
+      duskF * 0.70 + wx.fog * 0.32 * dayF; // cielo diffuso in nebbia/alba
+    palColor(fill.color, 0x46587e, 0x9db8d8, 0xb08a7a, dayF, duskF * 0.6);
+    fill.intensity = 0.55 - 0.08 * dayF + duskF * 0.25;
+    heroBase = 1.7 + (0.22 - 1.7) * dayF + duskF * 0.55 + wx.fog * 0.3;
+    palColor(heroLight.color, 0x8fa5cf, 0xfff0d8, 0xffc9a0, dayF, duskF * 0.6);
+
+    // ----- cielo, nebbia, esposizione -----
+    var skyU = sky.material.uniforms;
+    palColor(skyU.top.value, 0x050a1c, 0x2563c4, 0x3a3a6e, dayF, duskF * 0.55);
+    palColor(skyU.mid.value, 0x12203c, 0x6fa8dc, 0x9e6a8c, dayF, duskF * 0.75);
+    palColor(skyU.horizon.value, 0x1a2836, 0xcfe4f2, 0xff9a4d, dayF, duskF);
+    skyU.sunCol.value.setHex(0xff9448).lerp(_cTmp.setHex(0xfff2dd),
+      Math.max(0, Math.min(1, sunY * 2.2)));
+    palColor(skyU.cloudCol.value, 0x0d1420, 0xd7dee8, 0xc98a7a, dayF, duskF * 0.8);
+    skyU.cloudCol.value.multiplyScalar(1 - 0.42 * wx.cloud - 0.18 * wx.rain);
+    palColor(fogBase, 0x101a1e, 0xa9c6bd, 0x8a6a72, dayF, duskF * 0.8);
+    fogBase.lerp(_cTmp.setHex(dayF > 0.5 ? 0x8d9aa2 : 0x1c262e),
+      Math.min(0.75, wx.cloud * 0.45 + wx.rain * 0.25 + wx.fog * 0.4));
+    scene.fog.near = (6.5 + (15 - 6.5) * dayF) * (1 - wx.fog * 0.72) *
+      (1 - 0.30 * wx.rain);
+    scene.fog.far = (40 + (58 - 40) * dayF) * (1 - wx.fog * 0.68) *
+      (1 - 0.25 * wx.rain);
+    var exposureBase = 1.36 + (1.12 - 1.36) * dayF + 0.05 * wx.cloud +
+      duskF * 0.20;
+    // ambiente di riflessione: scambio all'alba/tramonto
+    var wantDayEnv = dayF > 0.5;
+    if (envDayTex && envNightTex && wantDayEnv !== envIsDay) {
+      envIsDay = wantDayEnv;
+      scene.environment = envIsDay ? envDayTex : envNightTex;
+    }
+    if ("environmentIntensity" in scene) {
+      scene.environmentIntensity = 0.5 + 0.4 * dayF;
+    }
+    // foschia bassa: fitta in nebbia e all'alba, via col sole
+    var mistAmt = 0.35 + wx.fog * 3.2 + duskF * 0.9 + wx.rain * 0.5;
+    mistAmt *= 1 - dayF * 0.55 * (1 - wx.fog);
+    for (var mi = 0; mi < mistMats.length; mi++) {
+      mistMats[mi].mat.opacity = mistMats[mi].base * mistAmt;
+      palColor(mistMats[mi].mat.color, 0x5d6f88, 0xd8e4ec, 0xe8c4a8,
+        dayF, duskF * 0.7);
+    }
+    if (tuftMatRef) {
+      tuftMatRef.emissiveIntensity = 0.22 * (1 - dayF * 0.8);
+      tuftMatRef.color.setHex(0x55634c).lerp(_cTmp.setHex(0x86a06e), dayF);
+    }
+
+    // ----- uniform condivisi per gli shader -----
+    dayU.value = dayF;
+    wetU.value = wetness;
+    rainAmtU.value = wx.rain;
+    cloudU.value = wx.cloud;
+    sunDirU.value.copy(_sunDir);
+    moonDirSkyU.value.copy(_moonDir);
+    rainbowU.value = rainbowAmt * Math.max(0, Math.min(1, sunY * 3)) *
+      (1 - wx.cloud * 0.6);
+    // vento a raffiche
+    windAmpU.value = Math.max(0.05, wx.wind *
+      (0.78 + 0.34 * Math.sin(t * 0.23) + 0.22 * Math.sin(t * 0.71 + 1.7)));
+    rainMesh.visible = wx.rain > 0.015;
+    // riflessi: glint di sole/luna e cielo specchiato in acqua e bava
+    glintColU.value.setRGB(0.80, 0.88, 1.0).multiplyScalar(0.95)
+      .lerp(_cTmp.copy(skyU.sunCol.value)
+        .multiplyScalar(0.3 + 1.9 * cloudDim), dayF);
+    skyRefU.value.setRGB(0.02, 0.032, 0.052)
+      .lerp(_cTmp.setRGB(0.30, 0.45, 0.62), dayF)
+      .lerp(_cTmp.setRGB(0.42, 0.26, 0.20), Math.min(1, duskF) * 0.7)
+      .multiplyScalar((1 - 0.5 * wx.cloud) * (1 - 0.35 * wx.fog));
+
+    // ----- fulmini, solo in temporale -----
+    if (strikeT < 0 && wx.storm > 0.45) {
       nextStrike -= dt;
       if (nextStrike <= 0) {
         strikeT = 0;
@@ -3569,19 +3981,19 @@ function init() {
       }
       if (strikeT > 1.1) {
         strikeT = -1;
-        nextStrike = 9 + Math.random() * 15; // ogni tanto, mai di continuo
+        nextStrike = 3.5 + Math.random() * 8;
       }
     }
     if (thunderAt > 0 && t >= thunderAt) { thunderAt = -1; thunder(); }
-    var f = flashNow * (reducedMotion ? 0.35 : 1);
+    var f = flashNow * (reducedMotion ? 0.35 : 1) * (1 - dayF * 0.45);
     flashU.value = f;
     flashLight.target.position.set(sx, 0, sz);
     flashLight.intensity = f * 1.35;
-    hemi.intensity = 1.05 + f * 0.55;
-    sun.intensity = 1.85 + f * 0.35;
-    renderer.toneMappingExposure = 1.36 + f * 0.05;
+    hemi.intensity = hemiBaseInt + f * 0.55;
+    sun.intensity = sunBaseInt + f * 0.35;
+    renderer.toneMappingExposure = exposureBase + f * 0.05;
     scene.fog.color.copy(fogBase).lerp(fogFlash, Math.min(1, f) * 0.55);
-    sky.material.uniforms.bot.value.copy(scene.fog.color);
+    skyU.bot.value.copy(scene.fog.color);
   }
 
   // ---------- Audio (piccoli effetti, parte al primo tocco) ----------
@@ -3637,7 +4049,7 @@ function init() {
   // riempiva tutta la meta alta dello schermo e si fondeva col
   // guscio in un unico ovale nero: niente erba, niente scena).
   var car = {
-    x: 0.65, z: -6.6, yaw: 0.14, speed: 0, steer: 0,
+    x: 4.8, z: -8.2, yaw: 0.5, speed: 0, steer: 0,
     driving: false, group: null, body: null,
     mixer: null, action: null, placeholder: null, mats: [],
     hp: 100, dead: false, deadT: 0, hurtFlash: 0,
@@ -3817,8 +4229,13 @@ function init() {
     try {
       roachMedalRenderer = new THREE.WebGLRenderer({ canvas: faceCanvas, alpha: true, antialias: true });
     } catch (e) { roachMedalRenderer = null; return; }
-    roachMedalRenderer.setPixelRatio(1);
-    roachMedalRenderer.setSize(96, 96, false);
+    // Risoluzione retina piena come il medaglione della lumaca
+    // (prima 96px a pixelRatio 1, ingranditi a ~357px reali su
+    // iPhone: modello tutto sgranato). Canvas mostrato a ~119px
+    // CSS, buffer 128 x dpr (max 3) = nitido, elitre e zampe
+    // leggibili. Costa poco: renderizza un frame ogni otto.
+    roachMedalRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+    roachMedalRenderer.setSize(128, 128, false);
     roachMedalRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     roachMedalRenderer.toneMappingExposure = 1.3;
     roachMedalScene = new THREE.Scene();
@@ -3838,6 +4255,17 @@ function init() {
           o.frustumCulled = false;
           if (o.material) {
             o.material = o.material.clone(); // indipendente dal prato
+            // Texture clonata per il solo medaglione (quella del
+            // prato resta com'e): anisotropia alta, cosi elitre e
+            // zampe in scorcio restano nitide nel ritratto.
+            ["map", "normalMap"].forEach(function (key) {
+              if (o.material[key]) {
+                o.material[key] = o.material[key].clone();
+                o.material[key].anisotropy = Math.min(8,
+                  roachMedalRenderer.capabilities.getMaxAnisotropy());
+                o.material[key].needsUpdate = true;
+              }
+            });
             o.material.roughness = 0.36;
             o.material.metalness = 0;
             o.material.metalnessMap = null;
@@ -3921,11 +4349,12 @@ function init() {
   // Dal bbox reale: le ali coprono dal pronoto (z modello 0,2)
   // alla coda (z -1,6); in coordinate gioco (scala 1,22, muso -Z)
   // il centro delle ali sta ~0,95 dietro l'origine dello
-  // scarafaggio, dorso a y=0,891*1,22=1,09. Piede della lumaca
-  // (scala 0,78) appoggiato a 0,97, affondato nella curva delle
-  // elitre: seduta a meta dorso, testa e antenne in avanti,
-  // guscio dietro, non sulla testa.
-  var SADDLE_Y = 0.99, SADDLE_BACK = 0.58;
+  // scarafaggio, dorso a y=0,891*1,22=1,09. Seduta un poco piu
+  // indietro e piu in basso: piede della lumaca (scala 0,78)
+  // aderente alla curva delle elitre, affondato appena nel
+  // profilo morbido, niente galleggiamento e niente
+  // compenetrazione. Testa e antenne in avanti, guscio dietro.
+  var SADDLE_Y = 0.96, SADDLE_BACK = 0.68;
   var rideScale = 1; // 1 a piedi, 0,78 in sella
   function saddlePos(out) {
     out.x = car.x - Math.sin(car.yaw) * SADDLE_BACK;
@@ -4112,7 +4541,7 @@ function init() {
     updateRoachHud();
   }
   function resetCar() {
-    car.x = 0.65; car.z = -6.6; car.yaw = 0.14; // vedi nascita sopra
+    car.x = 4.8; car.z = -8.2; car.yaw = 0.5; // lontano e di lato: vista libera
     car.shuffleT = 9; // resta fermo all'inizio: la vista resta libera
     car.speed = 0; car.steer = 0; car.driving = false;
     car.rideAnim = false; car.rideT = 0; camBlend = 0;
@@ -4874,7 +5303,8 @@ function init() {
           // passo da insetto: accelerazioni e micro-pause, mai scivolamento
           var surge = 0.72 + 0.28 * Math.sin(t * 1.7 + a.phase * 3.0)
                     + 0.14 * Math.sin(t * 4.3 + a.phase * 5.0);
-          var sp = a.speed * (dist < 2.2 ? 1.18 : 1) * Math.max(0.38, surge);
+          // di giorno piu attive, di notte piu lente
+          var sp = a.speed * antSpeedF * (dist < 2.2 ? 1.18 : 1) * Math.max(0.38, surge);
           a.curSpeed += (sp - a.curSpeed) * (1 - Math.exp(-dt * 7));
           a.x += Math.sin(a.heading) * a.curSpeed * dt;
           a.z += -Math.cos(a.heading) * a.curSpeed * dt;
@@ -5115,7 +5545,9 @@ function init() {
         camera.updateProjectionMatrix();
       }
 
-      sun.position.set(sx + MOON_OFFSET.x, MOON_OFFSET.y, sz + MOON_OFFSET.z);
+      // Luce principale dal sole o dalla luna secondo l'ora
+      sun.position.set(sx + lightDirVec.x * 20, lightDirVec.y * 20,
+        sz + lightDirVec.z * 20);
       sun.target.position.set(sx, 0, sz);
       fill.position.set(sx + 8, 6, sz + 10);
       var heroYaw = car.driving ? camYaw : modelYaw;
@@ -5124,13 +5556,14 @@ function init() {
         sz + Math.sin(heroYaw) * 1.7 + Math.cos(heroYaw) * 0.6);
       // Le antenne sono vicinissime alla camera: luce e materiale
       // tenuti bassi, restano scure e naturali ai bordi bassi invece
-      // di bastoni pallidi.
-      heroLight.intensity = car.driving ? 2.1 : 1.7;
+      // di bastoni pallidi. Di giorno la hero light si spegne quasi:
+      // la protagonista la illumina il sole.
+      heroLight.intensity = heroBase * (car.driving ? 1.24 : 1);
       snailMats.forEach(function (m) {
-        var dk = 0.56 + camBlend * 0.54;
+        var dk = (0.56 + camBlend * 0.54) * (1 + dayFactor * 0.30);
         m.color.setRGB(1.3 * dk, 1.22 * dk, 1.12 * dk);
         m.envMapIntensity = 0.85;
-        m.roughness = 0.36; // guscio bagnato di pioggia, lucido
+        m.roughness = 0.55 - 0.19 * wetness; // lucido da bagnato, opaco da asciutto
       });
 
       renderer.render(scene, camera);
