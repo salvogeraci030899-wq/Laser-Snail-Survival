@@ -8,6 +8,8 @@
 <title>Lumaca laser</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root { --mapSize: 126px; }
+  @media (orientation: portrait) { :root { --mapSize: 118px; } }
   html, body {
     margin: 0; height: 100%; overflow: hidden; background: #0b1026;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -49,15 +51,54 @@
     position: fixed; z-index: 6; pointer-events: auto;
     bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 14px);
     left: calc(env(safe-area-inset-left, 0px) + 12px);
-    display: block; width: 112px; height: 112px; border-radius: 50%;
+    display: block; width: var(--mapSize); height: var(--mapSize); border-radius: 50%;
     touch-action: none; cursor: pointer;
     transition: width .3s ease, height .3s ease, left .3s ease,
       bottom .3s ease, transform .3s ease;
     border: 0;
     box-shadow: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45));
-    backdrop-filter: blur(10px) saturate(1.1);
-    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    /* niente backdrop blur: l'interno e quasi trasparente e
+       sotto si deve vedere il gioco, non una macchia sfocata */
   }
+  /* Indicatori ai bordi dello schermo, niente frecce: il
+     barile obiettivo e la sua icona, il nemico piu vicino
+     fuori schermo e una piccola formica con la testa girata
+     verso di lui. La meta resta anche sulla minimappa. */
+  #objectiveMarker {
+    position: fixed; z-index: 5; pointer-events: none;
+    left: 50%; top: 50%; width: 30px; height: 40px;
+    opacity: 0; transition: opacity .3s ease;
+    filter: drop-shadow(0 0 5px rgba(120,255,90,.45))
+      drop-shadow(0 3px 8px rgba(0,0,0,.65));
+  }
+  #objectiveMarker img { display: block; width: 100%; height: 100%; }
+  /* Indicatore scarafaggio ai bordi: piccolo, testa girata verso
+     di lui; solo da lontano e non in sella (updateEdgeMarkers). */
+  #roachMarker {
+    position: fixed; z-index: 5; pointer-events: none;
+    left: 50%; top: 50%; width: 26px; height: 34px;
+    opacity: 0; transition: opacity .25s ease;
+    filter: drop-shadow(0 0 4px rgba(0,0,0,.9))
+      drop-shadow(0 3px 7px rgba(0,0,0,.6));
+  }
+  #roachMarker img { display: block; width: 100%; height: 100%; }
+  body.intro #objectiveMarker, body.intro #enemyEdges,
+  body.intro #roachMarker {
+    opacity: 0 !important; }
+  #enemyEdges {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none;
+    overflow: hidden;
+  }
+  .enemyAnt {
+    position: absolute; left: 50%; top: 50%;
+    width: 31px; height: 37px; opacity: 0;
+    transition: opacity .18s ease; will-change: transform, opacity;
+    filter: drop-shadow(0 0 3px rgba(0,0,0,.9))
+      drop-shadow(0 3px 7px rgba(0,0,0,.6));
+  }
+  .enemyAnt img { display: block; width: 100%; height: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    #objectiveMarker, .enemyAnt, #roachMarker { transition: none; } }
   /* Ondata/formiche: piccolo in alto al centro, testo leggero */
   #stats {
     position: fixed; z-index: 6; pointer-events: none;
@@ -69,14 +110,6 @@
     text-shadow: 0 1px 8px rgba(0,0,0,.6);
   }
 
-  #hint {
-    position: fixed; top: calc(env(safe-area-inset-top, 0px) + 116px); left: 50%;
-    transform: translateX(-50%); z-index: 5; pointer-events: none;
-    background: rgba(10,16,18,.45); color: rgba(244,246,241,.92); font-size: 12px; font-weight: 500; letter-spacing: .02em; border: 1px solid rgba(235,240,235,.14);
-    padding: 6px 13px; border-radius: 999px; white-space: nowrap;
-    transition: opacity .7s ease; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  }
-  #hint.gone { opacity: 0; }
 
   #banner {
     position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.9);
@@ -107,16 +140,30 @@
   }
   #vignette {
     position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
-    background: radial-gradient(ellipse at center, transparent 55%, rgba(200,30,20,.55) 100%);
+    /* solo un velo rosso ai bordi estremi, mai una macchia */
+    background: radial-gradient(ellipse at center, transparent 76%, rgba(190,28,18,.34) 100%);
   }
 
+  /* Velo di caricamento a tutto schermo: la scena resta
+     nascosta finche non e pronta, poi si apre direttamente
+     sul simbolo radioattivo del barile (primo fotogramma
+     dell'intro), mai sul prato a meta caricamento. */
   #loading {
-    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7;
-    background: rgba(10,16,18,.5); color: rgba(244,246,241,.94); font-size: 14px; font-weight: 500; letter-spacing: .03em; border: 1px solid rgba(235,240,235,.14);
-    padding: 12px 22px; border-radius: 999px; pointer-events: none; text-align: center;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    position: fixed; inset: 0; z-index: 7; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 42%,
+      #101a14 0%, #070d0a 62%, #04070a 100%);
+    opacity: 1; transition: opacity .45s ease, visibility 0s linear 0s;
   }
-  #loading.gone { display: none; }
+  #loading.gone {
+    opacity: 0; visibility: hidden;
+    transition: opacity .45s ease, visibility 0s linear .5s;
+  }
+  #loading .load-pill {
+    color: rgba(244,246,241,.94); font-size: 14px; font-weight: 500;
+    letter-spacing: .03em; padding: 12px 22px; border-radius: 999px;
+    text-align: center;
+  }
   .load-credit { font-size: 10px; opacity: .45; margin-top: 6px; letter-spacing: .04em; }
   #err {
     position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 9;
@@ -124,20 +171,11 @@
     padding: 10px 16px; border-radius: 12px; max-width: 88vw; display: none;
   }
 
-  @media (orientation: landscape) and (max-height: 500px) {
-    #hint { display: none; }
-  }
   /* Schermo verticale: HUD compatto in alto, schermo tutto libero:
      si trascina ovunque, nessun comando disegnato. */
   @media (orientation: portrait) {
     #hud { width: 96px; }
-    #minimap { width: 104px; height: 104px; }
     #stats { font-size: 10.5px; }
-    #hint { top: calc(env(safe-area-inset-top, 0px) + 112px);
-      font-size: 11px; padding: 5px 12px; width: max-content;
-      max-width: 80vw;
-      white-space: normal; text-align: center; line-height: 1.3;
-    }
     #banner { font-size: 31px; top: 24%; width: 92vw; }
     #banner small { font-size: 13.5px; }
     #over .card { padding: 24px 22px; width: 86vw; }
@@ -261,7 +299,19 @@
   @keyframes medalBob { 0%,100% { transform: translateY(0) rotate(-.4deg); }
     50% { transform: translateY(-1.6px) rotate(.4deg); } }
   #hud svg.ringOverlay, #roachHud svg.ringOverlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-  #hpring, #roachring { transition: stroke-dasharray .3s ease; opacity: .97; }
+  #hpring, #roachring, #hpringFull, #roachringFull {
+    transition: stroke-dasharray .3s ease; opacity: .97; }
+  /* Carica laser: l'arco vuoto opposto alla vita. Niente
+     transizione: si scarica di colpo a ogni sparo e si
+     ricarica frame per frame (updateChargeHud). A carica
+     piena un alone rosso leggero dice "pronto". */
+  #hpcharge, #roachcharge { transition: none; }
+  .chargeFill { filter: drop-shadow(0 0 2px rgba(255,42,22,.35)); }
+  #hud.charge-ready .chargeFill,
+  #roachHud.charge-ready .chargeFill {
+    filter: drop-shadow(0 0 5px rgba(255,42,22,.75))
+      brightness(1.12); }
+  .fillStop { transition: stop-color .45s ease; }
   .hpPlate { position: absolute; z-index: 3; left: 34.2%; width: 31.6%; top: 85.4%; height: 10.6%;
     display: flex; align-items: center; justify-content: center;
     background: linear-gradient(180deg, #f4e5c0, #e9d3a6);
@@ -284,10 +334,16 @@
   .medalWounded { position: absolute; inset: 0; opacity: 0;
     transition: opacity .14s ease; pointer-events: none; }
   .hurt .medalWounded { opacity: 1; }
-  /* Popup cura: targhetta +30 fornita da Salvatore */
+  /* Popup cura: targhetta +30 fornita da Salvatore, subito
+     sotto il badge «Ondata • Barile» in alto a sinistra e
+     centrata rispetto a quel badge (left/top esatti li mette
+     showHealPopup misurando il badge; questi sono i valori
+     di partenza prima della prima cura). */
   #healPopup { position: fixed; z-index: 7; pointer-events: none;
-    left: 50%; top: 73%; width: 158px; max-width: 48vw;
-    transform: translate(-50%,-50%); opacity: 0;
+    left: calc(env(safe-area-inset-left, 0px) + 27px);
+    top: calc(env(safe-area-inset-top, 0px) + 52px);
+    width: 150px; max-width: 44vw;
+    transform: translateY(0); opacity: 0;
     filter: drop-shadow(0 10px 22px rgba(0,0,0,.5)); }
   #healPopup img { display: block; width: 100%; height: auto; }
   #healPopup .healNum { position: absolute; left: 45.5%; top: 21%;
@@ -300,11 +356,11 @@
   #healPopup.partial .healNum { display: flex; }
   #healPopup.show { animation: healPop 1.7s ease-out forwards; }
   @keyframes healPop {
-    0% { opacity: 0; transform: translate(-50%,-38%) scale(.55) rotate(-3deg); }
-    14% { opacity: 1; transform: translate(-50%,-52%) scale(1.07) rotate(1deg); }
-    24% { transform: translate(-50%,-50%) scale(1) rotate(0deg); }
-    78% { opacity: 1; transform: translate(-50%,-58%) scale(1); }
-    100% { opacity: 0; transform: translate(-50%,-78%) scale(.96); } }
+    0% { opacity: 0; transform: translateY(14px) scale(.55) rotate(-3deg); }
+    14% { opacity: 1; transform: translateY(-3px) scale(1.07) rotate(1deg); }
+    24% { transform: translateY(0) scale(1) rotate(0deg); }
+    78% { opacity: 1; transform: translateY(-7px) scale(1); }
+    100% { opacity: 0; transform: translateY(-26px) scale(.96); } }
   @media (prefers-reduced-motion: reduce) {
     #healPopup.show { animation-duration: .01s; }
     .medalWounded { transition: none; } }
@@ -337,39 +393,196 @@
   }
   /* Intro cinematografica: niente HUD, solo la scena e il
      suggerimento per saltarla; gli HUD affiorano alla fine. */
-  #hud, #minimap, #stats, #hint, #toast, #banner {
+  #hud, #minimap, #stats, #toast, #banner {
     transition: opacity .55s ease;
   }
   body.intro #hud, body.intro #minimap, body.intro #stats,
-  body.intro #roachHud, body.intro #hint,
+  body.intro #roachHud,
   body.intro #toast, body.intro #banner, body.intro #healPopup {
     opacity: 0 !important; visibility: hidden !important;
     pointer-events: none !important;
   }
-  #introSkip {
-    position: fixed; z-index: 6; pointer-events: none;
-    left: 50%; transform: translateX(-50%);
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 26px);
-    background: rgba(10,16,18,.45); color: rgba(244,246,241,.9);
-    border: 1px solid rgba(235,240,235,.14);
-    font-size: 12px; font-weight: 500; letter-spacing: .05em;
-    padding: 6px 14px; border-radius: 999px; white-space: nowrap;
-    opacity: 0; transition: opacity .6s ease;
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  /* Conto alla rovescia prima di ogni partita: badge a oblò
+     come il medaglione HUD (segmenti rossi lucidi fuori, anello
+     ottone, vetro verde scuro, numero crema con ombra rossa
+     come la targhetta della vita). */
+  #countdown {
+    position: fixed; z-index: 7; pointer-events: none;
+    left: 50%; top: 38%;
+    width: min(168px, 44vw); aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    opacity: 0;
   }
-  body.intro #introSkip { opacity: 1; }
-  body:not(.intro) #introSkip { opacity: 0; transition: none; }
+  #countdown .cdSeg {
+    width: 100%; height: 100%; border-radius: 50%; padding: 9px;
+    background: repeating-conic-gradient(from -4deg,
+      #e0341f 0deg 13deg, #6d0f08 13deg 17deg);
+    box-shadow: 0 16px 36px rgba(0,0,0,.55),
+      0 0 22px rgba(255,42,22,.28),
+      inset 0 3px 6px rgba(255,255,255,.35),
+      inset 0 -6px 10px rgba(0,0,0,.45);
+  }
+  #countdown .cdBrass {
+    width: 100%; height: 100%; border-radius: 50%; padding: 7px;
+    background: conic-gradient(from 210deg, #8a6428, #e8c87a,
+      #a87c34, #f0d48c, #7c5a24, #d9b264, #8a6428);
+    box-shadow: inset 0 2px 5px rgba(255,246,214,.65),
+      inset 0 -4px 8px rgba(70,48,14,.65);
+  }
+  #countdown .cdFace {
+    width: 100%; height: 100%; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 38%,
+      #46685a 0%, #2c4a3e 58%, #1a2e26 100%);
+    box-shadow: inset 0 0 0 3px rgba(60,40,12,.75),
+      inset 0 12px 26px rgba(0,0,0,.5),
+      inset 0 -8px 18px rgba(140,255,170,.10);
+  }
+  #countdownNum {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: min(88px, 23vw); font-weight: 800; line-height: 1;
+    color: #f6ecd2;
+    text-shadow: 3px 3px 0 rgba(178,44,32,.8),
+      0 6px 18px rgba(0,0,0,.55);
+  }
+  #countdown.go #countdownNum {
+    font-size: min(46px, 12vw); letter-spacing: .04em;
+    color: #d9ffd2;
+    text-shadow: 3px 3px 0 rgba(24,110,52,.85),
+      0 6px 18px rgba(0,0,0,.55);
+  }
+  #countdown.go .cdSeg {
+    background: repeating-conic-gradient(from -4deg,
+      #37c95e 0deg 13deg, #14532a 13deg 17deg);
+    box-shadow: 0 16px 36px rgba(0,0,0,.55),
+      0 0 26px rgba(60,255,120,.35),
+      inset 0 3px 6px rgba(255,255,255,.35),
+      inset 0 -6px 10px rgba(0,0,0,.45);
+  }
+  #countdown.pop { animation: cdPop 1s ease-out forwards; }
+  @keyframes cdPop {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(1.45) rotate(-4deg); }
+    18% { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(0deg); }
+    78% { opacity: 1; transform: translate(-50%,-50%) scale(.96); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(.88); }
+  }
+  #countdown.go { animation: cdGo .75s ease-out forwards; }
+  @keyframes cdGo {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(1.3); }
+    22% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    70% { opacity: 1; transform: translate(-50%,-56%) scale(1.02); }
+    100% { opacity: 0; transform: translate(-50%,-72%) scale(1.05); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #countdown.pop, #countdown.go { animation: none; opacity: 1; }
+  }
+  /* Tutte le scritte HUD nello stile del medaglione e della
+     minimappa: targhetta crema con bordo ottone per ondata /
+     formiche / obiettivo, vetro verde scuro con bordo ottone
+     per i messaggi, Georgia con ombra rossa come la targhetta
+     della vita. Compatte e leggibili, niente pillole generiche. */
+  #stats {
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    left: calc(env(safe-area-inset-left, 0px) + 12px);
+    transform: none;
+    padding: 5px 19px 6px; border-radius: 999px;
+    background: linear-gradient(180deg, #f6e8c4, #e9d3a6 58%, #dec08a);
+    border: 2px solid #8a6428;
+    box-shadow: inset 0 1px 0 #fff8e0,
+      inset 0 -2px 4px rgba(120,84,30,.38),
+      0 4px 12px rgba(0,0,0,.45);
+    color: #3a2415;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .07em;
+    text-shadow: 1px 1px 0 rgba(178,44,32,.30);
+  }
+  #stats::before, #stats::after {
+    content: ""; position: absolute; top: 50%;
+    width: 5px; height: 5px; border-radius: 50%;
+    transform: translateY(-50%);
+    background: radial-gradient(circle at 35% 30%, #f0d48c, #8a6428 72%);
+    box-shadow: inset 0 -1px 1px rgba(60,40,12,.8);
+  }
+  #stats::before { left: 7px; }
+  #stats::after { right: 7px; }
+  #toast, #loading .load-pill {
+    background: linear-gradient(180deg,
+      rgba(52,82,70,.92), rgba(28,48,40,.94));
+    border: 2px solid #a87c34;
+    box-shadow: inset 0 1px 0 rgba(240,212,140,.45),
+      inset 0 -3px 7px rgba(0,0,0,.4),
+      0 6px 18px rgba(0,0,0,.45);
+    color: #f6ecd2;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    text-shadow: 1px 1px 0 rgba(0,0,0,.55);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  #banner {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 800; color: #f6ecd2;
+    text-shadow: 3px 3px 0 rgba(178,44,32,.8),
+      0 6px 24px rgba(0,0,0,.6);
+  }
+  #banner small {
+    display: inline-block; margin-top: 9px;
+    padding: 4px 15px 5px; border-radius: 999px;
+    background: linear-gradient(180deg, #f6e8c4, #e9d3a6 58%, #dec08a);
+    border: 2px solid #8a6428;
+    box-shadow: inset 0 1px 0 #fff8e0,
+      inset 0 -2px 4px rgba(120,84,30,.38),
+      0 4px 12px rgba(0,0,0,.45);
+    color: #3a2415; font-weight: 800; letter-spacing: .04em;
+    text-shadow: 1px 1px 0 rgba(178,44,32,.30);
+  }
+  .load-credit { opacity: .65; }
+  #err {
+    border: 2px solid #a87c34; border-radius: 14px;
+    font-family: Georgia, 'Times New Roman', serif; font-weight: 700;
+    box-shadow: 0 8px 22px rgba(0,0,0,.5);
+  }
+  #over .card {
+    background: linear-gradient(180deg, #f6e8c4, #ecd7ab 60%, #e2c78f);
+    border: 3px solid #8a6428; border-radius: 20px;
+    color: #3a2415;
+    box-shadow: inset 0 1px 0 #fff8e0,
+      inset 0 -4px 10px rgba(120,84,30,.35),
+      0 18px 50px rgba(0,0,0,.5);
+  }
+  #over h1 {
+    font-family: Georgia, 'Times New Roman', serif; font-weight: 800;
+    text-shadow: 2px 2px 0 rgba(178,44,32,.35);
+  }
+  #over p {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #5a4632; font-weight: 700;
+  }
+  #again {
+    background: linear-gradient(180deg, #ff6a4d, #e0341f 55%, #b51f10);
+    border: 2px solid #8a6428; color: #f6ecd2;
+    font-family: Georgia, 'Times New Roman', serif;
+    text-shadow: 1px 1px 0 rgba(90,10,4,.7);
+    box-shadow: inset 0 2px 3px rgba(255,255,255,.45),
+      inset 0 -4px 7px rgba(90,10,4,.5),
+      0 6px 16px rgba(0,0,0,.45);
+  }
+  @media (orientation: portrait) {
+    #stats { font-size: 11px; padding: 5px 17px 6px; }
+  }
 </style>
 </head>
 <body class="intro">
 <canvas id="scene"></canvas>
-<canvas id="minimap" width="528" height="528" aria-label="Minimappa: barili radioattivi, cure e formiche intorno a te. Tieni premuta per ingrandire"></canvas>
+<canvas id="minimap" width="768" height="768" aria-label="Minimappa: barile obiettivo, cure, scarafaggio e formiche intorno a te. Tieni premuta per ingrandire"></canvas>
 <div id="stats"><span id="wave">Ondata 1</span> &middot; <span id="kills">Formiche 0</span></div>
+<div id="enemyEdges" aria-hidden="true"></div>
+<div id="objectiveMarker" aria-hidden="true"><img src="assets/asset2.glb" alt="" draggable="false"></div>
+<div id="roachMarker" aria-hidden="true"><img src="assets/asset3.glb" alt="" draggable="false"></div>
 <div id="toast" aria-live="polite"></div>
-<div id="healPopup" aria-hidden="true"><img src="assets/asset2.glb" alt="" draggable="false"><span class="healNum" id="healNum">+30</span></div>
+<div id="healPopup" aria-hidden="true"><img src="assets/asset4.glb" alt="" draggable="false"><span class="healNum" id="healNum">+30</span></div>
 <div id="hud" class="hp-ok" aria-label="Vita">
-  <img class="medalImg" src="assets/asset3.glb" alt="" draggable="false">
-  <img class="medalImg medalWounded" src="assets/asset4.glb" alt="" draggable="false">
+  <img class="medalImg" src="assets/asset5.glb" alt="" draggable="false">
+  <img class="medalImg medalWounded" src="assets/asset6.glb" alt="" draggable="false">
   <svg class="ringOverlay" viewBox="0 0 512 517" aria-hidden="true">
     <defs>
       <radialGradient id="hpGrad" gradientUnits="userSpaceOnUse"
@@ -384,6 +597,30 @@
         <path id="hpring" d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="#fff"
               stroke-width="38" stroke-dasharray="0 735.0 0 735.0"/>
       </mask>
+      <radialGradient id="hpFillGrad" gradientUnits="userSpaceOnUse"
+          cx="256" cy="256" r="242">
+        <stop class="fillStop hpF0" offset="0.85" stop-color="#14532a"/>
+        <stop class="fillStop hpF1" offset="0.895" stop-color="#4ade80"/>
+        <stop class="fillStop hpF2" offset="0.93" stop-color="#22c55e"/>
+        <stop class="fillStop hpF3" offset="0.985" stop-color="#166534"/>
+      </radialGradient>
+      <mask id="hpMaskFull" maskUnits="userSpaceOnUse"
+          x="0" y="0" width="512" height="517">
+        <path id="hpringFull" d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="#fff"
+              stroke-width="38" stroke-dasharray="735.2 1470.4"/>
+      </mask>
+      <radialGradient id="hpChargeGrad" gradientUnits="userSpaceOnUse"
+          cx="256" cy="256" r="242">
+        <stop offset="0.85" stop-color="#4d0a06"/>
+        <stop offset="0.895" stop-color="#ff8a66"/>
+        <stop offset="0.93" stop-color="#f52a16"/>
+        <stop offset="0.985" stop-color="#6d0f08"/>
+      </radialGradient>
+      <mask id="hpChargeMask" maskUnits="userSpaceOnUse"
+          x="0" y="0" width="512" height="517">
+        <path id="hpcharge" d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="#fff"
+              stroke-width="38" stroke-dasharray="672.2 1344.4"/>
+      </mask>
     </defs>
     <g mask="url(#hpMask)">
       <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="url(#hpGrad)" stroke-width="36"/>
@@ -393,14 +630,30 @@
       <path d="M131.7 91.1 A206.5 206.5 0 1 1 356.1 436.6" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
       <path d="M110.7 63.1 A241.5 241.5 0 1 1 373.1 467.2" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
     </g>
+    <g mask="url(#hpMaskFull)">
+      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="url(#hpFillGrad)" stroke-width="36"/>
+      <path d="M118.8 73.9 A228 228 0 1 1 366.5 455.4" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="9"/>
+      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="rgba(30,20,10,0.55)"
+            stroke-width="36" stroke-dasharray="3 58.25"/>
+      <path d="M131.7 91.1 A206.5 206.5 0 1 1 356.1 436.6" fill="none" stroke="rgba(30,20,10,0.65)" stroke-width="2.5"/>
+      <path d="M110.7 63.1 A241.5 241.5 0 1 1 373.1 467.2" fill="none" stroke="rgba(30,20,10,0.65)" stroke-width="2.5"/>
+    </g>
+    <g class="chargeFill" mask="url(#hpChargeMask)">
+      <path d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="url(#hpChargeGrad)" stroke-width="36"/>
+      <path d="M118.8 73.9 A228 228 0 0 0 366.5 455.4" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="9"/>
+      <path d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="rgba(40,8,4,0.55)"
+            stroke-width="36" stroke-dasharray="3 58.25"/>
+      <path d="M131.7 91.1 A206.5 206.5 0 0 0 356.1 436.6" fill="none" stroke="rgba(40,10,5,0.65)" stroke-width="2.5"/>
+      <path d="M110.7 63.1 A241.5 241.5 0 0 0 373.1 467.2" fill="none" stroke="rgba(40,10,5,0.65)" stroke-width="2.5"/>
+    </g>
   </svg>
   <span class="spark spark1" aria-hidden="true"></span>
   <span class="spark spark2" aria-hidden="true"></span>
   <div class="hpPlate" id="hpnum">100</div>
 </div>
 <div id="roachHud" class="hp-ok" aria-label="Vita dello scarafaggio" aria-hidden="true">
-  <img class="medalImg" src="assets/asset5.glb" alt="" draggable="false">
-  <img class="medalImg medalWounded" src="assets/asset6.glb" alt="" draggable="false">
+  <img class="medalImg" src="assets/asset7.glb" alt="" draggable="false">
+  <img class="medalImg medalWounded" src="assets/asset8.glb" alt="" draggable="false">
   <svg class="ringOverlay" viewBox="0 0 512 517" aria-hidden="true">
     <defs>
       <radialGradient id="roachGrad" gradientUnits="userSpaceOnUse"
@@ -415,6 +668,30 @@
         <path id="roachring" d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="#fff"
               stroke-width="38" stroke-dasharray="0 735.0 0 735.0"/>
       </mask>
+      <radialGradient id="roachFillGrad" gradientUnits="userSpaceOnUse"
+          cx="256" cy="256" r="242">
+        <stop class="fillStop roachF0" offset="0.85" stop-color="#14532a"/>
+        <stop class="fillStop roachF1" offset="0.895" stop-color="#4ade80"/>
+        <stop class="fillStop roachF2" offset="0.93" stop-color="#22c55e"/>
+        <stop class="fillStop roachF3" offset="0.985" stop-color="#166534"/>
+      </radialGradient>
+      <mask id="roachMaskFull" maskUnits="userSpaceOnUse"
+          x="0" y="0" width="512" height="517">
+        <path id="roachringFull" d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="#fff"
+              stroke-width="38" stroke-dasharray="735.2 1470.4"/>
+      </mask>
+      <radialGradient id="roachChargeGrad" gradientUnits="userSpaceOnUse"
+          cx="256" cy="256" r="242">
+        <stop offset="0.85" stop-color="#4d0a06"/>
+        <stop offset="0.895" stop-color="#ff8a66"/>
+        <stop offset="0.93" stop-color="#f52a16"/>
+        <stop offset="0.985" stop-color="#6d0f08"/>
+      </radialGradient>
+      <mask id="roachChargeMask" maskUnits="userSpaceOnUse"
+          x="0" y="0" width="512" height="517">
+        <path id="roachcharge" d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="#fff"
+              stroke-width="38" stroke-dasharray="672.2 1344.4"/>
+      </mask>
     </defs>
     <g mask="url(#roachMask)">
       <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="url(#roachGrad)" stroke-width="36"/>
@@ -424,16 +701,31 @@
       <path d="M131.7 91.1 A206.5 206.5 0 1 1 356.1 436.6" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
       <path d="M110.7 63.1 A241.5 241.5 0 1 1 373.1 467.2" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
     </g>
+    <g mask="url(#roachMaskFull)">
+      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="url(#roachFillGrad)" stroke-width="36"/>
+      <path d="M118.8 73.9 A228 228 0 1 1 366.5 455.4" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="9"/>
+      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="rgba(30,20,10,0.55)"
+            stroke-width="36" stroke-dasharray="3 58.25"/>
+      <path d="M131.7 91.1 A206.5 206.5 0 1 1 356.1 436.6" fill="none" stroke="rgba(30,20,10,0.65)" stroke-width="2.5"/>
+      <path d="M110.7 63.1 A241.5 241.5 0 1 1 373.1 467.2" fill="none" stroke="rgba(30,20,10,0.65)" stroke-width="2.5"/>
+    </g>
+    <g class="chargeFill" mask="url(#roachChargeMask)">
+      <path d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="url(#roachChargeGrad)" stroke-width="36"/>
+      <path d="M118.8 73.9 A228 228 0 0 0 366.5 455.4" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="9"/>
+      <path d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="rgba(40,8,4,0.55)"
+            stroke-width="36" stroke-dasharray="3 58.25"/>
+      <path d="M131.7 91.1 A206.5 206.5 0 0 0 356.1 436.6" fill="none" stroke="rgba(40,10,5,0.65)" stroke-width="2.5"/>
+      <path d="M110.7 63.1 A241.5 241.5 0 0 0 373.1 467.2" fill="none" stroke="rgba(40,10,5,0.65)" stroke-width="2.5"/>
+    </g>
   </svg>
   <div class="hpPlate" id="roachnum">100</div>
 </div>
-<div id="introSkip">Tocca per saltare</div>
-<div id="hint">Trascina per muoverti · Tocca per sparare · Sali da dietro la blatta</div>
+<div id="countdown" aria-hidden="true"><div class="cdSeg"><div class="cdBrass"><div class="cdFace"><span id="countdownNum">3</span></div></div></div></div>
 <div id="banner"></div>
 <div id="photoVignette"></div>
 <div id="grain"></div>
 <div id="vignette"></div>
-<div id="loading">Carico il prato… <span id="pct"></span><div class="load-credit">Texture terreno Poly Haven · CC0</div></div>
+<div id="loading"><div class="load-pill">Carico il prato… <span id="pct"></span><div class="load-credit">Texture terreno Poly Haven · CC0</div></div></div>
 <div id="err"></div>
 <div id="over"><div class="card">
   <h1>Le formiche hanno vinto</h1>
@@ -514,7 +806,11 @@ function init() {
   scene.fog = new THREE.Fog(0x0b1512, 6.5, 40); // pioggia: foschia continua, il prato si perde nella notte
 
   var camera = new THREE.PerspectiveCamera(55, 1, 0.08, 260);
-  camera.position.set(0, 3, 4.6);
+  // Gia inquadrata sul simbolo radioattivo del barile di
+  // partenza: e la primissima cosa che si deve vedere,
+  // anche nei fotogrammi prima che l'intro parta.
+  camera.position.set(-6.1, 8.75, 3.3);
+  camera.lookAt(-2.95, 8.08, -8.04);
 
   var envNightTex = null, envDayTex = null, envIsDay = false;
   try {
@@ -894,7 +1190,7 @@ function init() {
   var loader = new THREE.GLTFLoader(manager);
   if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
 
-  loader.load("assets/asset7.glb", function (gltf) {
+  loader.load("assets/asset9.glb", function (gltf) {
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(function (o) {
       if (!o.isMesh) return;
@@ -905,7 +1201,7 @@ function init() {
       mat.roughness = 0.72; // lame fradice: luccicano sotto luna e barili
       mat.metalness = 0;
       mat.alphaTest = 0.45;
-      mat.color.set(0x5a6e4e);
+      mat.color.set(0x47573f);
       mat.envMapIntensity = 0.3;
       if (mat.map) mat.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       mat.side = THREE.DoubleSide;
@@ -931,7 +1227,30 @@ function init() {
             "    + 0.5 * sin(uTime * (2.2 + uWind * 1.4) + ip.x * 2.7);\n" +
             "  transformed.x += w1 * (0.004 + uWind * 0.013) * gust * bendAmt;\n" +
             "  transformed.y += cos(uTime * 1.35 + ip.y * 1.6 + ip.x)\n" +
-            "    * (0.003 + uWind * 0.008) * bendAmt;\n"
+            "    * (0.003 + uWind * 0.008) * bendAmt;\n" +
+            // Vicino alla lumaca le lame si abbassano e si piegano
+            // via da lei, con sfumatura larga: niente fili che
+            // compenetrano testa, corpo o guscio e niente cerchio
+            // spoglio evidente (l'erba resta, solo bassa e scansata).
+            // uFadeCenter e la posizione della lumaca (injectFade).
+            "#ifdef USE_INSTANCING\n" +
+            "  vec4 gWp = modelMatrix * instanceMatrix * vec4(transformed, 1.0);\n" +
+            "  vec2 gAway = gWp.xz - uFadeCenter.xz;\n" +
+            "  float gDist = length(gAway);\n" +
+            "  float gNear = 1.0 - smoothstep(0.85, 2.05, gDist);\n" +
+            "  if (gNear > 0.001) {\n" +
+            "    transformed.z = -0.02 + (transformed.z + 0.02) * (1.0 - gNear * 0.82);\n" +
+            "    vec3 gDir = vec3(gAway.x, 0.0, gAway.y) / max(gDist, 0.001);\n" +
+            "    mat3 gIm = mat3(instanceMatrix);\n" +
+            "    float gSc2 = max(dot(gIm[0], gIm[0]), 0.001);\n" +
+            "    vec3 gLocal = vec3(" +
+            "      dot(vec3(gIm[0][0], gIm[1][0], gIm[2][0]), gDir)," +
+            "      dot(vec3(gIm[0][1], gIm[1][1], gIm[2][1]), gDir)," +
+            "      dot(vec3(gIm[0][2], gIm[1][2], gIm[2][2]), gDir))" +
+            "      * (0.5 * gNear * bendAmt / gSc2);\n" +
+            "    transformed += gLocal;\n" +
+            "  }\n" +
+            "#endif\n"
           );
           sh.fragmentShader = ("uniform float uDay;\n" + sh.fragmentShader).replace(
             "#include <map_fragment>",
@@ -940,7 +1259,7 @@ function init() {
             // notte: lame scure desaturate; giorno: verde vivo in luce
             "  diffuseColor.rgb *= mix(1.0, 6.5, uDay);\n" +
             "  diffuseColor.rgb = min(diffuseColor.rgb,\n" +
-            "    mix(vec3(0.070, 0.125, 0.060), vec3(0.26, 0.52, 0.18), uDay));");
+            "    mix(vec3(0.042, 0.080, 0.040), vec3(0.26, 0.52, 0.18), uDay));");
           injectFade(sh, start, end);
         };
       }
@@ -1038,7 +1357,7 @@ function init() {
     return m;
   }
 
-  loader.load("assets/asset8.glb", function (gltf) {
+  loader.load("assets/asset10.glb", function (gltf) {
     var model = gltf.scene;
     model.traverse(function (o) {
       if (o.isMesh) {
@@ -1147,13 +1466,38 @@ function init() {
     ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
     return new THREE.CanvasTexture(c);
   })();
-  var barrelLight = new THREE.PointLight(0x53b83a, 5.5, 15, 2.0);
+  // UNICO colore del fluido radioattivo: colatura e gocce
+  // sul barile, rivolo a terra e pozzanghera usano tutti
+  // questo stesso verde, con la stessa pulsazione (loop:
+  // fluidPulse), cosi dove si incontrano non c'e distacco
+  // di colore o luminosita, solo una transizione graduale
+  // dal nucleo luminoso al piede della colatura ai margini
+  // della pozza. Niente piu lime acceso sulla striscia e
+  // verde scuro spento nella pozzanghera.
+  var FLUID_RGB = [62, 150, 58];
+  var FLUID_HEX = 0x3e963a;
+  var fluidColU = { value: new THREE.Color(
+    FLUID_RGB[0] / 255, FLUID_RGB[1] / 255, FLUID_RGB[2] / 255) };
+  var barrelLight = new THREE.PointLight(FLUID_HEX, 5.5, 15, 2.0);
   barrelLight.position.set(
     barrelFoot.x + barrelDrip.x * 0.35, 1.15,
     barrelFoot.z + barrelDrip.z * 0.35);
   scene.add(barrelLight);
+  var symbolCenter = {
+    x: BARREL.x + barrelDrip.x * 5.76, y: 8.08,
+    z: BARREL.z + barrelDrip.z * 5.76
+  };
+  // Luce fredda radente solo per l'intro: fa leggere il
+  // simbolo rosso sulla ruggine nel primo piano iniziale,
+  // poi si spegne mentre la camera gira verso il liquido
+  // e la lumaca (frame, blocco intro; endIntro la azzera).
+  var introLight = new THREE.PointLight(0xc4d4ee, 60, 34, 2.0);
+  introLight.position.set(
+    symbolCenter.x + barrelDrip.x * 7 - barrelDrip.z * 3.5, 11.2,
+    symbolCenter.z + barrelDrip.z * 7 + barrelDrip.x * 3.5);
+  scene.add(introLight);
   var barrelGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: barrelGlowTex, color: 0x4fae35, transparent: true, opacity: 0.13,
+    map: barrelGlowTex, color: FLUID_HEX, transparent: true, opacity: 0.13,
     blending: THREE.AdditiveBlending, depthWrite: false, fog: false
   }));
   barrelGlow.scale.set(5.2, 5.2, 1);
@@ -1214,9 +1558,9 @@ function init() {
       var r = (7 + rand() * 30) * (1.15 - v * 0.55);
       var a = (0.05 + rand() * 0.16) * (1 - v * 0.62);
       var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      g.addColorStop(0, "rgba(74,230,44," + a.toFixed(3) + ")");
-      g.addColorStop(0.6, "rgba(64,220,44," + (a * 0.55).toFixed(3) + ")");
-      g.addColorStop(1, "rgba(40,180,30,0)");
+      g.addColorStop(0, "rgba(62,150,58," + a.toFixed(3) + ")");
+      g.addColorStop(0.6, "rgba(58,140,54," + (a * 0.55).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(48,116,48,0)");
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     }
@@ -1228,8 +1572,8 @@ function init() {
       var r2 = 2.5 + rand() * 6;
       var a2 = (0.18 + rand() * 0.26) * (1 - v2 * 0.5);
       var g2 = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, r2);
-      g2.addColorStop(0, "rgba(140,255,84," + a2.toFixed(3) + ")");
-      g2.addColorStop(1, "rgba(120,255,60,0)");
+      g2.addColorStop(0, "rgba(104,188,92," + a2.toFixed(3) + ")");
+      g2.addColorStop(1, "rgba(84,170,76,0)");
       ctx.fillStyle = g2;
       ctx.beginPath(); ctx.arc(cx2, cy2, r2, 0, Math.PI * 2); ctx.fill();
     }
@@ -1249,7 +1593,7 @@ function init() {
     var dx = 0 - barrelFoot.x, dz = 0 - barrelFoot.z;
     var len = Math.hypot(dx, dz);
     leakMat = new THREE.MeshBasicMaterial({
-      map: leakTex, color: 0x5d9c42, transparent: true, opacity: 0.17,
+      map: leakTex, color: 0xffffff, transparent: true, opacity: 0.2,
       blending: THREE.AdditiveBlending, depthWrite: false
     });
     var leakGeo = new THREE.PlaneGeometry(3.4, len + 2.5);
@@ -1277,7 +1621,8 @@ function init() {
       uniforms: {
         uTime: windUniform, uFlash: flashU, uFlashDir: flashDirU,
         uMoonDir: { value: lightDirVec }, uGlintCol: glintColU,
-        uSkyRef: skyRefU, uRainAmt: rainAmtU, uPulse: puddlePulseU
+        uSkyRef: skyRefU, uRainAmt: rainAmtU, uPulse: puddlePulseU,
+        uFluidCol: fluidColU
       },
       vertexShader:
         "varying vec2 vLocal; varying vec3 vWp;" +
@@ -1287,7 +1632,7 @@ function init() {
       fragmentShader:
         "uniform float uTime; uniform float uFlash; uniform vec3 uFlashDir;" +
         "uniform vec3 uMoonDir; uniform vec3 uGlintCol; uniform vec3 uSkyRef;" +
-        "uniform float uRainAmt; uniform float uPulse;" +
+        "uniform float uRainAmt; uniform float uPulse; uniform vec3 uFluidCol;" +
         "varying vec2 vLocal; varying vec3 vWp;" +
         "float fhash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }" +
         "float fnoise(vec2 p){ vec2 i = floor(p), f = fract(p);" +
@@ -1311,8 +1656,8 @@ function init() {
         " if (liquid <= 0.003 && wet <= 0.01) discard;" +
         // profondita del fluido: piu fondo (e luminoso) verso il
         // piede della colatura a -X, velo sottile ai margini
-        " float depth = liquid * (0.35 + 0.65 *" +
-        "   exp(-pow((p.x + 0.42) / 0.62, 2.0) - pow(p.y / 0.55, 2.0)));" +
+        " float depth = liquid * (0.42 + 0.58 *" +
+        "   exp(-pow((p.x + 0.42) / 0.78, 2.0) - pow(p.y / 0.68, 2.0)));" +
         " float glow = depth * uPulse;" +
         // anelli di pioggia che si allargano sulla superficie
         " vec2 rp = vWp.xz * 2.7; vec2 cell = floor(rp);" +
@@ -1337,12 +1682,22 @@ function init() {
         "                         grad.y * 0.05 * uRainAmt + micro.y * 0.035));" +
         " vec3 V = normalize(cameraPosition - vWp);" +
         " float fres = 0.05 + 0.95 * pow(1.0 - max(V.y, 0.0), 4.0);" +
-        // corpo del liquido: verde-bruno scuro, sedimento irregolare
+        // corpo del liquido: lo stesso fluido della colatura,
+        // scuro dove e sottile, sedimento irregolare
         " float sed = fbm(vWp.xz * 1.25 + 11.0);" +
-        " vec3 col = mix(vec3(0.010, 0.026, 0.012), vec3(0.030, 0.038, 0.016), sed);" +
-        // bagliore radioattivo dal profondo, contenuto e pulsante
-        " col += vec3(0.020, 0.095, 0.018) * glow * (0.55 + 0.45 * sed);" +
-        " col += vec3(0.05, 0.22, 0.035) * pow(glow, 2.6) * 0.4;" +
+        " vec3 col = mix(uFluidCol * 0.045," +
+        "   uFluidCol * 0.10 + vec3(0.012, 0.010, 0.004), sed);" +
+        // bagliore dal profondo: al piede della colatura (-X)
+        // arriva alla luminosita della striscia che scende dal
+        // barile e si spegne con continuita verso i margini,
+        // senza gradino di colore dove gocce e pozza si toccano
+        " col += uFluidCol * glow * (0.36 + 0.14 * sed);" +
+        " col += uFluidCol * pow(glow, 2.6) * 0.46;" +
+        // lingua di fluido in arrivo: il rivolo che entra nella
+        // pozza dal piede della colatura, sfumato nel corpo
+        " float inflow = exp(-pow(p.y / 0.30, 2.0))" +
+        "   * (1.0 - smoothstep(-1.05, 0.35, p.x)) * liquid;" +
+        " col += uFluidCol * inflow * 0.26 * uPulse;" +
         // riflesso planare finto ma credibile: la striscia
         // luminosa del barile si allunga nella pozzanghera,
         // increspata da onde e anelli di pioggia
@@ -1350,7 +1705,7 @@ function init() {
         "   + sin(p.x * 34.0 - uTime * 3.1) * 0.008;" +
         " float streak = exp(-pow(streakY / 0.14, 2.0))" +
         "   * smoothstep(-1.0, 0.55, p.x) * (1.0 - smoothstep(0.55, 1.05, p.x));" +
-        " col += vec3(0.035, 0.18, 0.035) * streak * (0.08 + 0.16 * glow) * liquid;" +
+        " col += uFluidCol * streak * (0.10 + 0.30 * glow) * liquid;" +
         // specchio del cielo notturno sulla superficie
         " col += uSkyRef * (0.40 + 1.5 * fres) * liquid;" +
         // riflesso di luna e fulmini, tremolante sulle increspature
@@ -1361,14 +1716,14 @@ function init() {
         " col += vec3(0.62, 0.70, 0.95) * uFlash *" +
         "   (0.05 + 0.22 * fres + pow(fd, 90.0) * 0.9) * liquid;" +
         // anelli di pioggia che prendono luce verde e del cielo
-        " col += (vec3(0.10, 0.34, 0.07) * glow + vec3(0.45, 0.56, 0.74) * 0.35)" +
+        " col += (uFluidCol * 0.9 * glow + vec3(0.45, 0.56, 0.74) * 0.35)" +
         "   * ringSum * (0.10 + 0.22 * fres + uFlash * 0.35) * liquid;" +
         // menisco: filo di luce dove il fluido incontra la terra
         " float men = exp(-pow((r - shape + 0.07) / 0.055, 2.0)) * liquid;" +
-        " col += (vec3(0.05, 0.20, 0.04) * uPulse + uSkyRef * 1.4) * men * 0.5;" +
+        " col += (uFluidCol * 0.85 * uPulse + uSkyRef * 1.4) * men * 0.5;" +
         // alone bagnato: solo terreno scurito, niente colore proprio
         " vec3 wetCol = vec3(0.008, 0.013, 0.009)" +
-        "   + vec3(0.012, 0.05, 0.010) * wet * uPulse;" +
+        "   + uFluidCol * 0.16 * wet * uPulse;" +
         " col = mix(wetCol, col, clamp(liquid * 1.6, 0.0, 1.0));" +
         " float dCam = distance(vWp, cameraPosition);" +
         " float fade = 1.0 - smoothstep(40.0, 60.0, dCam);" +
@@ -1425,8 +1780,8 @@ function init() {
     sctx.fillStyle = endG; sctx.fillRect(0, 0, 256, 512);
     sctx.globalCompositeOperation = "source-over";
     spillMat = new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(spillCanvas), color: 0x5d9c42,
-      transparent: true, opacity: 0.16,
+      map: new THREE.CanvasTexture(spillCanvas), color: 0xffffff,
+      transparent: true, opacity: 0.18,
       blending: THREE.AdditiveBlending, depthWrite: false
     });
     spillGeo = new THREE.PlaneGeometry(4.2, 9);
@@ -1445,16 +1800,55 @@ function init() {
   var BARREL_CELL = 36;
   var barrelPool = [];
   var barrelCell = { x: 9999, z: 9999 };
+  // Struttura di gioco: ogni ondata si verifica vicino a un
+  // barile diverso, mai troppo vicino all'ultimo usato. Prima
+  // lo raggiungi (segnato sulla minimappa, nemici strada
+  // facendo), poi l'ondata parte intorno a esso. Il barile
+  // obiettivo ha uno slot dedicato nel pool (l'ultimo), cosi
+  // resta sempre presente e solido anche se la griglia
+  // riciclata intorno alla lumaca si sposta; la cella della
+  // griglia che coincide con lui si spegne, niente doppioni.
+  var gamePhase = "travel"; // "travel" verso il barile, "wave" intorno a esso
+  var objective = null;     // {x,z,r,cellX,cellZ,rot,sc} barile da raggiungere
+  var lastObjective = { x: BARREL.x, z: BARREL.z, cellX: 9999, cellZ: 9999 };
+  var prevObjective = null; // quello prima ancora: niente ping-pong
+  function barrelCellData(tx, tz) {
+    var sc = 0.9 + hash2(tx, tz, 63) * 0.22;
+    return {
+      x: tx * BARREL_CELL + (hash2(tx, tz, 61) - 0.5) * 16,
+      z: tz * BARREL_CELL + (hash2(tx, tz, 62) - 0.5) * 16,
+      sc: sc, r: 6.0 * sc,
+      rot: hash2(tx, tz, 64) * Math.PI * 2,
+      cellX: tx, cellZ: tz
+    };
+  }
+  function placeBarrelSlot(b, d) {
+    b.x = d.x; b.z = d.z; b.r = d.r;
+    b.group.position.set(d.x, 0, d.z);
+    b.group.rotation.y = d.rot;
+    b.group.scale.setScalar(d.sc);
+    b.drip = dripWorldDir(d.rot);
+  }
+  function layoutObjectiveSlot() {
+    var b = barrelPool[9];
+    if (!b) return;
+    if (!objective) {
+      b.active = false; b.group.visible = false;
+      return;
+    }
+    placeBarrelSlot(b, objective);
+    b.active = true; b.group.visible = true;
+  }
   var barrelLightsPool = [0, 1, 2].map(function () {
-    var li = new THREE.PointLight(0x53b83a, 0, 15, 2.0);
+    var li = new THREE.PointLight(FLUID_HEX, 0, 15, 2.0);
     scene.add(li);
     return li;
   });
-  for (var bpi = 0; bpi < 9; bpi++) {
+  for (var bpi = 0; bpi < 10; bpi++) { // 9 di griglia + 1 obiettivo
     var bGroup = new THREE.Group();
     scene.add(bGroup);
     var bGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: barrelGlowTex, color: 0x4fae35, transparent: true, opacity: 0.13,
+      map: barrelGlowTex, color: FLUID_HEX, transparent: true, opacity: 0.13,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false
     }));
     bGlow.scale.set(5.2, 5.2, 1);
@@ -1467,7 +1861,9 @@ function init() {
     bGroup.add(bFog);
     bGroup.add(makeBarrelShadow());
     barrelPool.push({ group: bGroup, glow: bGlow, fog: bFog, x: 0, z: 0, r: 6.0,
-      active: false, drip: { x: DRIP_DIR.x, z: DRIP_DIR.z } });
+      active: false, isObjective: bpi === 9,
+      drip: { x: DRIP_DIR.x, z: DRIP_DIR.z } });
+    if (bpi === 9) bGroup.visible = false; // finche non c'e un obiettivo
   }
   function layoutBarrels(cx, cz) {
     barrelCell.x = cx; barrelCell.z = cz;
@@ -1476,24 +1872,69 @@ function init() {
       for (var iz = -1; iz <= 1; iz++, idx++) {
         var tx = cx + ix, tz = cz + iz;
         var b = barrelPool[idx];
-        b.x = tx * BARREL_CELL + (hash2(tx, tz, 61) - 0.5) * 16;
-        b.z = tz * BARREL_CELL + (hash2(tx, tz, 62) - 0.5) * 16;
-        var sc = 0.9 + hash2(tx, tz, 63) * 0.22;
-        b.r = 6.0 * sc;
-        // mai addosso al barile di partenza ne alla zona iniziale
+        placeBarrelSlot(b, barrelCellData(tx, tz));
+        // mai addosso al barile di partenza ne alla zona iniziale;
+        // la cella del barile obiettivo la mostra il suo slot
+        // dedicato, qui si spegne per non duplicarlo
         b.active = Math.hypot(b.x - BARREL.x, b.z - BARREL.z) > 21 &&
-          Math.hypot(b.x, b.z) > 15;
+          Math.hypot(b.x, b.z) > 15 &&
+          !(objective && tx === objective.cellX && tz === objective.cellZ);
         b.group.visible = b.active;
-        b.group.position.set(b.x, 0, b.z);
-        b.group.rotation.y = hash2(tx, tz, 64) * Math.PI * 2;
-        b.group.scale.setScalar(sc);
-        // direzione mondiale della colatura di questo barile:
-        // bagliore, pozza e sbavatura sono gia al suo piede in
-        // coordinate locali e ruotano col gruppo, la luce vera
-        // si posiziona da qui
-        b.drip = dripWorldDir(b.group.rotation.y);
       }
     }
+    layoutObjectiveSlot();
+  }
+  // Sceglie il prossimo barile obiettivo: sempre un barile vero
+  // della griglia, diverso dall'ultimo e non troppo vicino a
+  // esso (almeno ~34 unita), a distanza di viaggio dalla
+  // lumaca (ne addosso ne perso nel prato). Se nessun candidato
+  // rispetta tutto, i vincoli si allargano a scalare, ma mai
+  // lo stesso barile due volte di fila.
+  function chooseObjective() {
+    var px = snailRoot.position.x, pz = snailRoot.position.z;
+    var pcx = Math.round(px / BARREL_CELL), pcz = Math.round(pz / BARREL_CELL);
+    var tiers = [
+      { minP: 27, maxP: 52, minLast: 34 },
+      { minP: 24, maxP: 58, minLast: 30 },
+      { minP: 20, maxP: 72, minLast: 25 },
+      { minP: 16, maxP: 999, minLast: 0 }
+    ];
+    for (var ti = 0; ti < tiers.length; ti++) {
+      var tier = tiers[ti], best = null, bestScore = -1e9;
+      for (var tx = pcx - 3; tx <= pcx + 3; tx++) {
+        for (var tz = pcz - 3; tz <= pcz + 3; tz++) {
+          if (lastObjective && tx === lastObjective.cellX &&
+              tz === lastObjective.cellZ) continue;
+          if (ti < 2 && prevObjective && tx === prevObjective.cellX &&
+              tz === prevObjective.cellZ) continue;
+          var d = barrelCellData(tx, tz);
+          if (Math.hypot(d.x - BARREL.x, d.z - BARREL.z) <= 21 ||
+              Math.hypot(d.x, d.z) <= 15) continue;
+          var distP = Math.hypot(d.x - px, d.z - pz);
+          if (distP < tier.minP || distP > tier.maxP) continue;
+          var distLast = lastObjective
+            ? Math.hypot(d.x - lastObjective.x, d.z - lastObjective.z)
+            : 999;
+          if (distLast < tier.minLast) continue;
+          // preferisce viaggi medi (~38) e barili ben lontani
+          // dall'ultimo, con un pizzico di caso per variare
+          var score = -Math.abs(distP - 38) * 0.6 +
+            Math.min(distLast, 72) * 0.25 + Math.random() * 14;
+          if (score > bestScore) { bestScore = score; best = d; }
+        }
+      }
+      if (best) {
+        objective = best;
+        layoutBarrels(barrelCell.x, barrelCell.z);
+        return objective;
+      }
+    }
+    return objective;
+  }
+  function objectiveDist() {
+    if (!objective) return 999;
+    return Math.hypot(objective.x - snailRoot.position.x,
+      objective.z - snailRoot.position.z);
   }
   layoutBarrels(0, 0);
   // Tutta la striscia di fluido disegnata sul barile deve essere
@@ -1502,12 +1943,16 @@ function init() {
   // colatura (e l'anello del tappo da cui parte), ma e debolissima:
   // pixel giallo-oliva scuri, che a intensita bassa sparivano nel
   // buio tranne al piede illuminato dalla luce. La rigeneriamo da
-  // quella maschera: nucleo verde radioattivo a piena forza lungo
-  // tutta la striscia, con un alone appena piu largo (dilatazione
-  // morbida) cosi la linea sottile resta continua anche da lontano
-  // e con i mipmap, senza far brillare la ruggine intorno.
+  // quella maschera: nucleo del colore unico del fluido
+  // (FLUID_RGB, lo stesso della pozzanghera) lungo tutta la
+  // striscia e sulle gocce, con un alone appena piu largo
+  // (dilatazione morbida) cosi la linea sottile resta continua
+  // anche da lontano e con i mipmap, senza far brillare la
+  // ruggine intorno. Anche la texture base viene ritinta
+  // dove c'e il fluido: sotto l'emissivo non resta piu la
+  // striscia giallo-oliva originale, che staccava dalla pozza.
   var barrelMats = []; // materiale condiviso da partenza e cloni sparsi
-  function makeDripEmissiveTexture(srcTex) {
+  function makeFluidTextures(srcTex, baseTex) {
     if (!srcTex || !srcTex.image) return null;
     var S = 1024;
     var c = document.createElement("canvas"); c.width = c.height = S;
@@ -1552,22 +1997,45 @@ function init() {
     for (var j = 0, q = 0; j < S * S; j++, q += 4) {
       var v = Math.max(core[j], blur[j] * 0.72);
       if (v > 1) v = 1;
-      d[q] = 52 * v;       // verde radioattivo profondo, non
-      d[q + 1] = 196 * v;  // bianco neon: fluido luminoso ma
-      d[q + 2] = 44 * v;   // credibile sul metallo arrugginito
+      d[q] = FLUID_RGB[0] * v;     // stesso identico verde
+      d[q + 1] = FLUID_RGB[1] * v; // della pozzanghera e del
+      d[q + 2] = FLUID_RGB[2] * v; // rivolo a terra
       d[q + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
-    var tex = new THREE.CanvasTexture(c);
-    tex.flipY = srcTex.flipY; // stessa orientazione UV del modello
-    tex.wrapS = srcTex.wrapS;
-    tex.wrapT = srcTex.wrapT;
-    if ("colorSpace" in srcTex) tex.colorSpace = srcTex.colorSpace;
-    tex.anisotropy = 4;
-    tex.needsUpdate = true;
-    return tex;
+    function finishTex(canvas, src) {
+      var tex = new THREE.CanvasTexture(canvas);
+      tex.flipY = src.flipY; // stessa orientazione UV del modello
+      tex.wrapS = src.wrapS;
+      tex.wrapT = src.wrapT;
+      if ("colorSpace" in src) tex.colorSpace = src.colorSpace;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+    var out = { emissive: finishTex(c, srcTex), base: null };
+    if (baseTex && baseTex.image) {
+      var bc = document.createElement("canvas");
+      bc.width = bc.height = S;
+      var bctx = bc.getContext("2d");
+      bctx.drawImage(baseTex.image, 0, 0, S, S);
+      var bimg = bctx.getImageData(0, 0, S, S);
+      var bd = bimg.data;
+      for (var k2 = 0, q2 = 0; k2 < S * S; k2++, q2 += 4) {
+        // fluido scuro dello stesso colore: la luce che lo
+        // colpisce restituisce la tinta della pozza, non giallo
+        var bk = core[k2] * 0.88;
+        if (bk <= 0.01) continue;
+        bd[q2] += (26 - bd[q2]) * bk;
+        bd[q2 + 1] += (62 - bd[q2 + 1]) * bk;
+        bd[q2 + 2] += (28 - bd[q2 + 2]) * bk;
+      }
+      bctx.putImageData(bimg, 0, 0);
+      out.base = finishTex(bc, baseTex);
+    }
+    return out;
   }
-  loader.load("assets/asset9.glb", function (gltf) {
+  loader.load("assets/asset11.glb", function (gltf) {
     var model = gltf.scene;
     model.traverse(function (o) {
       if (!o.isMesh) return;
@@ -1580,8 +2048,12 @@ function init() {
         o.material.color.setRGB(1.85, 1.68, 1.48); // ruggine leggibile di notte, senza bagliori
         if (o.material.emissiveMap && !o.material.userData.dripGlow) {
           o.material.userData.dripGlow = true;
-          var dripTex = makeDripEmissiveTexture(o.material.emissiveMap);
-          if (dripTex) o.material.emissiveMap = dripTex;
+          var fluidTex = makeFluidTextures(
+            o.material.emissiveMap, o.material.map);
+          if (fluidTex) {
+            o.material.emissiveMap = fluidTex.emissive;
+            if (fluidTex.base) o.material.map = fluidTex.base;
+          }
           // il colore sta gia nella maschera rigenerata: bianco
           // neutro, intensita contenuta ma chiaramente luminosa
           // lungo tutta la colatura; pulsa nel loop (barrelMats).
@@ -1589,7 +2061,7 @@ function init() {
           // la striscia brilla su tutti i barili, non solo sul
           // primo.
           if (o.material.emissive) o.material.emissive.setRGB(1.0, 1.0, 1.0);
-          if ("emissiveIntensity" in o.material) o.material.emissiveIntensity = 0.65;
+          if ("emissiveIntensity" in o.material) o.material.emissiveIntensity = 0.26;
           o.material.needsUpdate = true;
           barrelMats.push(o.material);
         }
@@ -1666,7 +2138,7 @@ function init() {
     medalCam.lookAt(0, 0, 0);
     var medalLoader = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) medalLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    medalLoader.load("assets/asset10.glb", function (gltf) {
+    medalLoader.load("assets/asset12.glb", function (gltf) {
       var model = gltf.scene;
       model.traverse(function (o) {
         if (o.isMesh) {
@@ -1789,7 +2261,7 @@ function init() {
     scene.add(m);
     return m;
   })();
-  loader.load("assets/asset11.glb", function (gltf) {
+  loader.load("assets/asset13.glb", function (gltf) {
     antTemplate = gltf.scene;
     antTemplate.traverse(function (o) {
       if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; }
@@ -1875,7 +2347,7 @@ function init() {
   // umida appena piu scura, poi sparisce.
   var SLIME_MAX_PTS = softwareGL ? 190 : 260;
   var SLIME_STEP = 0.065;   // distanza tra i punti del percorso
-  var SLIME_HALF_W = 0.27;  // meta larghezza del piede
+  var SLIME_HALF_W = 0.30;  // meta larghezza del piede
   // Sezione trasversale: u da -1.65 a 1.65 (oltre |u|=1 e solo
   // l'alone bagnato), altezza e pendenza per la normale.
   var SLIME_ACROSS = [-1.65, -1.2, -0.88, -0.58, -0.3, 0,
@@ -1884,11 +2356,11 @@ function init() {
     var au = Math.abs(u), y, dy;
     if (au <= 1) {
       var bead = Math.exp(-Math.pow((au - 0.82) / 0.14, 2));
-      y = 0.007 + 0.016 * (1 - u * u) + 0.005 * bead;
+      y = 0.010 + 0.020 * (1 - u * u) + 0.007 * bead;
       dy = -0.032 * u
         + 0.005 * bead * (-2 * (au - 0.82) / 0.0196) * (u < 0 ? -1 : 1);
     } else {
-      y = 0.0045; dy = 0;
+      y = 0.006; dy = 0;
     }
     return { u: u, y: y, slope: dy / SLIME_HALF_W };
   });
@@ -1896,6 +2368,10 @@ function init() {
   var slimeLaserOnU = { value: 0 };
   var slimeCenterU = { value: new THREE.Vector3() };
   var slimeHeroPosU = { value: new THREE.Vector3(1.4, 2.3, 1.6) };
+  // piede della colatura del barile piu vicino: la bava ne
+  // riflette la luce verde come le pozzanghere radioattive
+  var slimeBarrelPosU = { value: new THREE.Vector3(0, 1.15, -20) };
+  var slimeBarrelGlowU = { value: 0 };
   var slimeMesh = (function () {
     var nodes = SLIME_MAX_PTS + 1, across = SLIME_ACROSS.length;
     var geo = new THREE.BufferGeometry();
@@ -1923,7 +2399,9 @@ function init() {
         uMoonDir: { value: lightDirVec }, // sole di giorno, luna di notte
         uGlintCol: glintColU, uSkyRef: skyRefU, uDay: dayU,
         uCenter: slimeCenterU, uHeroPos: slimeHeroPosU,
-        uLaserPos: slimeLaserPosU, uLaserOn: slimeLaserOnU
+        uLaserPos: slimeLaserPosU, uLaserOn: slimeLaserOnU,
+        uRainAmt: rainAmtU, uPulse: puddlePulseU,
+        uBarrelPos: slimeBarrelPosU, uBarrelGlow: slimeBarrelGlowU
       },
       vertexShader:
         "attribute vec4 aData; attribute vec2 aData2; attribute vec2 aDir;" +
@@ -1940,6 +2418,8 @@ function init() {
         "uniform vec3 uMoonDir; uniform vec3 uGlintCol; uniform vec3 uSkyRef;" +
         "uniform float uDay; uniform vec3 uCenter; uniform vec3 uHeroPos;" +
         "uniform vec3 uLaserPos; uniform float uLaserOn;" +
+        "uniform float uRainAmt; uniform float uPulse;" +
+        "uniform vec3 uBarrelPos; uniform float uBarrelGlow;" +
         "varying vec3 vWp; varying vec2 vDir; varying float vU;" +
         "varying float vS; varying float vAge; varying float vSlope;" +
         "varying float vTail; varying float vHeadDist;" +
@@ -1951,12 +2431,12 @@ function init() {
         "void main(){" +
         " float au = abs(vU);" +
         // invecchiamento: il riflesso svanisce prima della macchia
-        " float fresh = exp(-max(vAge, 0.0) * 0.05);" +
-        " float ageFade = 1.0 - smoothstep(24.0, 72.0, vAge);" +
+        " float fresh = exp(-max(vAge, 0.0) * 0.035);" +
+        " float ageFade = 1.0 - smoothstep(30.0, 85.0, vAge);" +
         " float tailFade = 1.0 - smoothstep(0.80, 1.0, vTail);" +
         " float dCtr = distance(vWp.xz, uCenter.xz);" +
-        " float distFade = 1.0 - smoothstep(10.5, 15.5, dCtr);" +
-        " float headFade = 0.30 + 0.70 * smoothstep(0.0, 0.55, vHeadDist);" +
+        " float distFade = 1.0 - smoothstep(13.0, 19.0, dCtr);" +
+        " float headFade = 0.55 + 0.45 * smoothstep(0.0, 0.55, vHeadDist);" +
         " float life = ageFade * tailFade * distFade * headFade;" +
         " if (life <= 0.003) discard;" +
         // corpo del film: bordo sfrangiato, spessore irregolare,
@@ -1979,47 +2459,87 @@ function init() {
         "   snoise(vec2(vU * 3.0, vS * 2.0)) * 2.4;" +
         " float ridge = sin(ridgePh);" +
         " float bead = exp(-pow((au - 0.82) / 0.13, 2.0));" + // margini spessi
-        // normale: cupola + onde + microgranulosita del gel
+        // anelli di pioggia che si allargano sul film, stessa
+        // ricetta delle pozzanghere radioattive
+        " vec2 rp = vWp.xz * 3.4; vec2 cell = floor(rp);" +
+        " float ringSum = 0.0; vec2 rgrad = vec2(0.0);" +
+        " for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {" +
+        "   vec2 c = cell + vec2(float(i), float(j));" +
+        "   float h = shash(c); if (h > 0.78) continue;" +
+        "   vec2 ctr = c + 0.18 + 0.64 * vec2(shash(c + 7.0), shash(c + 13.0));" +
+        "   float rage = fract(uTime * 0.42 + h * 7.31);" +
+        "   vec2 dv = rp - ctr; float d = length(dv);" +
+        "   float rad = rage * 0.46;" +
+        "   float ring = exp(-pow((d - rad) * 24.0, 2.0)) * (1.0 - rage);" +
+        "   ring += 0.55 * exp(-pow((d - rad * 0.55) * 30.0, 2.0)) * (1.0 - rage);" +
+        "   ringSum += ring;" +
+        "   rgrad += (d > 0.001 ? dv / d : vec2(0.0)) * ring * (rad - d) * 6.0;" +
+        " }" +
+        " ringSum *= uRainAmt;" +
+        // normale: cupola + onde + microgranulosita del gel +
+        // increspature degli anelli di pioggia
         " vec2 perp = vec2(-vDir.y, vDir.x);" +
         " float micro = snoise(vec2(vS * 23.0, vU * 17.0)) - 0.5;" +
         " vec3 n = normalize(vec3(0.0, 1.0, 0.0)" +
-        "   - vec3(perp.x, 0.0, perp.y) * (vSlope + micro * 0.10)" +
+        "   - vec3(perp.x, 0.0, perp.y) * (vSlope + micro * 0.14)" +
         "   - vec3(vDir.x, 0.0, vDir.y) *" +
-        "     (cos(ridgePh) * 0.085 * fresh + micro * 0.05));" +
+        "     (cos(ridgePh) * 0.11 * fresh + micro * 0.07)" +
+        "   + vec3(rgrad.x, 0.0, rgrad.y) * 0.055 * uRainAmt);" +
         " vec3 V = normalize(cameraPosition - vWp);" +
-        " float fres = pow(1.0 - max(V.y, 0.0), 3.0);" +
+        " float fres = 0.07 + 0.93 * pow(1.0 - max(V.y, 0.0), 2.4);" +
         // strisciate longitudinali: il riflesso si rompe lungo la scia
         " float streak = 0.45 + 0.55 * snoise(vec2(vU * 13.0, vS * 1.15));" +
         " float gloss = body * thick * streak * (0.25 + 0.75 * fresh)" +
         "   * (0.72 + 0.55 * bead) * (0.85 + 0.30 * max(ridge, 0.0));" +
         // base: terreno bagnato e scurito, quasi niente colore proprio;
         // il film specchia il cielo dell'ora (notte blu, giorno azzurro)
-        " vec3 col = mix(vec3(0.008, 0.015, 0.010), vec3(0.045, 0.065, 0.038), uDay);" +
-        " col += uSkyRef * (0.5 + 1.1 * fres) * (0.35 + 0.65 * fres)" +
-        "   * body * (0.3 + 0.7 * fresh);" +
+        " vec3 col = mix(vec3(0.014, 0.026, 0.018), vec3(0.045, 0.065, 0.038), uDay);" +
+        " col += uSkyRef * (1.1 + 2.4 * fres) * body * (0.35 + 0.65 * fresh);" +
+        // velo verde radioattivo quando passi vicino a un barile
+        " col += vec3(0.015, 0.070, 0.018) * body * fresh *" +
+        "   uBarrelGlow * uPulse * (0.4 + 0.6 * fres);" +
+        // menisco: filo di luce dove il film incontra la terra
+        " float edge = body * (1.0 - body) * 4.0;" +
+        " col += (uSkyRef * 1.6 + vec3(0.010, 0.045, 0.012) *" +
+        "   uBarrelGlow) * edge * 0.14 * (0.35 + 0.65 * fresh);" +
         // iridescenza da film sottile, appena accennata
         " vec3 irid = 0.5 + 0.5 * cos(6.2831 *" +
         "   (fres * 1.35 + thick * 0.30) + vec3(0.0, 2.1, 4.2));" +
-        " col += irid * 0.016 * fres * gloss;" +
+        " col += irid * 0.030 * fres * gloss;" +
         " float spec = 0.0;" +
         // sole/luna: glint stretto + alone largo, come sulle pozzanghere
         " vec3 Hm = normalize(uMoonDir + V);" +
         " float sm = pow(max(dot(n, Hm), 0.0), 260.0) * 0.95" +
-        "   + pow(max(dot(n, Hm), 0.0), 42.0) * 0.055;" +
+        "   + pow(max(dot(n, Hm), 0.0), 42.0) * 0.10" +
+        "   + pow(max(dot(n, Hm), 0.0), 10.0) * 0.030;" +
         " col += uGlintCol * sm * gloss; spec += sm * gloss;" +
         // luce vicina sulla protagonista: la bava fresca luccica
         " vec3 Lh = uHeroPos - vWp; float dh = length(Lh); Lh /= dh;" +
         " vec3 Hh = normalize(Lh + V);" +
-        " float sh = (pow(max(dot(n, Hh), 0.0), 90.0) * 0.55" +
-        "   + pow(max(dot(n, Hh), 0.0), 18.0) * 0.09) / (1.0 + dh * dh * 0.30);" +
+        " float sh = (pow(max(dot(n, Hh), 0.0), 90.0) * 0.65" +
+        "   + pow(max(dot(n, Hh), 0.0), 18.0) * 0.14" +
+        "   + pow(max(dot(n, Hh), 0.0), 8.0) * 0.05) / (1.0 + dh * dh * 0.30);" +
         " col += vec3(0.60, 0.70, 0.92) * sh * gloss; spec += sh * gloss;" +
-        // fulmine: tutta la scia si accende per un istante
+        // fulmine: tutta la scia si accende per un istante,
+        // come la superficie delle pozzanghere
         " vec3 Hf2 = normalize(uFlashDir + V);" +
-        " float sf2 = pow(max(dot(n, Hf2), 0.0), 120.0) * 0.85" +
-        "   + pow(max(dot(n, Hf2), 0.0), 24.0) * 0.10;" +
+        " float sf2 = pow(max(dot(n, Hf2), 0.0), 120.0) * 0.95" +
+        "   + pow(max(dot(n, Hf2), 0.0), 24.0) * 0.16;" +
         " col += vec3(0.62, 0.70, 0.95) * sf2 * gloss * uFlash;" +
         " spec += sf2 * gloss * uFlash;" +
-        " col += vec3(0.62, 0.70, 0.95) * uFlash * 0.035 * fres * body;" +
+        " col += vec3(0.62, 0.70, 0.95) * uFlash * 0.09 * fres * body;" +
+        // luce verde del barile vicino, specchiata nel film
+        " vec3 Lb = uBarrelPos - vWp; float db = length(Lb); Lb /= db;" +
+        " vec3 Hb = normalize(Lb + V);" +
+        " float sg = (pow(max(dot(n, Hb), 0.0), 90.0) * 0.85" +
+        "   + pow(max(dot(n, Hb), 0.0), 16.0) * 0.14)" +
+        "   / (1.0 + db * db * 0.045) * uBarrelGlow * uPulse;" +
+        " col += vec3(0.10, 0.55, 0.12) * sg * gloss;" +
+        " spec += sg * gloss * 0.8;" +
+        // anelli di pioggia che prendono luce del cielo e verde
+        " col += (uSkyRef * 1.3 + vec3(0.02, 0.10, 0.02) * uBarrelGlow)" +
+        "   * ringSum * body * (0.12 + 0.30 * fres + uFlash * 0.35);" +
+        " spec += ringSum * body * 0.16;" +
         // riflesso del laser sul punto colpito
         " vec3 Ll = normalize(uLaserPos - vWp); vec3 Hl = normalize(Ll + V);" +
         " float sl2 = pow(max(dot(n, Hl), 0.0), 110.0) * 1.5" +
@@ -2031,14 +2551,17 @@ function init() {
         " float bh = shash(bid);" +
         " vec2 bctr = bid + 0.25 + 0.5 * vec2(shash(bid + 7.0), shash(bid + 13.0));" +
         " float bubble = smoothstep(0.16, 0.03, length(bc - bctr))" +
-        "   * step(0.965, bh) * fresh * body;" +
+        "   * step(0.94, bh) * fresh * body;" +
         " col += vec3(0.75, 0.85, 0.95) * bubble *" +
         "   (0.10 + 0.5 * max(dot(n, Hm), 0.0));" +
         " spec += bubble * 0.25;" +
-        // alfa: macchia bagnata tenue, i riflessi la rendono opaca
-        " float alpha = wet * 0.15 + body * thick *" +
-        "   (0.10 + 0.20 * fresh) * (0.92 + 0.08 * ridge);" +
-        " alpha = clamp(alpha + spec * 0.85, 0.0, 0.92) * life;" +
+        // alfa: film quasi trasparente ma ben presente, alone
+        // bagnato tenue intorno, i riflessi lo rendono opaco
+        " float alpha = wet * 0.20 + body * thick *" +
+        "   (0.20 + 0.30 * fresh) * (0.92 + 0.08 * ridge)" +
+        "   + edge * 0.16 * (0.35 + 0.65 * fresh)" +
+        "   + ringSum * body * 0.10;" +
+        " alpha = clamp(alpha + spec * 0.85, 0.0, 0.94) * life;" +
         " if (alpha <= 0.003) discard;" +
         " gl_FragColor = vec4(col, alpha); }"
     });
@@ -2140,6 +2663,21 @@ function init() {
   function updateSlime(sx, sz) {
     slimeCenterU.value.set(sx, 0, sz);
     slimeHeroPosU.value.set(sx + 1.4, 2.3, sz + 1.6); // come heroLight
+    // barile piu vicino (partenza, griglia, obiettivo): la bava
+    // ne riflette il bagliore verde dal piede della colatura
+    var bestD = 1e9, bestX = 0, bestZ = -20;
+    for (var bi = -1; bi < barrelPool.length; bi++) {
+      var bb = bi < 0 ? BARREL : barrelPool[bi];
+      if (bi >= 0 && !bb.active) continue;
+      var bdrip = bi < 0 ? barrelDrip : bb.drip;
+      var fx2 = bb.x + bdrip.x * (bb.r + 0.4);
+      var fz2 = bb.z + bdrip.z * (bb.r + 0.4);
+      var bd = Math.hypot(fx2 - sx, fz2 - sz);
+      if (bd < bestD) { bestD = bd; bestX = fx2; bestZ = fz2; }
+    }
+    slimeBarrelPosU.value.set(bestX, 1.15, bestZ);
+    var bg = Math.max(0, 1 - bestD / 26);
+    slimeBarrelGlowU.value = bg * bg;
     var last = slimePts[slimePts.length - 1];
     if (last) {
       var d = Math.hypot(sx - last.x, sz - last.z);
@@ -2222,8 +2760,8 @@ function init() {
       var w = 2.2 + rand() * 3.4;
       var tone = 0.7 + rand() * 0.8;
       var grad = ctx.createLinearGradient(0, 256, 0, 256 - h);
-      grad.addColorStop(0, "rgba(" + Math.round(40 * tone) + "," + Math.round(68 * tone) + "," + Math.round(44 * tone) + ",1)");
-      grad.addColorStop(1, "rgba(" + Math.round(132 * tone) + "," + Math.round(172 * tone) + "," + Math.round(112 * tone) + ",1)");
+      grad.addColorStop(0, "rgba(" + Math.round(24 * tone) + "," + Math.round(42 * tone) + "," + Math.round(28 * tone) + ",1)");
+      grad.addColorStop(1, "rgba(" + Math.round(72 * tone) + "," + Math.round(100 * tone) + "," + Math.round(60 * tone) + ",1)");
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.moveTo(bx - w, 256);
@@ -2253,8 +2791,8 @@ function init() {
     geo.setIndex(idx);
     var mat = new THREE.MeshStandardMaterial({
       map: tex, alphaTest: 0.32, side: THREE.DoubleSide,
-      roughness: 0.78, metalness: 0, color: 0xb8c8a2, envMapIntensity: 0.25,
-      emissive: 0x39512e, emissiveMap: tex, emissiveIntensity: 0.5
+      roughness: 0.78, metalness: 0, color: 0x5c6e52, envMapIntensity: 0.18,
+      emissive: 0x1e2e1c, emissiveMap: tex, emissiveIntensity: 0.14
     });
     tuftMatRef = mat;
     mat.onBeforeCompile = function (sh) {
@@ -2290,7 +2828,7 @@ function init() {
   })();
   function updateTufts(sx, sz) {
     if (!tuftMesh) return;
-    if (Math.hypot(sx - tuftCenter.x, sz - tuftCenter.z) < 0.2) return;
+    if (Math.hypot(sx - tuftCenter.x, sz - tuftCenter.z) < 0.05) return;
     tuftCenter.x = sx; tuftCenter.z = sz;
     var A = TUFT_AREA;
     for (var i = 0; i < tuftData.length; i++) {
@@ -2298,13 +2836,23 @@ function init() {
       var dx = ((d.x - sx) % A + A * 1.5) % A - A / 2;
       var dz = ((d.z - sz) % A + A * 1.5) % A - A / 2;
       var dist = Math.hypot(dx, dz);
-      // sparisce piano nella foschia lontano, si ritira vicino alla lumaca
+      // Lontano sfuma nella foschia; vicino alla lumaca si
+      // abbassa e si stringe con sfumatura larga, senza sparire
+      // del tutto (niente cerchio spoglio) e senza compenetrare
+      // testa, corpo o guscio. Inclinato via da lei al passaggio.
       var far = 1 - Math.min(1, Math.max(0, (dist - 9) / 6));
-      var near = Math.min(1, Math.max(0, (dist - 1.7) / 1.1));
-      var k = far * far * (3 - 2 * far) * near;
-      _e.set(0, d.rot, 0); _q.setFromEuler(_e);
+      var fk = far * far * (3 - 2 * far);
+      var nearK = Math.min(1, Math.max(0, (dist - 0.8) / 1.3));
+      nearK = nearK * nearK * (3 - 2 * nearK);
+      var kw = fk * (0.35 + 0.65 * nearK);
+      var kh = fk * (0.16 + 0.84 * nearK);
+      var tilt = (1 - nearK) * 0.55;
+      var tiltYaw = Math.atan2(dx, dz);
+      _e.set(Math.cos(tiltYaw) * tilt, d.rot,
+             -Math.sin(tiltYaw) * tilt, "YXZ");
+      _q.setFromEuler(_e);
       _p.set(sx + dx, -0.02, sz + dz);
-      _s.set(d.w * k, d.h * k, d.w * k);
+      _s.set(d.w * kw, d.h * kh, d.w * kw);
       _m.compose(_p, _q, _s);
       tuftMesh.setMatrixAt(i, _m);
     }
@@ -2319,8 +2867,8 @@ function init() {
   // senza tone mapping (l'ACES sbiancava il rosso in giallo).
   // Creati nascosti: si accendono solo nei frame in cui la lumaca
   // spara a una formica davanti, orientati occhio -> formica, e
-  // si spengono subito dopo. Niente aloni, niente luci extra,
-  // niente sprite: senza bersaglio non si vede alcun raggio.
+  // si spengono subito dopo. Senza bersaglio non si vede
+  // alcun raggio ne alone: tutto vive solo durante il fuoco.
   var laserRays = [null, null];   // mesh dei due raggi
   var laserT = 0;                 // tempo residuo di accensione
   var laserDist = 0;              // distanza della formica colpita
@@ -2348,7 +2896,7 @@ function init() {
   }
   laserRays[0] = makeLaserRay();
   laserRays[1] = makeLaserRay();
-  loader.load("assets/asset12.glb", function (gltf) {
+  loader.load("assets/asset14.glb", function (gltf) {
     var src = null;
     gltf.scene.traverse(function (o) { if (o.isMesh && !src) src = o; });
     if (!src) return;
@@ -2364,6 +2912,81 @@ function init() {
   }, undefined, function () { /* resta il cilindro sottile */ });
   var _laserDir = new THREE.Vector3(), _laserFwd = new THREE.Vector3(0, 0, 1),
       _laserFrom = new THREE.Vector3(), _laserTo = new THREE.Vector3();
+  // Alone per ogni occhio mentre spara: tre strati additivi
+  // ancorati all'occhio vero (nucleo bianco-caldo, bagliore
+  // arancio, alone rosso morbido con sfumatura gaussiana),
+  // pulsanti piano col fuoco. Rosso come il raggio: e la luce
+  // della sorgente, non un effetto a parte. Niente arco tra
+  // gli occhi e niente alone unico al centro.
+  function eyeHaloTexture() {
+    var c = document.createElement("canvas"); c.width = c.height = 256;
+    var ctx = c.getContext("2d");
+    var grad = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(0.10, "rgba(255,255,255,0.88)");
+    grad.addColorStop(0.24, "rgba(255,255,255,0.52)");
+    grad.addColorStop(0.42, "rgba(255,255,255,0.24)");
+    grad.addColorStop(0.62, "rgba(255,255,255,0.09)");
+    grad.addColorStop(0.82, "rgba(255,255,255,0.025)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }
+  var eyeHaloTex = eyeHaloTexture();
+  // strati: [scala rispetto all'alone esterno, colore, opacita]
+  var EYE_HALO_LAYERS = [
+    [1.0, 0xff2008, 0.30],   // alone esterno rosso, largo e tenue
+    [0.52, 0xff5a1e, 0.50],  // bagliore arancio
+    [0.24, 0xfff3da, 0.95]   // nucleo bianco-caldo
+  ];
+  var eyeHalos = [0, 1].map(function () {
+    return EYE_HALO_LAYERS.map(function (layer) {
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: eyeHaloTex, color: layer[1], transparent: true, opacity: 0,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      }));
+      sp.visible = false;
+      sp.renderOrder = 7;
+      scene.add(sp);
+      return sp;
+    });
+  });
+  // Una sola luce calda tra gli occhi: tinge di rosso antenne e
+  // testa mentre spara, come la luce vera dei due nuclei.
+  var eyeLight = new THREE.PointLight(0xff3814, 0, 1.5, 2.0);
+  scene.add(eyeLight);
+  var _eyeA = new THREE.Vector3(), _eyeB = new THREE.Vector3(),
+      _eyeMid = new THREE.Vector3();
+  function hideEyeHalos() {
+    eyeHalos.forEach(function (layers) {
+      layers.forEach(function (sp) { sp.visible = false; });
+    });
+    eyeLight.intensity = 0;
+  }
+  function updateEyeHalos(fade) {
+    eyeAnchors[0].getWorldPosition(_eyeA);
+    eyeAnchors[1].getWorldPosition(_eyeB);
+    _eyeMid.addVectors(_eyeA, _eyeB).multiplyScalar(0.5);
+    // Alone esterno in proporzione alla distanza tra gli occhi:
+    // i due aloni restano distinti e non coprono la testa.
+    var sep = _eyeA.distanceTo(_eyeB);
+    var outer = Math.min(0.20, Math.max(0.11, sep * 1.25));
+    var now = performance.now() * 0.001;
+    [_eyeA, _eyeB].forEach(function (eyePos, idx) {
+      // pulsazione morbida, sfasata tra i due occhi
+      var pulse = 0.88 + 0.12 * Math.sin(now * 26 + idx * 1.7);
+      eyeHalos[idx].forEach(function (sp, li) {
+        var layer = EYE_HALO_LAYERS[li];
+        var size = outer * layer[0] * (0.94 + 0.10 * pulse);
+        sp.position.copy(eyePos);
+        sp.scale.set(size, size, 1);
+        sp.material.opacity = layer[2] * fade * pulse;
+        sp.visible = true;
+      });
+    });
+    eyeLight.position.copy(_eyeMid);
+    eyeLight.intensity = 0.55 * fade * (0.88 + 0.12 * Math.sin(now * 26));
+  }
   function fireLasers(dist) {
     laserDist = dist;
     laserT = 0.16;
@@ -2371,11 +2994,13 @@ function init() {
   function updateLasers(dt) {
     if (laserT <= 0) {
       laserRays.forEach(function (m) { m.visible = false; });
+      hideEyeHalos();
       return;
     }
     laserT -= dt;
     if (laserT <= 0 || eyeAnchors.length < 2) {
       laserRays.forEach(function (m) { m.visible = false; });
+      hideEyeHalos();
       return;
     }
     // Arrivo dritto davanti, alla distanza della formica colpita;
@@ -2401,11 +3026,13 @@ function init() {
       m.material.opacity = 0.95 * fade;
       m.visible = true;
     });
+    updateEyeHalos(fade);
   }
 
   // ---------- Laser infinito + avvisi ----------
   // Niente ruota delle armi e niente HUD armi: resta solo il
-  // laser infinito dagli occhi, senza indicatore. Tap per
+  // laser infinito dagli occhi; la carica si legge nella barra
+  // opposta alla vita nel medaglione. Tap per
   // sparare, dito fermo tenuto per il fuoco continuo.
   var toastEl = document.getElementById("toast");
   var toastTimer = null;
@@ -2417,9 +3044,17 @@ function init() {
   }
   var healPopupEl = document.getElementById("healPopup");
   var healNumEl = document.getElementById("healNum");
+  var statsBadgeEl = document.getElementById("stats");
   function showHealPopup(amount) {
     // Targhetta +30 di Salvatore; se la cura e parziale (vita
     // quasi piena) il numero vero copre quello disegnato.
+    // Subito sotto il badge «Ondata • Barile», ben centrata
+    // rispetto a lui: il badge cambia larghezza col testo
+    // (distanza, formiche), quindi si misura ogni volta.
+    var badgeRect = statsBadgeEl.getBoundingClientRect();
+    healPopupEl.style.left = (badgeRect.left + badgeRect.width / 2 -
+      healPopupEl.offsetWidth / 2) + "px";
+    healPopupEl.style.top = (badgeRect.bottom + 8) + "px";
     healNumEl.textContent = "+" + amount;
     healPopupEl.classList.toggle("partial", amount < 30);
     healPopupEl.classList.remove("show");
@@ -2530,7 +3165,7 @@ function init() {
     return g;
   }
   var heartTex = new THREE.TextureLoader().load(
-    "assets/asset13.glb");
+    "assets/asset15.glb");
   heartTex.colorSpace = THREE.SRGBColorSpace;
   heartTex.anisotropy = 4;
   function makePickupModel(type) {
@@ -2603,7 +3238,8 @@ function init() {
   // piedi (e solo se manca vita). car e definito piu avanti,
   // quindi controllo difensivo per le chiamate a inizio partita.
   function ridingRoach() {
-    return typeof car !== "undefined" && !!car && !!car.driving && !car.dead;
+    return typeof car !== "undefined" && !!car && !!car.present &&
+      !!car.driving && !car.dead;
   }
   // Quanta vita manca, 0 = piena (non deve comparire niente),
   // 1 = vuota. Il fungo cura solo la lumaca a piedi:
@@ -2802,22 +3438,22 @@ function init() {
     }
   }
   // Minimappa: radar orientato verso dove guarda la lumaca
-  // (avanti = in alto). Scala unica e proporzionale al mondo
-  // per barili, formiche e cure: raggio 66 unita, cosi tutti i
-  // barili sparsi (griglia 36) stanno dentro alla loro distanza
-  // vera - se sei accanto a un barile il suo segnaposto e
-  // accanto al centro, niente anello di punti sul bordo. Solo
-  // cio che e davvero oltre portata si aggancia al bordo.
-  var minimapCtx = document.getElementById("minimap").getContext("2d");
+  // (avanti = in alto). Scala unica e proporzionale al mondo:
+  // raggio 66 unita. Dei barili compare SOLO quello obiettivo
+  // dell'ondata, alla distanza vera; se ti allontani oltre
+  // portata il suo segnaposto si aggancia al bordo.
+  var minimapCanvas = document.getElementById("minimap");
+  var minimapCtx = minimapCanvas.getContext("2d");
   var MAP_RANGE = 66;
   var mapImgs = {};
-  ["cornice:minimappa-cornice", "barile:icona-barile",
+  ["cornice:minimappa-cornice",
    "cuore:icona-cuore", "lumaca:icona-lumaca",
    "scarafaggio:icona-scarafaggio",
+   "barile:icona-barile",
    "formica:icona-formica"].forEach(function (pair) {
     var parts = pair.split(":");
     var img = new Image();
-    img.src = "assets/" + parts[1] + ".webp?v=20261214g";
+    img.src = "assets/" + parts[1] + ".webp?v=20261214j";
     mapImgs[parts[0]] = img;
   });
   function drawMinimap(t, sx, sz) {
@@ -2826,7 +3462,21 @@ function init() {
     // unica raggio MAP_RANGE), formiche comprese.
     var ctx = minimapCtx, S = 264, c = S / 2, R = 98;
     var scale = (R - 8) / MAP_RANGE;
-    ctx.setTransform(2, 0, 0, 2, 0, 0); // retina + espansione nitida
+    // Canvas sempre a risoluzione retina piena della taglia
+    // mostrata: da espansa (~96vw su iPhone, DPR 3) il backing
+    // sale a ~1150px, niente upscale del canvas piccolo (era la
+    // causa delle icone sgranate). Ridimensiona solo a salti.
+    var cssSize = minimapCanvas.getBoundingClientRect().width || 112;
+    var target = Math.round(Math.max(336, Math.min(1440,
+      cssSize * Math.min(window.devicePixelRatio || 1, 3))));
+    if (Math.abs(minimapCanvas.width - target) > 24) {
+      minimapCanvas.width = target;
+      minimapCanvas.height = target;
+    }
+    var k = minimapCanvas.width / S;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.clearRect(0, 0, S, S);
     if (mapImgs.cornice.complete && mapImgs.cornice.naturalWidth) {
       ctx.drawImage(mapImgs.cornice, 0, 0, S, S);
@@ -2846,8 +3496,16 @@ function init() {
       ctx.fillStyle = sg;
       ctx.fillRect(0, 0, S, S);
     }
-    var fx = Math.sin(lookYaw), fz = -Math.cos(lookYaw);
-    var rx = Math.cos(lookYaw), rz = Math.sin(lookYaw);
+    // Orientamento mappa ammorbidito: segue lo sguardo senza
+    // jitter del trascinamento, le icone non girano a scatti.
+    var mapDt = Math.min(0.1, Math.max(0.001, t - (drawMinimap.lastT || t)));
+    drawMinimap.lastT = t;
+    if (drawMinimap.mapYaw == null) drawMinimap.mapYaw = lookYaw;
+    drawMinimap.mapYaw += angleDiff(drawMinimap.mapYaw, lookYaw) *
+      (1 - Math.exp(-mapDt * 10));
+    var mapYaw = drawMinimap.mapYaw;
+    var fx = Math.sin(mapYaw), fz = -Math.cos(mapYaw);
+    var rx = Math.cos(mapYaw), rz = Math.sin(mapYaw);
     function toMap(x, z) {
       var dx = x - sx, dz = z - sz;
       return [c + (dx * rx + dz * rz) * scale,
@@ -2867,46 +3525,52 @@ function init() {
       ctx.drawImage(img, -w / 2, -h / 2, w, h);
       ctx.restore();
     }
+    // Icone raccolte e poi disegnate con anti-sovrapposizione:
+    // niente aloni sotto le icone; se due sono vicine quella a
+    // priorita minore si sposta quel tanto che basta (o si
+    // rimpicciolisce), mai impilate illeggibili. Il giocatore
+    // sta al centro, fisso, e si disegna sopra tutto.
+    var entries = [];
+    function addIcon(img, x, y, w, h, ang, alpha, prio, fixed, ant) {
+      entries.push({ img: img, x: x, y: y, tx: x, ty: y, w: w, h: h,
+        ang: ang || 0, alpha: alpha == null ? 1 : alpha,
+        prio: prio, fixed: !!fixed, ant: ant || null,
+        r: Math.max(w, h) * 0.42 });
+    }
     // formiche: icona dall'alto fornita da Salvatore, ruotata
-    // verso la direzione di marcia, su alone scuro per leggerla
-    // sul vetro verde anche piccola.
+    // verso la direzione di marcia
     ants.forEach(function (a) {
       if (a.state !== "alive") return;
       var p = toMap(a.x, a.z);
       if (p[2] > MAP_RANGE) return;
       var afx = Math.sin(a.heading), afz = -Math.cos(a.heading);
       var aang = Math.atan2(afx * rx + afz * rz, afx * fx + afz * fz);
-      var ah = a.tough ? 40 : 32;
-      ctx.fillStyle = a.tough ? "rgba(120,26,16,0.42)" : "rgba(46,18,10,0.38)";
-      ctx.beginPath(); ctx.arc(p[0], p[1], ah * 0.46, 0, Math.PI * 2); ctx.fill();
-      icon(mapImgs.formica, p[0], p[1], ah * 0.84, ah, aang, 1);
+      var ah = a.tough ? 23 : 19;
+      addIcon(mapImgs.formica, p[0], p[1], ah * 0.84, ah, aang, 1, 1, false, a);
     });
-    // barili: icona barile radioattivo, posizioni vere
-    function barrelAt(x, z, phase) {
-      var p = toMap(x, z), px = p[0], py = p[1], far = p[2] > MAP_RANGE;
-      if (far) { var cc = clampEdge(px, py, 15); px = cc[0]; py = cc[1]; }
-      var pulse = 0.5 + 0.5 * Math.sin(t * 2.6 + phase);
-      ctx.fillStyle = "rgba(150,240,110," + (0.10 + pulse * 0.08).toFixed(3) + ")";
-      ctx.beginPath(); ctx.arc(px, py, 15 + pulse * 2, 0, Math.PI * 2); ctx.fill();
-      icon(mapImgs.barile, px, py, far ? 17 : 20, far ? 29 : 34, 0, far ? 0.85 : 1);
-    }
-    barrelAt(BARREL.x, BARREL.z, 0);
-    barrelPool.forEach(function (b) {
-      if (b.active) barrelAt(b.x, b.z, b.x * 0.7 + b.z);
-    });
-    // cure: icona cuore con croce
+    // cure: icona cuore con croce, leggero respiro
     pickups.forEach(function (s) {
       if (!s.active || s.leaving) return;
       var p = toMap(s.x, s.z), px = p[0], py = p[1], far = p[2] > MAP_RANGE;
       if (far) { var cc = clampEdge(px, py, 15); px = cc[0]; py = cc[1]; }
       var pulse = 0.5 + 0.5 * Math.sin(t * 3.4 + s.phase);
-      ctx.fillStyle = "rgba(255,120,110," + (0.14 + pulse * 0.12).toFixed(3) + ")";
-      ctx.beginPath(); ctx.arc(px, py, 15 + pulse * 3, 0, Math.PI * 2); ctx.fill();
-      var hs = 27 + pulse * 2.5;
-      icon(mapImgs.cuore, px, py, hs, hs * 0.9, 0, far ? 0.88 : 1);
+      var hs = 24 + pulse * 2;
+      addIcon(mapImgs.cuore, px, py, hs, hs * 0.9, 0, far ? 0.88 : 1, 4);
     });
+    // barile obiettivo: unico barile sulla mappa, grande e con
+    // un leggero respiro mentre lo raggiungi; priorita alta,
+    // le altre icone gli si spostano intorno, mai sopra
+    if (objective) {
+      var op = toMap(objective.x, objective.z);
+      var opx = op[0], opy = op[1], ofar = op[2] > MAP_RANGE;
+      if (ofar) { var oc = clampEdge(opx, opy, 18); opx = oc[0]; opy = oc[1]; }
+      var oScale = gamePhase === "travel"
+        ? 1 + Math.sin(t * 3.2) * 0.07 : 1;
+      addIcon(mapImgs.barile, opx, opy, 24 * oScale, 40 * oScale, 0,
+        ofar ? 0.92 : 1, 6);
+    }
     // scarafaggio segnato (non in sella: e sotto la lumaca)
-    if (typeof car !== "undefined" && car && !car.driving) {
+    if (typeof car !== "undefined" && car && car.present && !car.driving) {
       var cp = toMap(car.x, car.z);
       if (cp[2] <= MAP_RANGE * 1.6) {
         var px2 = cp[0], py2 = cp[1];
@@ -2915,17 +3579,89 @@ function init() {
         }
         var cfx = Math.sin(car.yaw), cfz = -Math.cos(car.yaw);
         var ang = Math.atan2(cfx * rx + cfz * rz, cfx * fx + cfz * fz);
-        icon(mapImgs.scarafaggio, px2, py2, 27, 34, ang, car.dead ? 0.45 : 1);
+        addIcon(mapImgs.scarafaggio, px2, py2, 22, 28, ang,
+          car.dead ? 0.45 : 1, 3);
       }
     }
-    // cono di vista
+    // giocatore: lumaca dall'alto, muso in alto (avanti), fissa
+    addIcon(mapImgs.lumaca, c, c, 16, 36, 0, 1, 10, true);
+    // risoluzione sovrapposizioni, priorita alta per prima
+    var placed = [];
+    entries.slice().sort(function (a, b) { return b.prio - a.prio; })
+      .forEach(function (e, idx) {
+        if (!e.fixed) {
+          for (var iter = 0; iter < 6; iter++) {
+            var moved = false;
+            for (var j = 0; j < placed.length; j++) {
+              var p = placed[j];
+              var dx = e.x - p.x, dy = e.y - p.y;
+              var d = Math.hypot(dx, dy);
+              var minD = (e.r + p.r) *
+                (e.ant && p.ant ? 0.55 : 0.8);
+              if (d < minD) {
+                if (d < 0.01) {
+                  var aa = idx * 2.4 + e.prio;
+                  dx = Math.cos(aa); dy = Math.sin(aa); d = 1;
+                }
+                var push = Math.min(minD - d, e.ant ? 7 : 16);
+                e.x += dx / d * push;
+                e.y += dy / d * push;
+                moved = true;
+              }
+            }
+            // resta dentro il vetro
+            var vx = e.x - c, vy = e.y - c, vl = Math.hypot(vx, vy);
+            if (vl > R - 12) {
+              e.x = c + vx / vl * (R - 12);
+              e.y = c + vy / vl * (R - 12);
+            }
+            if (!moved) break;
+          }
+          // ancora addosso a una prioritaria: si rimpicciolisce
+          for (var j2 = 0; j2 < placed.length; j2++) {
+            var p2 = placed[j2];
+            if (Math.hypot(e.x - p2.x, e.y - p2.y) < (e.r + p2.r) * 0.45) {
+              e.w *= 0.78; e.h *= 0.78; e.r *= 0.78;
+              break;
+            }
+          }
+        }
+        placed.push(e);
+      });
+    // Formiche: posizione vera sempre, solo lo scostamento
+    // anti-sovrapposizione viene ammorbidito nel tempo, cosi
+    // l'icona scivola invece di saltare quando si avvicina a
+    // un'altra. Rotazione verso la marcia vera (heading).
+    var easeK = 1 - Math.exp(-mapDt * 6);
+    entries.forEach(function (e) {
+      if (!e.ant) return;
+      var a = e.ant;
+      var tox = e.x - e.tx, toy = e.y - e.ty;
+      if (a.mapOffX == null ||
+          Math.hypot(tox - a.mapOffX, toy - a.mapOffY) > 22) {
+        a.mapOffX = tox; a.mapOffY = toy;
+      } else {
+        a.mapOffX += (tox - a.mapOffX) * easeK;
+        a.mapOffY += (toy - a.mapOffY) * easeK;
+      }
+      e.x = e.tx + a.mapOffX;
+      e.y = e.ty + a.mapOffY;
+      if (a.mapAng == null) a.mapAng = e.ang;
+      a.mapAng += angleDiff(a.mapAng, e.ang) *
+        (1 - Math.exp(-mapDt * 7));
+      e.ang = a.mapAng;
+    });
+    // cono di vista sotto le icone
     ctx.fillStyle = "rgba(255,248,220,0.08)";
     ctx.beginPath();
     ctx.moveTo(c, c);
     ctx.arc(c, c, R * 0.66, -Math.PI / 2 - 0.5, -Math.PI / 2 + 0.5);
     ctx.closePath(); ctx.fill();
-    // giocatore: lumaca dall'alto, muso in alto (avanti)
-    icon(mapImgs.lumaca, c, c, 19, 43, 0, 1);
+    // disegno per priorita crescente: giocatore per ultimo, sopra
+    entries.sort(function (a, b) { return a.prio - b.prio; })
+      .forEach(function (e) {
+        icon(e.img, e.x, e.y, e.w, e.h, e.ang, e.alpha);
+      });
     ctx.restore();
   }
 
@@ -3700,8 +4436,8 @@ function init() {
         dayF, duskF * 0.7);
     }
     if (tuftMatRef) {
-      tuftMatRef.emissiveIntensity = 0.5 * (1 - dayF * 0.8);
-      tuftMatRef.color.setHex(0xb8c8a2).lerp(_cTmp.setHex(0x86a06e), dayF);
+      tuftMatRef.emissiveIntensity = 0.14 * (1 - dayF * 0.8);
+      tuftMatRef.color.setHex(0x5c6e52).lerp(_cTmp.setHex(0x7d9470), dayF);
     }
 
     // ----- uniform condivisi per gli shader -----
@@ -3817,22 +4553,21 @@ function init() {
   // verso il suo culo, e scendi solo se muore. Da morto si
   // capovolge a zampe in aria e resta li; niente cure per lui,
   // un nuovo scarafaggio vivo arriva alla prossima ondata.
-  // Nasce avanti a destra, a ~6,6 dalla lumaca (il corpo si estende
-  // ~2 dietro l'origine, quindi il culo sta a ~4,7), culo verso di
-  // lei: si vede nel prato e ci arrivi da dietro per salire, ma
-  // NON copre la prima persona (a 3,45 dritto davanti, l'addome
-  // riempiva tutta la meta alta dello schermo e si fondeva col
-  // guscio in un unico ovale nero: niente erba, niente scena).
+  // Nasce lontano, avanti a destra a ~15 dalla lumaca: vista
+  // libera in prima persona, poi vagabonda nella zona (cammina,
+  // si ferma, riparte) e lo raggiungi da dietro per salire.
   var car = {
-    x: 4.8, z: -8.2, yaw: 0.5, speed: 0, steer: 0,
+    x: 7.5, z: -13.5, yaw: 0.5, speed: 0, steer: 0,
     driving: false, group: null, body: null,
     mixer: null, action: null, placeholder: null, mats: [],
     hp: 100, dead: false, deadT: 0, hurtFlash: 0,
-    gait: 0, shuffleT: 6, rideT: 0, rideAnim: false,
+    gait: 0, wanderState: "pause", wanderT: 2.5, wanderYaw: 0.5,
+    rideT: 0, rideAnim: false,
     rideFromX: 0, rideFromY: 0, rideFromZ: 0, rideFromYaw: 0,
     rideToX: 0, rideToY: 0, rideToZ: 0,
     climbX1: 0, climbZ1: 0, climbX2: 0, climbZ2: 0, climbPitch: 0,
-    dustT: 0, prevSpeed: 0
+    dustT: 0, prevSpeed: 0,
+    present: false // compare solo dalla 2a ondata in poi
   };
   var camBlend = 0; // 0 prima persona, 1 terza persona in sella
   var camYaw = 0, camYawInit = false;
@@ -3898,7 +4633,7 @@ function init() {
     if (roachLoadErr) { if (onErr) onErr(roachLoadErr); return; }
     roachWaiters.push({ onOk: onOk, onErr: onErr });
     if (roachWaiters.length > 1) return; // caricamento gia in corso
-    loader.load("assets/asset14.glb", function (gltf) {
+    loader.load("assets/asset16.glb", function (gltf) {
       roachTemplate = gltf.scene;
       roachClips = gltf.animations || [];
       var waiters = roachWaiters; roachWaiters = [];
@@ -3953,6 +4688,7 @@ function init() {
     car.body.add(ph);
     car.group.position.set(car.x, 0, car.z);
     car.group.rotation.y = -car.yaw;
+    car.group.visible = false; // 1a ondata: niente scarafaggio
 
     // Modello vero fornito da Salvatore: testa a +Z nel GLB,
     // girato con muso a -Z come tutto il resto. Scala: corpo
@@ -4104,6 +4840,45 @@ function init() {
     }, function () { /* medaglione senza scarafaggio: resta anello e numero */ });
   })();
 
+  // Anello vita: segmenti pieni lucidi nella guida ottone,
+  // colore graduale con la vita: verde a 100, giallo a vita
+  // media, rosso a vita bassa. Quattro fermate radiali come
+  // nel disegno (bordo scuro, riflesso chiaro, corpo, bordo).
+  function ringStops(hpVal) {
+    var t = Math.max(0, Math.min(100, hpVal)) / 100;
+    var stops = [
+      [0.00, [205, 30, 22]],   // rosso
+      [0.20, [224, 58, 26]],   // rosso-arancio
+      [0.38, [238, 140, 30]],  // arancio
+      [0.52, [240, 190, 36]],  // giallo
+      [0.68, [238, 196, 44]],  // giallo pieno a vita media
+      [0.85, [110, 196, 62]],  // verde-giallo
+      [1.00, [34, 188, 82]]    // verde pieno a 100
+    ];
+    var a = stops[0], b = stops[stops.length - 1];
+    for (var i = 0; i < stops.length - 1; i++) {
+      if (t >= stops[i][0] && t <= stops[i + 1][0]) {
+        a = stops[i]; b = stops[i + 1]; break;
+      }
+    }
+    var k = b[0] === a[0] ? 0 : (t - a[0]) / (b[0] - a[0]);
+    var base = [0, 1, 2].map(function (c) {
+      return a[1][c] + (b[1][c] - a[1][c]) * k;
+    });
+    function shade(m, add) {
+      return "rgb(" + base.map(function (v) {
+        return Math.max(0, Math.min(255, Math.round(v * m + (add || 0))));
+      }).join(",") + ")";
+    }
+    return [shade(0.52), shade(1.12, 42), shade(1), shade(0.62)];
+  }
+  function paintRing(pfx, hpVal) {
+    var cols = ringStops(hpVal);
+    for (var i = 0; i < 4; i++) {
+      var el = document.querySelector("." + pfx + "F" + i);
+      if (el) el.setAttribute("stop-color", cols[i]);
+    }
+  }
   var roachHudEl = document.getElementById("roachHud");
   var snailHudEl = document.getElementById("hud");
   var roachRing = document.getElementById("roachring");
@@ -4113,6 +4888,10 @@ function init() {
     var rFilled = 735.2 * clamped / 100;
     roachRing.style.strokeDasharray = "0 " + rFilled.toFixed(1) + " " +
       (735.2 - rFilled).toFixed(1) + " 735.2";
+    var roachFull = document.getElementById("roachringFull");
+    if (roachFull) roachFull.style.strokeDasharray =
+      rFilled.toFixed(1) + " 1470.4";
+    paintRing("roach", clamped);
     roachNum.textContent = Math.round(clamped);
     roachHudEl.classList.toggle("dead", !!car.dead);
     roachHudEl.classList.toggle("hp-ok", !car.dead && car.hp > 50);
@@ -4123,7 +4902,7 @@ function init() {
     // posto di quello della lumaca in alto a destra (niente
     // secondo medaglione in basso a sinistra). Appena muore o
     // scendi, torna quello della lumaca con la sua vita.
-    var showRoach = !!car.driving && !car.dead;
+    var showRoach = !!car.present && !!car.driving && !car.dead;
     roachHudEl.classList.toggle("riding", showRoach);
     snailHudEl.classList.toggle("replaced", showRoach);
     // Un solo medaglione visibile, l'altro display:none (non
@@ -4178,7 +4957,7 @@ function init() {
   // Avvicinamento da dietro: lo scarafaggio si ferma e ti lascia
   // arrivare, invece di scappare o girarsi mentre lo raggiungi.
   function mountApproachZone() {
-    if (car.dead || car.driving || car.rideAnim || gameOver) return false;
+    if (!car.present || car.dead || car.driving || car.rideAnim || gameOver) return false;
     var rel = roachRelative();
     if (rel.along > -2.35 || rel.along < -4.8 ||
         Math.abs(rel.lateral) > 1.05) return false;
@@ -4190,7 +4969,7 @@ function init() {
   // sola sul dorso. Passare di lato o da davanti non basta.
   var mountPushT = 0;
   function tryAutoMount(dt, fwdIn) {
-    if (gameOver || car.dead || car.driving || car.rideAnim) {
+    if (gameOver || !car.present || car.dead || car.driving || car.rideAnim) {
       mountPushT = 0;
       return;
     }
@@ -4212,6 +4991,7 @@ function init() {
   // Chi ci cammina contro viene spinto fuori sul bordo e
   // scivola lungo il corpo, senza mai compenetrarlo.
   function pushOutOfRoach(px, pz, expand) {
+    if (!car.present) return null; // 1a ondata: nessun corpo
     var e = expand || 0;
     var fx = Math.sin(car.yaw), fz = -Math.cos(car.yaw);
     var rx = Math.cos(car.yaw), rz = Math.sin(car.yaw);
@@ -4310,6 +5090,7 @@ function init() {
   // di nuovo in prima persona. Volontariamente non si scende.
   function forcedDismount() {
     car.driving = false;
+    car.rideYaw = car.yaw;
     car.rideAnim = true; car.rideT = 0;
     car.rideFromX = snailRoot.position.x;
     car.rideFromY = snailRoot.position.y;
@@ -4324,7 +5105,7 @@ function init() {
   // Arrampicata automatica da dietro, senza pulsante: prima ai
   // piedi della coda, poi su per il posteriore e in sella.
   function startMount() {
-    if (gameOver || car.rideAnim || car.dead || car.driving) return;
+    if (gameOver || !car.present || car.rideAnim || car.dead || car.driving) return;
     ensureAudio();
     car.driving = true;
     updateRoachHud(); // il medaglione affiora mentre sali in sella
@@ -4345,12 +5126,120 @@ function init() {
     showToast("In sella · Tocca per sparare");
   }
 
+  // Cadavere dello scarafaggio: clone separato (uno solo alla
+  // volta) che si ribalta a zampe in aria, le muove sempre piu
+  // deboli e dopo qualche secondo esplode e sparisce. Cosi il
+  // nuovo scarafaggio puo comparire subito senza doppioni vivi.
+  var roachCorpse = { group: null, body: null, mixer: null,
+    action: null, t: 0, active: false, x: 0, z: 0 };
+  function spawnCorpse(x, z, yaw) {
+    if (roachCorpse.group) {
+      scene.remove(roachCorpse.group);
+      roachCorpse.group = null;
+    }
+    roachCorpse.active = true;
+    roachCorpse.t = 0;
+    roachCorpse.x = x; roachCorpse.z = z;
+    roachCorpse.mixer = null; roachCorpse.action = null;
+    var group = new THREE.Group();
+    var body = new THREE.Group();
+    group.add(body);
+    var shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.8),
+      new THREE.MeshBasicMaterial({
+        map: glowTex, color: 0x020604, transparent: true,
+        opacity: 0.48, depthWrite: false
+      }));
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.018;
+    shadow.renderOrder = 1;
+    group.add(shadow);
+    group.position.set(x, 0, z);
+    group.rotation.y = -yaw;
+    scene.add(group);
+    roachCorpse.group = group;
+    roachCorpse.body = body;
+    loadRoachModel(function (model, clips) {
+      if (roachCorpse.group !== group) return; // gia esploso/sostituito
+      model.traverse(function (o) {
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.frustumCulled = false;
+          if (o.material) {
+            o.material = o.material.clone();
+            o.material.roughness = 0.34;
+            o.material.metalness = 0;
+            o.material.metalnessMap = null;
+            o.material.roughnessMap = null;
+            o.material.envMapIntensity = 0.95;
+            o.material.color.setRGB(1.22, 0.88, 0.72);
+            if (o.material.emissive) o.material.emissive.set(0xff2211);
+            if ("emissiveIntensity" in o.material) {
+              o.material.emissiveIntensity = 0;
+            }
+            o.material = wetPhysical(o.material, 0.65, 0.35);
+          }
+        }
+      });
+      model.scale.setScalar(1.22);
+      var yawG = new THREE.Group();
+      yawG.rotation.y = Math.PI;
+      yawG.add(model);
+      body.add(yawG);
+      if (clips && clips.length) {
+        roachCorpse.mixer = new THREE.AnimationMixer(model);
+        roachCorpse.action = roachCorpse.mixer.clipAction(clips[0]);
+        roachCorpse.action.play();
+      }
+    }, function () { /* senza modello: esplode comunque */ });
+  }
+  function updateCorpse(dt) {
+    if (!roachCorpse.active || !roachCorpse.group) return;
+    roachCorpse.t += dt;
+    var t = roachCorpse.t;
+    var dk = Math.min(1, t / 1.05);
+    var ease = dk * dk * (3 - 2 * dk);
+    var settle = t > 1.05
+      ? Math.sin((t - 1.05) * 7.5) * 0.055 *
+        Math.exp(-(t - 1.05) * 2.1)
+      : 0;
+    if (roachCorpse.body) {
+      roachCorpse.body.rotation.z = ease * Math.PI + settle;
+      roachCorpse.body.rotation.x = Math.sin(ease * Math.PI) * 0.07;
+      roachCorpse.body.rotation.y = ease * 0.16;
+      roachCorpse.body.position.y = ease * 1.08 +
+        Math.sin(ease * Math.PI) * 0.2 + Math.abs(settle) * 0.35;
+      roachCorpse.body.position.x = -Math.sin(ease * Math.PI) * 0.3;
+    }
+    if (roachCorpse.mixer) {
+      if (roachCorpse.action) {
+        var legRate = 0.55 * Math.exp(-t * 1.15);
+        roachCorpse.action.timeScale = legRate > 0.02 ? legRate : 0;
+      }
+      roachCorpse.mixer.update(dt);
+    }
+    // Dopo un po' a zampe in aria: esplosione piena e sparisce.
+    if (t >= 3.6) {
+      _v3.set(roachCorpse.x, 0.45, roachCorpse.z);
+      explode(_v3, 1.9);
+      burst(_v3, 0x8a5a30, 26, 2.2, 2.6);
+      burst(_v3, 0x3a2a18, 18, 1.6, 2.0);
+      thump(70, 0.35, 0.4);
+      shake = Math.min(0.6, shake + 0.25);
+      scene.remove(roachCorpse.group);
+      roachCorpse.group = null;
+      roachCorpse.body = null;
+      roachCorpse.mixer = null;
+      roachCorpse.action = null;
+      roachCorpse.active = false;
+    }
+  }
+
   // Danno allo scarafaggio: le formiche lo mordono quando ci sei
   // sopra (la lumaca in sella prende solo una parte dei morsi).
   // Nessuna cura: la sua vita scende e basta. A zero si
   // capovolge a zampe in aria e la lumaca scende di forza.
   function hurtRoach(amount, fromX, fromZ) {
-    if (car.dead || gameOver) return;
+    if (!car.present || car.dead || gameOver) return;
     car.hp -= amount;
     car.hurtFlash = 1;
     shake = Math.min(0.55, shake + 0.22);
@@ -4362,27 +5251,42 @@ function init() {
     if (car.hp <= 0) {
       car.hp = 0; car.dead = true; car.deadT = 0;
       car.speed = 0; car.steer = 0;
-      if (car.driving) forcedDismount();
+      var wasDriving = car.driving;
+      if (wasDriving) forcedDismount();
       scuttleSound(false);
+      // Il cadavere resta a zampe in aria ed esplode tra poco;
+      // il corpo vivo si nasconde finche non ricompare.
+      spawnCorpse(car.x, car.z, car.yaw);
+      if (car.group) car.group.visible = false;
       showBanner("Scarafaggio a terra!",
-        "Zampe in aria · un altro alla prossima ondata");
+        wasDriving ? "Un altro è già nel prato"
+                   : "Zampe in aria · tra poco esplode");
       updateRoachHud();
+      // Se lo stavi guidando, un altro compare subito a
+      // distanza media: uno solo vivo alla volta.
+      if (wasDriving) {
+        spawnNewRoach();
+        showToast("Un nuovo scarafaggio è nel prato");
+      }
     }
   }
-  // Un NUOVO scarafaggio vivo, non lo stesso curato: arriva nel
-  // prato a inizio ondata successiva, lontano dalla lumaca e
-  // dal cadavere ribaltato. Se quello in sella e vivo ma
-  // ferito, resta lui con la vita che ha: niente ripristini.
+  // Scarafaggio nuovo a vita piena, a distanza media dalla
+  // lumaca (ne addosso ne perso nel prato), di lato cosi lo
+  // vedi sul radar e lo raggiungi da dietro. Uno solo vivo
+  // alla volta; il cadavere e un clone separato che esplode.
   function spawnNewRoach() {
-    var a = lookYaw + 2.35;
-    car.x = snailRoot.position.x + Math.sin(a) * 8.5;
-    car.z = snailRoot.position.z - Math.cos(a) * 8.5;
+    car.present = true;
+    if (car.group) car.group.visible = true;
+    var a = lookYaw + (Math.random() < 0.5 ? -2.05 : 2.05);
+    car.x = snailRoot.position.x + Math.sin(a) * 10.5;
+    car.z = snailRoot.position.z - Math.cos(a) * 10.5;
     car.yaw = Math.atan2(snailRoot.position.x - car.x,
       -(snailRoot.position.z - car.z)) + 0.45;
     car.speed = 0; car.steer = 0;
     car.driving = false; car.rideAnim = false; car.rideT = 0;
     car.hp = 100; car.dead = false; car.deadT = 0;
-    car.hurtFlash = 0; car.shuffleT = 5; mountPushT = 0;
+    car.hurtFlash = 0; car.wanderState = "pause"; car.wanderT = 1.5;
+    mountPushT = 0;
     if (car.group) {
       car.group.position.set(car.x, 0, car.z);
       car.group.rotation.y = -car.yaw;
@@ -4394,11 +5298,17 @@ function init() {
     updateRoachHud();
   }
   function resetCar() {
-    car.x = 4.8; car.z = -8.2; car.yaw = 0.5; // lontano e di lato: vista libera
-    car.shuffleT = 9; // resta fermo all'inizio: la vista resta libera
+    car.x = 7.5; car.z = -13.5; car.yaw = 0.5; // lontano e di lato: vista libera
+    car.wanderState = "pause"; car.wanderT = 2.5; car.wanderYaw = 0.5;
     car.speed = 0; car.steer = 0; car.driving = false;
     car.rideAnim = false; car.rideT = 0; camBlend = 0;
     car.hp = 100; car.dead = false; car.deadT = 0; car.hurtFlash = 0;
+    if (roachCorpse.group) {
+      scene.remove(roachCorpse.group);
+      roachCorpse.group = null; roachCorpse.active = false;
+    }
+    car.present = false; // si riparte dalla 1a ondata, senza blatta
+    if (car.group) car.group.visible = false;
     rideScale = 1;
     scuttleSound(false);
     if (car.group) {
@@ -4415,6 +5325,7 @@ function init() {
 
   function updateCar(dt, t) {
     if (!car.group) return;
+    if (!car.present) { car.group.visible = false; return; }
     car.hurtFlash = Math.max(0, car.hurtFlash - dt * 3.2);
     car.mats.forEach(function (m) {
       if ("emissiveIntensity" in m) m.emissiveIntensity = car.hurtFlash * 0.55;
@@ -4453,43 +5364,57 @@ function init() {
       if (snailBlob) snailBlob.visible = camBlend < 0.4;
       return;
     }
-    // Da libero ogni tanto fa un passetto per i fatti suoi,
-    // antenne sempre in movimento: e vivo, non un veicolo. Nel
-    // prato infinito non si perde: se resti indietro lontano,
-    // corre a raggiungerti (lo vedi sul radar).
-    if (!car.driving && !gameOver) {
+    // Da libero vagabonda nella zona: cammina un po', si ferma,
+    // riparte in un'altra direzione, zampe sincronizzate con la
+    // velocita vera (mixer sotto). Resta nel giro della lumaca
+    // (anello ~5-14) senza mai addosso a lei: se si allontana
+    // troppo torna verso la zona, se e troppo vicino si allontana.
+    // Se la lumaca arriva dritta dietro di lui si ferma e si
+    // lascia salire in automatico, anche se stava camminando.
+    if (!car.driving && !gameOver && !car.rideAnim) {
       var distSnail = carDistance();
       if (mountApproachZone()) {
-        // La lumaca sta arrivando dritta verso il suo culo:
-        // resta fermo e si lascia salire in automatico.
         car.speed *= Math.exp(-dt * 5);
         if (Math.abs(car.speed) < 0.01) car.speed = 0;
-      } else if (distSnail > 13 && !car.rideAnim) {
-        var wantYaw = Math.atan2(snailRoot.position.x - car.x,
-          -(snailRoot.position.z - car.z));
-        car.yaw += Math.max(-2.4 * dt, Math.min(2.4 * dt,
-          angleDiff(car.yaw, wantYaw)));
-        car.speed += (2.6 - car.speed) * (1 - Math.exp(-dt * 2.2));
-        car.x += Math.sin(car.yaw) * car.speed * dt;
-        car.z += -Math.cos(car.yaw) * car.speed * dt;
-      } else if (distSnail < 3.4 && !car.rideAnim) {
-        // Vicino alla lumaca resta fermo, corpo solido: di lato
-        // e di fronte ci urti e scivoli, per salire devi
-        // girargli intorno e arrivare da dietro.
-        car.speed *= Math.exp(-dt * 5);
-        if (Math.abs(car.speed) < 0.01) car.speed = 0;
+        car.wanderState = "pause";
+        car.wanderT = Math.max(car.wanderT, 1.2);
       } else {
-        car.shuffleT -= dt;
-        if (car.shuffleT <= 0) {
-          car.shuffleT = 5 + Math.random() * 6;
-          car.yaw += (Math.random() - 0.5) * 0.9;
-          car.speed = 0.55;
+        car.wanderT -= dt;
+        if (car.wanderState === "pause") {
+          car.speed *= Math.exp(-dt * 4);
+          if (Math.abs(car.speed) < 0.01) car.speed = 0;
+          if (car.wanderT <= 0) {
+            car.wanderState = "walk";
+            car.wanderT = 2.2 + Math.random() * 2.6;
+            var toSnail = Math.atan2(
+              snailRoot.position.x - car.x,
+              -(snailRoot.position.z - car.z));
+            if (distSnail > 12) {
+              car.wanderYaw = toSnail + (Math.random() - 0.5) * 1.3;
+            } else if (distSnail < 5.5) {
+              car.wanderYaw = toSnail + Math.PI +
+                (Math.random() - 0.5) * 1.3;
+            } else {
+              car.wanderYaw = car.yaw + (Math.random() - 0.5) * 2.4;
+            }
+          }
+        } else {
+          // cammina: gira piano verso la direzione scelta e
+          // accelera/frena dolce, passo da insetto tranquillo
+          car.yaw += Math.max(-1.7 * dt, Math.min(1.7 * dt,
+            angleDiff(car.yaw, car.wanderYaw)));
+          var wantSpeed = distSnail > 16 ? 1.7 : 0.85;
+          car.speed += (wantSpeed - car.speed) *
+            (1 - Math.exp(-dt * 2.4));
+          if (car.wanderT <= 0) {
+            car.wanderState = "pause";
+            car.wanderT = 1.6 + Math.random() * 2.2;
+          }
         }
-        if (car.speed > 0.01) {
+        if (Math.abs(car.speed) > 0.001) {
           car.x += Math.sin(car.yaw) * car.speed * dt;
           car.z += -Math.cos(car.yaw) * car.speed * dt;
-          car.speed *= Math.exp(-dt * 1.6);
-        } else car.speed = 0;
+        }
       }
     }
     if (!car.driving && carBarrelCollision()) car.speed *= 0.4;
@@ -4526,20 +5451,14 @@ function init() {
       }
       car.mixer.update(dt);
     }
-    // Ombra di contatto sotto il piede: a terra in prima
-    // persona, sulle elitre in sella (piccola e scura, segue la
-    // curva col depth test: appoggio visibile, niente alone).
+    // Ombra di contatto sotto il piede SOLO a terra: in sella
+    // niente alone/ombra circolare sulle elitre, e niente
+    // durante salita e discesa.
     if (snailBlob) {
-      snailBlob.visible = true;
-      if (car.driving) {
-        snailBlob.position.y = -0.012;
-        snailBlob.scale.set(0.82, 0.82, 1);
-        snailBlob.material.opacity = 0.62;
-      } else {
-        snailBlob.position.y = 0.012;
-        snailBlob.scale.set(1, 1, 1);
-        snailBlob.material.opacity = 1;
-      }
+      snailBlob.visible = !car.driving && !car.rideAnim;
+      snailBlob.position.y = 0.012;
+      snailBlob.scale.set(1, 1, 1);
+      snailBlob.material.opacity = 1;
     }
     if (scuttleGain && scuttleFilter) {
       var sf2 = Math.min(1, Math.abs(car.speed) / 4.5);
@@ -4575,20 +5494,313 @@ function init() {
   var lastNow = performance.now(), elapsed = 0;
   var hp = 100, wave = 1, kills = 0;
   var toSpawn = 0, spawnTimer = 0, wavePause = 0, started = false, gameOver = false;
-  // Intro a inizio di ogni partita: zoom cinematografico
-  // dall'alto sopra il barile radioattivo fino alla prima
-  // persona della lumaca, poi si comincia. Saltabile con un tap.
+  var travelSpawnTimer = 4, objectiveHudTimer = 0;
+  var objectiveMarkerEl = document.getElementById("objectiveMarker");
+  var roachMarkerEl = document.getElementById("roachMarker");
+  // Formica ai bordi: UNA sola icona, per il nemico vivo piu
+  // vicino fuori schermo. Il barile obiettivo ha la sua icona
+  // distinta: due indicatori, mai confusi tra loro.
+  var enemyEdgeEls = [];
+  var enemyEdgeTarget = null;
+  (function () {
+    var box = document.getElementById("enemyEdges");
+    if (!box) return;
+    for (var i = 0; i < 1; i++) {
+      var d = document.createElement("div");
+      d.className = "enemyAnt";
+      var im = document.createElement("img");
+      im.src = "assets/asset17.glb";
+      im.alt = ""; im.draggable = false;
+      d.appendChild(im);
+      box.appendChild(d);
+      enemyEdgeEls.push(d);
+    }
+  })();
+  // Punto sul bordo dello schermo nella direzione rel rispetto
+  // allo sguardo (0 = davanti/in alto, positivo = destra).
+  // Mai sopra la minimappa (basso a sinistra) ne sul
+  // medaglione della vita (alto a destra): li scivola di lato
+  // lungo il bordo, restando leggibile.
+  function edgePos(rel, insetX, insetTop, insetBottom) {
+    var W = window.innerWidth, H = window.innerHeight;
+    var cx = W / 2, cy = H / 2;
+    var vx = Math.sin(rel), vy = -Math.cos(rel);
+    var tx = Math.abs(vx) > 0.001 ? (cx - insetX) / Math.abs(vx) : 1e9;
+    var ty = Math.abs(vy) > 0.001
+      ? ((vy < 0 ? cy - insetTop : cy - insetBottom) / Math.abs(vy))
+      : 1e9;
+    var t = Math.min(tx, ty);
+    var x = cx + vx * t, y = cy + vy * t;
+    if (x < 152 && y > H - 178) y = H - 178;
+    if (x > W - 134 && y < 156) y = 156;
+    return [x, y];
+  }
+  function hideEdgeMarkers() {
+    enemyEdgeTarget = null;
+    if (objectiveMarkerEl) objectiveMarkerEl.style.opacity = "0";
+    if (roachMarkerEl) roachMarkerEl.style.opacity = "0";
+    for (var i = 0; i < enemyEdgeEls.length; i++) {
+      enemyEdgeEls[i].style.opacity = "0";
+    }
+  }
+  // Niente frecce ai bordi, due indicatori distinti: il
+  // barile obiettivo e la sua icona (solo in viaggio e solo
+  // finche sei lontano: abbastanza vicino sparisce dallo
+  // schermo, resta solo sulla minimappa); il nemico piu
+  // vicino fuori schermo e una piccola formica sul bordo con
+  // la testa girata verso di lui. Davanti a te, dove il
+  // nemico si vede gia, l'icona sfuma via.
+  function updateEdgeMarkers() {
+    if (!started || gameOver || introActive) {
+      hideEdgeMarkers(); return;
+    }
+    var sx = snailRoot.position.x, sz = snailRoot.position.z;
+    // --- barile obiettivo ---
+    var showObj = gamePhase === "travel" && objective &&
+      objectiveDist() > objective.r + 4.2;
+    if (objectiveMarkerEl) {
+      var objFade = 0, objRel = 0;
+      if (showObj) {
+        objRel = angleDiff(lookYaw, Math.atan2(
+          objective.x - sx, -(objective.z - sz)));
+        objFade = Math.min(1,
+          Math.max(0, (Math.abs(objRel) - 0.55) / 0.35));
+      }
+      if (objFade <= 0) {
+        objectiveMarkerEl.style.opacity = "0";
+      } else {
+        var op = edgePos(objRel, 30, 58, 74);
+        objectiveMarkerEl.style.left = op[0] + "px";
+        objectiveMarkerEl.style.top = op[1] + "px";
+        objectiveMarkerEl.style.transform =
+          "translate(-50%,-50%)";
+        objectiveMarkerEl.style.opacity =
+          (0.95 * objFade).toFixed(2);
+      }
+    }
+    // --- scarafaggio da raggiungere ---
+    // Piccolo ai bordi solo quando e lontano e non lo stai
+    // guidando: vicino (o in sella, o morto) sparisce. Davanti
+    // a te, dove si vede gia, sfuma come gli altri indicatori.
+    // Un filo piu interno degli altri, cosi non si coprono.
+    if (roachMarkerEl) {
+      var roachFade = 0, roachRel = 0, roachDist = 0;
+      if (car && car.present && !car.driving && !car.dead && !car.rideAnim) {
+        roachDist = Math.hypot(car.x - sx, car.z - sz);
+        var distFade = Math.min(1,
+          Math.max(0, (roachDist - 5.5) / 2.5));
+        roachRel = angleDiff(lookYaw, Math.atan2(
+          car.x - sx, -(car.z - sz)));
+        var coneFade = Math.min(1,
+          Math.max(0, (Math.abs(roachRel) - 0.5) / 0.35));
+        roachFade = distFade * coneFade;
+      }
+      if (roachFade <= 0) {
+        roachMarkerEl.style.opacity = "0";
+      } else {
+        var rp = edgePos(roachRel, 34, 64, 84);
+        roachMarkerEl.style.left = rp[0] + "px";
+        roachMarkerEl.style.top = rp[1] + "px";
+        roachMarkerEl.style.transform =
+          "translate(-50%,-50%) rotate(" +
+          (roachRel * 180 / Math.PI).toFixed(1) + "deg) scale(" +
+          (0.92 + 0.13 * Math.min(1, roachDist / 12)).toFixed(3) + ")";
+        roachMarkerEl.style.opacity = (0.94 * roachFade).toFixed(2);
+      }
+    }
+    // --- nemico piu vicino fuori schermo ---
+    var cands = [];
+    for (var i = 0; i < ants.length; i++) {
+      var a = ants[i];
+      if (a.state !== "alive") continue;
+      var dx = a.x - sx, dz = a.z - sz;
+      var dist = Math.hypot(dx, dz);
+      if (dist > 16) continue;
+      var rel = angleDiff(lookYaw, Math.atan2(dx, -dz));
+      // davanti e vicino si vede gia: icona solo fuori dal
+      // cono centrale, con sfumatura ai lati del quadro
+      var fade = Math.min(1,
+        Math.max(0, (Math.abs(rel) - 0.48) / 0.34));
+      if (fade <= 0) continue;
+      cands.push({ ant: a, rel: rel, dist: dist, fade: fade,
+        tough: !!a.tough });
+    }
+    cands.sort(function (p, q) { return p.dist - q.dist; });
+    // Solo il piu vicino. Piccola isteresi: se quello gia
+    // segnato e ancora quasi il piu vicino, resta lui, cosi
+    // l'icona non salta da un lato all'altro dello schermo
+    // quando due formiche sono alla stessa distanza.
+    var picked = [];
+    if (cands.length) {
+      var chosen = cands[0];
+      for (var j = 0; j < cands.length; j++) {
+        if (cands[j].ant === enemyEdgeTarget &&
+            cands[j].dist <= cands[0].dist * 1.3 + 0.4) {
+          chosen = cands[j]; break;
+        }
+      }
+      enemyEdgeTarget = chosen.ant;
+      picked.push(chosen);
+    } else {
+      enemyEdgeTarget = null;
+    }
+    var nowS = performance.now() / 1000;
+    for (var m = 0; m < enemyEdgeEls.length; m++) {
+      var el = enemyEdgeEls[m];
+      if (m >= picked.length) { el.style.opacity = "0"; continue; }
+      var c = picked[m];
+      var p = edgePos(c.rel, 30, 54, 72);
+      // piu e vicina, piu e presente; da lontano resta un
+      // segnale tenue. Vicinissima pulsa appena.
+      var near = Math.min(1, Math.max(0.35,
+        1.15 - c.dist / 16));
+      var pulse = c.dist < 2.4
+        ? 1 + Math.sin(nowS * 9) * 0.07 : 1;
+      var sc = (c.tough ? 1.16 : 1) * pulse *
+        (0.88 + 0.24 * near);
+      el.style.left = p[0] + "px";
+      el.style.top = p[1] + "px";
+      el.style.transform = "translate(-50%,-50%) rotate(" +
+        (c.rel * 180 / Math.PI).toFixed(1) + "deg) scale(" +
+        sc.toFixed(3) + ")";
+      el.style.opacity = (0.96 * c.fade * near).toFixed(2);
+    }
+  }
+  // Intro a inizio di ogni partita, un unico giro di
+  // telecamera in tre tempi: primissima cosa il simbolo
+  // radioattivo sul barile in primo piano, poi la camera
+  // gira intorno al barile scendendo lungo il liquido che
+  // cola fino alla pozza, poi segue la sbavatura fino alla
+  // lumaca, le gira intorno e si posa in prima persona
+  // rivolta verso il barile obiettivo. Saltabile con un tap.
   var introActive = false, introT = 0, introStartMs = 0;
   var testFrozen = false, testIntroHold = false, testFrameCount = 0;
   var testSideView = false;
   var testTimeScale = 1;
-  var INTRO_DUR = 4.0;
+  var INTRO_DUR = 6.2;
   try {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       INTRO_DUR = 0.01;
     }
   } catch (e) { /* intro normale */ }
+  // Conto alla rovescia di 3 secondi dopo l'intro barile, prima
+  // di ogni partita: numeri grandi nel badge ottone, niente
+  // movimento ne sparo finche non dice VIA. L'obiettivo e gia
+  // scelto, cosi minimappa e indicatori si possono studiare.
+  var countdownActive = false, countdownEndMs = 0;
+  var countdownShown = 0, countdownHideTimer = null;
+  var startBannerTimer = null; // «Raggiungi il barile» dopo il VIA
+  var countdownEl = document.getElementById("countdown");
+  var countdownNumEl = document.getElementById("countdownNum");
+  function clearGestures() {
+    firing = false; tapShotQueued = false; spaceFire = false;
+    gestures = {}; movementGestureId = null;
+    if (typeof drag !== "undefined" && drag) {
+      drag.active = false; drag.id = null; drag.x = 0; drag.y = 0;
+    }
+  }
+  function showCountdownNum(n) {
+    countdownShown = n;
+    countdownNumEl.textContent = n;
+    countdownEl.classList.remove("go", "pop");
+    void countdownEl.offsetWidth; // riavvia l'animazione
+    countdownEl.classList.add("pop");
+    if (typeof thump === "function") thump(440, 0.07, 0.12);
+  }
+  // A inizio partita la lumaca parte gia girata verso il
+  // primo barile obiettivo (corpo, testa, sguardo e laser
+  // allineati), non dal lato opposto: l'obiettivo si sceglie
+  // prima dell'intro, cosi intro, conto alla rovescia e
+  // minimappa guardano tutti dalla stessa parte.
+  function faceObjective() {
+    if (!objective) return;
+    var yaw = Math.atan2(objective.x - snailRoot.position.x,
+      -(objective.z - snailRoot.position.z));
+    heading = lookYaw = modelYaw = aimYaw = yaw;
+    snailRoot.rotation.y = -yaw;
+    velX = 0; velZ = 0;
+    fpEyeInit = false;
+    drawMinimap.mapYaw = yaw;
+    seedSlime(snailRoot.position.x, snailRoot.position.z, yaw);
+  }
+  function startCountdown() {
+    wave = 1;
+    gamePhase = "travel";
+    toSpawn = 0;
+    wavePause = 0;
+    travelSpawnTimer = 3.2;
+    objectiveHudTimer = 0;
+    // L'obiettivo e gia quello scelto prima dell'intro (la
+    // lumaca lo sta gia guardando): qui non si cambia, al
+    // massimo si riallinea lei se qualcosa l'ha spostata.
+    if (!objective) chooseObjective();
+    faceObjective();
+    updateHud();
+    clearGestures();
+    clearTimeout(countdownHideTimer);
+    clearTimeout(startBannerTimer);
+    // Nessun banner residuo sopra il conto alla rovescia
+    // ne sopra il VIA: a inizio partita compare solo dopo.
+    if (typeof banner !== "undefined" && banner) {
+      banner.classList.remove("show");
+      clearTimeout(bannerTimer);
+    }
+    countdownActive = true;
+    countdownEndMs = performance.now() + 3000;
+    showCountdownNum(3);
+  }
+  function endCountdown() {
+    if (!countdownActive) return;
+    countdownActive = false;
+    countdownShown = 0;
+    clearGestures();
+    countdownNumEl.textContent = "VIA!";
+    countdownEl.classList.remove("pop");
+    void countdownEl.offsetWidth;
+    countdownEl.classList.add("go");
+    if (typeof thump === "function") thump(880, 0.09, 0.18);
+    clearTimeout(countdownHideTimer);
+    clearTimeout(startBannerTimer);
+    countdownHideTimer = setTimeout(function () {
+      countdownEl.classList.remove("go");
+      // Sequenza pulita, senza sovrapposizione neanche per
+      // un istante: «VIA!» e gia sparito del tutto (animazione
+      // finita e classe tolta) e solo dopo una breve pausa
+      // compare il messaggio di inizio partita, solo
+      // «Raggiungi il barile», senza «e segnato sulla mappa».
+      startBannerTimer = setTimeout(function () {
+        showBanner("Raggiungi il barile");
+      }, 90);
+    }, 800);
+    // Qui niente banner «Ondata 1»: a inizio partita non
+    // va mostrata. Resta solo quella vera, quando l'ondata
+    // parte davvero all'arrivo al barile (startWave).
+  }
+  function updateCountdown(nowMs) {
+    if (!countdownActive) return;
+    var remain = (countdownEndMs - nowMs) / 1000;
+    if (remain <= 0) { endCountdown(); return; }
+    var n = Math.min(3, Math.ceil(remain));
+    if (n !== countdownShown) showCountdownNum(n);
+  }
+  function cancelCountdown() {
+    countdownActive = false;
+    countdownShown = 0;
+    clearTimeout(countdownHideTimer);
+    clearTimeout(startBannerTimer);
+    countdownEl.classList.remove("pop", "go");
+  }
   function startIntro() {
+    cancelCountdown();
+    // Primo obiettivo scelto subito, prima dello zoom: la
+    // lumaca (e la camera dell'intro) partono girate verso
+    // di lui, il conto alla rovescia non lo cambia piu.
+    if (!objective) {
+      wave = 1;
+      gamePhase = "travel";
+      chooseObjective();
+    }
+    faceObjective();
     introActive = true;
     introT = 0;
     introStartMs = performance.now();
@@ -4603,10 +5815,41 @@ function init() {
   function endIntro() {
     if (!introActive) return;
     introActive = false;
+    introLight.intensity = 0; // la luce del simbolo resta nell'intro
     document.body.classList.remove("intro");
-    startWave(1); // banner e ondata solo ora: si comincia
+    startCountdown(); // 3-2-1 nel badge ottone, poi via
   }
   var fireCooldown = 0, hurtFlash = 0, shake = 0;
+  // Carica laser: ogni colpo scarica del tutto la barra vuota
+  // opposta alla vita nel medaglione (lumaca e scarafaggio:
+  // stesso arco, stesso comportamento) e il colpo successivo
+  // aspetta che si ricarichi. Cadenza sensibilmente piu lenta
+  // dell'originale (0,27 s) e leggibile sulla barra, ma non
+  // invalidante contro le ondate: un colpo ogni 0,65 s.
+  var LASER_CHARGE_TIME = 0.65;
+  var CHARGE_ARC = 672.2; // lunghezza arco sinistro (r=224)
+  var chargeEls = [document.getElementById("hpcharge"),
+    document.getElementById("roachcharge")];
+  var chargeReady = false;
+  function laserChargeFrac() {
+    if (fireCooldown <= 0) return 1;
+    return Math.max(0, Math.min(1,
+      1 - fireCooldown / LASER_CHARGE_TIME));
+  }
+  function updateChargeHud() {
+    var frac = laserChargeFrac();
+    var dash = (CHARGE_ARC * frac).toFixed(1) + " 1344.4";
+    for (var i = 0; i < chargeEls.length; i++) {
+      if (chargeEls[i]) chargeEls[i].style.strokeDasharray = dash;
+    }
+    var ready = frac >= 1;
+    if (ready !== chargeReady) {
+      chargeReady = ready;
+      snailHudEl.classList.toggle("charge-ready", ready);
+      roachHudEl.classList.toggle("charge-ready", ready);
+    }
+  }
+  updateChargeHud(); // a riposo la barra e piena: pronta
   // Solo prima persona, da dietro gli occhi/antenne, altezza fissa.
   // lookYaw = dove guarda (destra/sinistra col trascinamento),
   // lookPitch fisso (altezza vista come sempre), modelYaw =
@@ -4634,12 +5877,11 @@ function init() {
   var TAP_HOLD_MS = 210; // dito fermo oltre questo = fuoco continuo
   var tapShotQueued = false, tapShotUntil = 0;
   function queueTapShot() {
-    if (gameOver || !started || introActive) return;
+    if (gameOver || !started || introActive || countdownActive) return;
     var now = performance.now();
     tapShotQueued = true;
     tapShotUntil = now + 1200; // aspetta la cadenza del laser
     ensureAudio();
-    noteMoved();
   }
   function refreshFiring(nowMs) {
     // Un tap fa esattamente un colpo: il fuoco continuo parte
@@ -4651,10 +5893,11 @@ function init() {
         if (!g.moved && nowMs - g.t0 >= TAP_HOLD_MS) { held = true; break; }
       }
     }
-    firing = held && !gameOver && started && !introActive;
+    firing = held && !gameOver && started && !introActive &&
+      !countdownActive;
   }
   window.addEventListener("keydown", function (e) {
-    if (e.code === "Space") { e.preventDefault(); if (!introActive) spaceFire = true; }
+    if (e.code === "Space") { e.preventDefault(); if (!introActive && !countdownActive) spaceFire = true; }
   });
   window.addEventListener("keyup", function (e) {
     if (e.code === "Space") spaceFire = false;
@@ -4674,6 +5917,10 @@ function init() {
     var filled = 735.2 * hpClamped / 100;
     hpRing.style.strokeDasharray = "0 " + filled.toFixed(1) + " " +
       (735.2 - filled).toFixed(1) + " 735.2";
+    var hpFull = document.getElementById("hpringFull");
+    if (hpFull) hpFull.style.strokeDasharray =
+      filled.toFixed(1) + " 1470.4";
+    paintRing("hp", hpClamped);
     hpNum.textContent = Math.round(hpClamped);
     // toggle, non className: .replaced (medaglione scarafaggio
     // in sella) non deve sparire a ogni aggiornamento vita
@@ -4681,7 +5928,12 @@ function init() {
     hudEl.classList.toggle("hp-mid", hp <= 50 && hp > 25);
     hudEl.classList.toggle("hp-low", hp <= 25);
     waveEl.textContent = "Ondata " + wave;
-    killsEl.textContent = "Formiche " + kills;
+    if (gamePhase === "travel" && objective) {
+      killsEl.textContent = "Barile a " +
+        Math.max(0, Math.ceil(objectiveDist() - objective.r));
+    } else {
+      killsEl.textContent = "Formiche " + kills;
+    }
   }
   function showBanner(main, sub) {
     banner.innerHTML = main + (sub ? "<small>" + sub + "</small>" : "");
@@ -4689,13 +5941,55 @@ function init() {
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(function () { banner.classList.remove("show"); }, 1900);
   }
-  function startWave(n) {
+  // Fase viaggio: nuovo barile obiettivo (diverso e lontano
+  // dall'ultimo), segnato sulla minimappa; strada facendo
+  // arrivano nemici. L'ondata vera parte solo all'arrivo e
+  // viene annunciata li, una sola volta per numero: 1, poi
+  // 2, poi 3... Il viaggio non e un'altra ondata con lo
+  // stesso numero, quindi il suo banner non lo nomina.
+  function beginTravel(n) {
     wave = n;
-    toSpawn = 5 + (n - 1) * 3;
-    spawnTimer = 0.1;
+    gamePhase = "travel";
+    toSpawn = 0;
     wavePause = 0;
-    showBanner("Ondata " + n, n === 1 ? "Le formiche arrivano!" : toSpawn + " formiche in arrivo");
+    travelSpawnTimer = n === 1 ? 3.2 : 2.2;
+    objectiveHudTimer = 0;
+    chooseObjective();
+    showBanner("Raggiungi il barile", "È segnato sulla minimappa");
     updateHud();
+  }
+  // Arrivato al barile: l'ondata si verifica intorno a esso.
+  // Unico annuncio «Ondata N» della partita per quel numero;
+  // la guardia impedisce di farla ripartire una seconda
+  // volta se la chiamata si ripete a ondata gia in corso.
+  function startWave(n) {
+    if (gamePhase === "wave" && wave === n) return;
+    wave = n;
+    gamePhase = "wave";
+    toSpawn = 5 + (n - 1) * 3;
+    spawnTimer = 0.35;
+    wavePause = 0;
+    showBanner("Ondata " + n, toSpawn + " formiche intorno al barile!");
+    updateHud();
+  }
+  // Ondata finita: la lumaca si riprende, lo scarafaggio segue
+  // le regole di sempre (in sella resta tuo; altrimenti uno
+  // nuovo a distanza media) e si riparte verso un altro barile,
+  // lontano da questo.
+  function completeWave() {
+    if (gamePhase !== "wave") return; // una sola progressione
+    hp = Math.min(100, hp + 18);
+    prevObjective = lastObjective;
+    lastObjective = objective;
+    // Progressione: 1a ondata per imparare movimento, laser e
+    // barile; lo scarafaggio compare dalla 2a in poi.
+    var keepRoach = car.present && car.driving && !car.dead;
+    var firstRoach = !car.present;
+    if (!keepRoach) spawnNewRoach();
+    beginTravel(wave + 1);
+    if (!keepRoach) showToast(firstRoach
+      ? "Uno scarafaggio è nel prato · Sali da dietro"
+      : "Un nuovo scarafaggio è nel prato");
   }
   function resetGame() {
     hp = 100; kills = 0; gameOver = false;
@@ -4725,18 +6019,57 @@ function init() {
     }
     partMesh.instanceMatrix.needsUpdate = true;
     hurtFlash = 0; shake = 0; fireCooldown = 0; wavePause = 0; toSpawn = 0;
+    updateChargeHud(); // nuova partita: carica piena
+    wave = 1; gamePhase = "travel"; objective = null;
+    lastObjective = { x: BARREL.x, z: BARREL.z, cellX: 9999, cellZ: 9999 };
+    prevObjective = null;
+    layoutBarrels(barrelCell.x, barrelCell.z);
+    hideEdgeMarkers();
     document.getElementById("over").classList.remove("show");
     updateHud();
     startIntro(); // ogni partita ricomincia dal barile
   }
   document.getElementById("again").addEventListener("click", function () { ensureAudio(); resetGame(); });
 
-  function spawnAnt() {
-    var a = Math.random() * Math.PI * 2;
-    var r = 6.4 + Math.random() * 1.5;
+  function spawnAnt(mode) {
+    var ax = 0, az = 0, placed = false;
+    if (mode === "wave" && objective) {
+      // intorno al barile obiettivo, fuori dal suo volume e
+      // mai addosso alla lumaca
+      for (var wt = 0; wt < 10 && !placed; wt++) {
+        var wa = Math.random() * Math.PI * 2;
+        var wr = objective.r + 2.2 + Math.random() * 3.0;
+        ax = objective.x + Math.sin(wa) * wr;
+        az = objective.z + Math.cos(wa) * wr;
+        placed = Math.hypot(ax - snailRoot.position.x,
+          az - snailRoot.position.z) >= 3.4;
+      }
+    } else if (mode === "travel" && objective) {
+      // lungo il tragitto: soprattutto davanti, verso il
+      // barile, a volte di lato o alle spalle
+      var toYaw = Math.atan2(objective.x - snailRoot.position.x,
+        -(objective.z - snailRoot.position.z));
+      for (var tt = 0; tt < 10 && !placed; tt++) {
+        var ta = Math.random() < 0.75
+          ? toYaw + (Math.random() - 0.5) * 2.3
+          : Math.random() * Math.PI * 2;
+        var tr = 6.8 + Math.random() * 1.9;
+        ax = snailRoot.position.x + Math.sin(ta) * tr;
+        az = snailRoot.position.z - Math.cos(ta) * tr;
+        placed = Math.hypot(ax - objective.x, az - objective.z) >
+          objective.r + 1.2;
+      }
+    }
+    if (!placed) {
+      var a = Math.random() * Math.PI * 2;
+      var r = 6.4 + Math.random() * 1.5;
+      ax = snailRoot.position.x + Math.sin(a) * r;
+      az = snailRoot.position.z + Math.cos(a) * r;
+    }
+    // mai dentro un barile: spinta fuori sul bordo
+    var pushedOut = pushOutOfBarrel(ax, az, 0.25);
+    if (pushedOut) { ax = pushedOut.x; az = pushedOut.z; }
     var tough = wave >= 3 && Math.random() < Math.min(0.45, 0.12 * wave);
-    var ax = snailRoot.position.x + Math.sin(a) * r;
-    var az = snailRoot.position.z + Math.cos(a) * r;
     ants.push({
       x: ax, z: az,
       // Nasce gia con la testa puntata sulla lumaca, mai di traverso
@@ -4759,11 +6092,6 @@ function init() {
   }
 
   // ---------- Comandi ----------
-  var hint = document.getElementById("hint");
-  var movedOnce = false;
-  function noteMoved() {
-    if (!movedOnce) { movedOnce = true; hint.classList.add("gone"); }
-  }
   // Un solo comando, invisibile: tocchi ovunque sullo schermo.
   // Trascini come un analogico senza base disegnata (su/giu =
   // avanti/indietro, destra/sinistra = direzione della
@@ -4778,7 +6106,6 @@ function init() {
     var len = Math.hypot(dx, dy);
     if (len > 1) { dx /= len; dy /= len; }
     drag.x = dx; drag.y = dy;
-    if (len > 0.08) noteMoved();
   }
   function endGesture(e, cancelled) {
     var g = gestures[e.pointerId];
@@ -4820,6 +6147,11 @@ function init() {
     if (introActive) { // un tap salta l'intro, senza sparare
       ensureAudio();
       endIntro();
+      e.preventDefault();
+      return;
+    }
+    if (countdownActive) { // il 3-2-1 non si salta e non spara
+      ensureAudio();
       e.preventDefault();
       return;
     }
@@ -4872,9 +6204,9 @@ function init() {
   var keys = {};
   window.addEventListener("keydown", function (e) {
     if (introActive) { endIntro(); return; }
+    if (countdownActive) return;
     keys[e.key.toLowerCase()] = true;
     if (e.key.indexOf("Arrow") === 0) e.preventDefault();
-    noteMoved();
   });
   window.addEventListener("keyup", function (e) {
     keys[e.key.toLowerCase()] = false;
@@ -4972,8 +6304,10 @@ function init() {
       // Entrambi proporzionali a quanto trascini, con curva dolce.
       var turnIn = drag.active ? drag.x : keyTurn();
       var moveIn = drag.active ? -drag.y : keyMove(); // su = avanti
-      var turn = introActive ? 0 : aimCurve(turnIn);
-      var fwdIn = (gameOver || introActive) ? 0 : aimCurve(moveIn);
+      updateCountdown(nowMs);
+      var turn = (introActive || countdownActive) ? 0 : aimCurve(turnIn);
+      var fwdIn = (gameOver || introActive || countdownActive)
+        ? 0 : aimCurve(moveIn);
       if (car.driving && !gameOver) {
         // In sella: stesso comando invisibile, guidi lo
         // scarafaggio. Su/giu = farlo correre o frenare,
@@ -5053,11 +6387,13 @@ function init() {
         snailRoot.position.y = car.rideFromY + (0 - car.rideFromY) * dk2 +
           Math.sin(dk2 * Math.PI) * 0.22;
         heading = car.rideFromYaw +
-          angleDiff(car.rideFromYaw, car.yaw) * dk2;
+          angleDiff(car.rideFromYaw, car.rideYaw || car.yaw) * dk2;
         modelYaw = heading; lookYaw = heading;
-        car.speed *= Math.exp(-dt * 1.8);
-        car.x += Math.sin(car.yaw) * car.speed * dt;
-        car.z += -Math.cos(car.yaw) * car.speed * dt;
+        if (car.dead) {
+          car.speed *= Math.exp(-dt * 1.8);
+          car.x += Math.sin(car.yaw) * car.speed * dt;
+          car.z += -Math.cos(car.yaw) * car.speed * dt;
+        }
         speedNow = 0;
         if (car.rideT >= 1) {
           car.rideAnim = false;
@@ -5135,45 +6471,74 @@ function init() {
       // tap breve = un colpo, tap ripetuti o dito fermo tenuto =
       // fuoco continuo. Ma quando spari, spari SEMPRE, anche
       // senza bersaglio davanti: i laser partono dritti dove
-      // guardi. Laser infinito, nessun indicatore.
+      // guardi. Laser infinito, con ricarica tra un colpo e
+      // l'altro: la barra nel medaglione si scarica e si ricarica.
       refreshFiring(nowMs);
       fireCooldown -= dt;
       if (tapShotQueued && nowMs > tapShotUntil) tapShotQueued = false;
       if ((firing || tapShotQueued) && !gameOver &&
-          fireCooldown <= 0) {
+          !countdownActive && fireCooldown <= 0) {
         if (!lockedAnt) lockedAlong = 5.4;
         shoot(lockedAnt);
         tapShotQueued = false;
-        fireCooldown = 0.27;
+        fireCooldown = LASER_CHARGE_TIME; // barra scarica: ricarica
       }
+      updateChargeHud();
       updateLasers(dt);
       updateParticles(dt);
       updateExplosions(dt);
 
-      // ----- ondate -----
-      if (started && !gameOver && !introActive) {
-        if (toSpawn > 0) {
-          spawnTimer -= dt;
-          var alive = ants.filter(function (a) { return a.state === "alive"; }).length;
-          if (spawnTimer <= 0 && alive < Math.min(6 + wave * 2, 18) && ants.length < MAX_ANTS - 2) {
-            spawnAnt();
-            toSpawn--;
-            spawnTimer = Math.max(0.3, 0.85 - wave * 0.06);
+      // ----- viaggio verso il barile / ondata intorno a esso -----
+      if (started && !gameOver && !introActive && !countdownActive) {
+        if (gamePhase === "travel" && objective) {
+          objectiveHudTimer -= dt;
+          if (objectiveHudTimer <= 0) {
+            objectiveHudTimer = 0.25;
+            updateHud(); // distanza dal barile sempre aggiornata
           }
-        } else if (ants.length === 0) {
-          wavePause += dt;
-          if (wavePause > 1.6) {
-            hp = Math.min(100, hp + 18); // solo la lumaca si riprende
-            // Lo scarafaggio non si cura a fine ondata: se e vivo
-            // resta con la sua vita, se e morto ne arriva uno
-            // nuovo nel prato con la nuova ondata.
-            var newRoach = car.dead;
-            if (newRoach) spawnNewRoach();
-            startWave(wave + 1);
-            if (newRoach) showToast("Un nuovo scarafaggio è nel prato");
+          if (objectiveDist() <= objective.r + 4.2) {
+            startWave(wave); // arrivato: parte l'ondata vera
+          } else if (wave > 1) {
+            // Nemici strada facendo solo dalle ondate
+            // successive: il primo tragitto, fino al primo
+            // barile, e pulito, nessuna formica nemica.
+            // Poi un filo continuo, mai un'ondata intera,
+            // finche non sei quasi arrivato.
+            travelSpawnTimer -= dt;
+            if (travelSpawnTimer <= 0) {
+              var aliveT = ants.filter(function (a) {
+                return a.state === "alive"; }).length;
+              if (aliveT < Math.min(3 + wave, 7) &&
+                  ants.length < MAX_ANTS - 2 &&
+                  objectiveDist() > objective.r + 7) {
+                spawnAnt("travel");
+                if (wave >= 4 && Math.random() < 0.35 &&
+                    aliveT + 1 < Math.min(3 + wave, 7)) {
+                  spawnAnt("travel");
+                }
+                travelSpawnTimer =
+                  Math.max(2.4, 5.6 - wave * 0.3) + Math.random() * 1.6;
+              } else {
+                travelSpawnTimer = 1.2;
+              }
+            }
+          }
+        } else if (gamePhase === "wave") {
+          if (toSpawn > 0) {
+            spawnTimer -= dt;
+            var alive = ants.filter(function (a) { return a.state === "alive"; }).length;
+            if (spawnTimer <= 0 && alive < Math.min(6 + wave * 2, 18) && ants.length < MAX_ANTS - 2) {
+              spawnAnt("wave");
+              toSpawn--;
+              spawnTimer = Math.max(0.3, 0.85 - wave * 0.06);
+            }
+          } else if (ants.length === 0) {
+            wavePause += dt;
+            if (wavePause > 1.6) completeWave();
           }
         }
       }
+      updateEdgeMarkers();
 
       // ----- formiche -----
       var sx = snailRoot.position.x, sz = snailRoot.position.z;
@@ -5331,16 +6696,19 @@ function init() {
 
       // ----- scarafaggio: passo, vita, investimenti -----
       updateCar(dt, t);
+      updateCorpse(dt);
 
       // ----- raccoglibili e minimappa -----
       updatePickups(dt, t, sx, sz);
-      if (!introActive && medalFrame % 3 === 2) drawMinimap(t, sx, sz);
+      if (!introActive && medalFrame % 2 === 0) drawMinimap(t, sx, sz);
 
       // ----- danno subito: flash e tremolio -----
       hurtFlash = Math.max(0, hurtFlash - dt * 2.4);
-      vignette.style.opacity = hurtFlash * 0.85;
+      vignette.style.opacity = hurtFlash * 0.6;
       snailMats.forEach(function (m) {
-        if ("emissiveIntensity" in m) m.emissiveIntensity = hurtFlash * 0.38;
+        // rossa quando colpita, ma senza diventare una macchia
+        // piena che copre mezzo schermo in prima persona
+        if ("emissiveIntensity" in m) m.emissiveIntensity = hurtFlash * 0.24;
       });
       shake *= Math.exp(-dt * 7);
 
@@ -5362,7 +6730,13 @@ function init() {
       // percettibile; di giorno si attenua quasi del tutto.
       var radPulse = 0.5 + 0.5 * Math.sin(t * 0.85);
       var radDay = 1 - dayFactor * 0.7;
-      barrelLight.intensity = (1.7 + radPulse * 0.55) * radDay;
+      // Pulsazione unica del fluido: colatura, gocce, rivolo
+      // e pozzanghera respirano insieme, stessa fase e stessa
+      // attenuazione di giorno, cosi la luminosita resta
+      // uniforme lungo tutto il percorso del liquido.
+      var fluidPulse = (0.86 + radPulse * 0.28) *
+        (0.35 + 0.65 * radDay);
+      barrelLight.intensity = (2.2 + radPulse * 0.7) * radDay;
       // barili sparsi: griglia riciclata, effetto luce economico
       // per tutti e luci vere solo ai tre piu vicini
       var bcx = Math.round(sx / BARREL_CELL), bcz = Math.round(sz / BARREL_CELL);
@@ -5371,6 +6745,14 @@ function init() {
         .sort(function (a, b2) {
           return Math.hypot(a.x - sx, a.z - sz) - Math.hypot(b2.x - sx, b2.z - sz);
         });
+      // il barile obiettivo ha sempre una luce vera sua (se in
+      // portata), cosi la meta si riconosce anche nel prato
+      var objSlot = barrelPool[9];
+      if (objSlot && objSlot.active &&
+          Math.hypot(objSlot.x - sx, objSlot.z - sz) <= 58) {
+        nearB = [objSlot].concat(nearB.filter(function (b) {
+          return b !== objSlot; }));
+      }
       barrelLightsPool.forEach(function (li, liIdx) {
         var nb = nearB[liIdx];
         if (!nb || Math.hypot(nb.x - sx, nb.z - sz) > 48) {
@@ -5382,28 +6764,33 @@ function init() {
         li.position.set(
           nb.x + nb.drip.x * (nb.r + 0.45), 1.15,
           nb.z + nb.drip.z * (nb.r + 0.45));
-        li.intensity = (1.7 + radPulse * 0.55) * radDay;
+        li.intensity = (2.2 + radPulse * 0.7) * radDay;
       });
       // tutta la striscia di fluido brilla su ogni barile
       // (materiale condiviso), con la stessa pulsazione lenta
       // del bagliore a terra; di giorno resta appena accesa
       barrelMats.forEach(function (m) {
-        m.emissiveIntensity =
-          (0.42 + radPulse * 0.12) * (0.45 + 0.55 * radDay);
+        // calibrata sulla pozzanghera: al piede della colatura
+        // striscia e pozza hanno la stessa luminosita
+        m.emissiveIntensity = 0.26 * fluidPulse;
       });
-      barrelGlow.material.opacity = (0.04 + radPulse * 0.018) * radDay;
+      barrelGlow.material.opacity = (0.05 + radPulse * 0.02) * radDay;
       if (typeof barrelFog !== "undefined" && barrelFog) {
         barrelFog.material.opacity = (0.016 + radPulse * 0.009) * radDay;
       }
       barrelPool.forEach(function (b) {
         if (b.active) {
-          b.glow.material.opacity = (0.04 + radPulse * 0.018) * radDay;
-          if (b.fog) b.fog.material.opacity = (0.016 + radPulse * 0.009) * radDay;
+          // obiettivo: bagliore un filo piu presente, contenuto
+          var boost = b.isObjective && gamePhase === "travel" ? 2.3 : 1;
+          b.glow.material.opacity =
+            (0.05 + radPulse * 0.02) * radDay * boost;
+          if (b.fog) b.fog.material.opacity =
+            (0.016 + radPulse * 0.009) * radDay * (boost > 1 ? 1.7 : 1);
         }
       });
-      if (leakMat) leakMat.opacity = (0.05 + radPulse * 0.015) * radDay;
-      if (spillMat) spillMat.opacity = (0.045 + radPulse * 0.014) * radDay;
-      puddlePulseU.value = (0.82 + radPulse * 0.34) * radDay;
+      if (leakMat) leakMat.opacity = 0.2 * fluidPulse;
+      if (spillMat) spillMat.opacity = 0.18 * fluidPulse;
+      puddlePulseU.value = fluidPulse;
       if (leakTex) leakTex.offset.y = (leakTex.offset.y + dt * 0.012) % 1;
 
       // ----- camera: solo prima persona da dietro gli occhi -----
@@ -5522,50 +6909,128 @@ function init() {
         camera.updateProjectionMatrix();
       }
 
-      // ----- intro: zoom dal barile alla prima persona -----
-      // Parte in alto sopra il barile (barile, sbavatura verde e
-      // lumaca in quadro), scende in arco sul fianco e si posa
-      // esattamente nella prima persona: a fine corsa niente
-      // stacco, gli HUD affiorano e l'ondata parte.
+      // ----- intro: simbolo -> liquido -> lumaca -> prima persona -----
+      // Un unico giro continuo, in quest'ordine e senza tagli:
+      // 1) primo piano sul simbolo radioattivo del barile di
+      //    partenza (la primissima cosa che si vede);
+      // 2) la camera gira intorno al barile e scende seguendo
+      //    la striscia di liquido che attraversa il simbolo
+      //    fino alla pozza ai suoi piedi;
+      // 3) segue la sbavatura sul terreno fino alla lumaca,
+      //    le gira intorno e si posa esattamente nella prima
+      //    persona, rivolta verso il barile obiettivo: a fine
+      //    corsa niente stacco, gli HUD affiorano e si parte.
       if (introActive) {
         if (!testIntroHold) introT = (nowMs - introStartMs) / 1000;
         var ik = Math.min(1, introT / INTRO_DUR);
-        var ie = ik < 0.5 ? 4 * ik * ik * ik
-          : 1 - Math.pow(-2 * ik + 2, 3) / 2; // ease in-out cubico
-        // bezier cubica: alto sul barile -> fianco -> dietro di lei
-        var ip0x = 8.5, ip0y = 34, ip0z = 15.5;
-        var ip1x = -9.5, ip1y = 11, ip1z = 4.5;
-        var ip2x = -2.7, ip2y = 2.7, ip2z = 3.3;
-        var iu = 1 - ie;
-        var ib0 = iu * iu * iu, ib1 = 3 * iu * iu * ie,
-            ib2 = 3 * iu * ie * ie, ib3 = ie * ie * ie;
-        camera.position.set(
-          ib0 * ip0x + ib1 * ip1x + ib2 * ip2x + ib3 * _fpPos.x,
-          ib0 * ip0y + ib1 * ip1y + ib2 * ip2y + ib3 * _fpPos.y,
-          ib0 * ip0z + ib1 * ip1z + ib2 * ip2z + ib3 * _fpPos.z);
+        var iSmooth = function (a, b, x) {
+          var u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+          return u * u * u * (u * (u * 6 - 15) + 10); // smootherstep
+        };
+        var d = barrelDrip;                 // dal barile alla lumaca
+        var px = d.z, pz = -d.x;            // perpendicolare, lato del giro
+        // direzione camera intorno al barile: 0 = faccia del
+        // simbolo/colatura, negativa = partenza di tre quarti
+        var orbitDir = function (deg) {
+          var r = deg * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
+          return { x: d.x * c + px * sn, z: d.z * c + pz * sn };
+        };
+        // In verticale il campo orizzontale e stretto: per far
+        // stare tutto il simbolo nel quadro la camera parte
+        // piu lontana (e con campo piu largo, sotto).
+        var symDist = portrait ? 11.2 : 7.9;
+        var od0 = orbitDir(-23), od1 = orbitDir(-3), od2 = orbitDir(25);
+        var fx = Math.sin(lookYaw), fz = -Math.cos(lookYaw); // verso obiettivo
+        var rx = Math.cos(lookYaw), rz = Math.sin(lookYaw);  // destra di lei
+        var puddleX = barrelFoot.x + d.x * 1.5;
+        var puddleZ = barrelFoot.z + d.z * 1.5;
+        // Chiavi del giro: [tempo, camera xyz, sguardo xyz].
+        // Ogni tratto entra ed esce dolce (smootherstep), cosi
+        // simbolo, liquido e lumaca hanno ciascuno il loro
+        // momento leggibile senza fermare il giro.
+        var keys = [
+          // 1) simbolo radioattivo, primo piano di tre quarti
+          [0.00,
+            BARREL.x + od0.x * (5.76 + symDist), 8.75,
+            BARREL.z + od0.z * (5.76 + symDist),
+            symbolCenter.x, symbolCenter.y, symbolCenter.z],
+          //    giro lento fino quasi frontale, allontanandosi
+          [0.17,
+            BARREL.x + od1.x * (6.9 + symDist), 8.3,
+            BARREL.z + od1.z * (6.9 + symDist),
+            symbolCenter.x, symbolCenter.y - 0.35, symbolCenter.z],
+          // 2) il giro continua e scende lungo il liquido
+          [0.36,
+            BARREL.x + od2.x * (portrait ? 15.2 : 12.6), 4.5,
+            BARREL.z + od2.z * (portrait ? 15.2 : 12.6),
+            BARREL.x + d.x * 5.8, 2.6, BARREL.z + d.z * 5.8],
+          //    pozza ai piedi della colatura
+          [0.52,
+            barrelFoot.x + d.x * 3.6 + px * 4.7, 2.5,
+            barrelFoot.z + d.z * 3.6 + pz * 4.7,
+            puddleX, 0.25, puddleZ],
+          // 3) la lumaca, raggiunta seguendo la sbavatura
+          [0.68,
+            sx + px * 3.7 - d.x * 1.1, 1.85, sz + pz * 3.7 - d.z * 1.1,
+            sx, 0.42, sz],
+          //    giro intorno a lei, alle sue spalle verso la meta
+          [0.86,
+            sx - fx * 3.5 + rx * 2.1, 2.15, sz - fz * 3.5 + rz * 2.1,
+            sx + fx * 1.6, 0.5, sz + fz * 1.6],
+          //    prima persona esatta, rivolta al barile obiettivo
+          [1.00,
+            _fpPos.x, _fpPos.y, _fpPos.z,
+            _fpLook.x, _fpLook.y, _fpLook.z]
+        ];
+        var seg = keys.length - 2;
+        for (var ki = 0; ki < keys.length - 1; ki++) {
+          if (ik <= keys[ki + 1][0]) { seg = ki; break; }
+        }
+        var ka = keys[seg], kb = keys[seg + 1];
+        var ie = iSmooth(ka[0], kb[0], ik);
+        if (seg === 4) {
+          // Intorno alla lumaca si gira in arco, mai in linea
+          // retta attraverso di lei, da qualunque parte sia
+          // il barile obiettivo rispetto a quello di partenza.
+          var av0 = Math.atan2(ka[3] - sz, ka[1] - sx);
+          var av1 = Math.atan2(kb[3] - sz, kb[1] - sx);
+          var avd = av1 - av0;
+          while (avd > Math.PI) avd -= Math.PI * 2;
+          while (avd < -Math.PI) avd += Math.PI * 2;
+          var ar0 = Math.hypot(ka[1] - sx, ka[3] - sz);
+          var ar1 = Math.hypot(kb[1] - sx, kb[3] - sz);
+          var av = av0 + avd * ie, ar = ar0 + (ar1 - ar0) * ie;
+          camera.position.set(sx + Math.cos(av) * ar,
+            ka[2] + (kb[2] - ka[2]) * ie, sz + Math.sin(av) * ar);
+        } else {
+          camera.position.set(
+            ka[1] + (kb[1] - ka[1]) * ie,
+            ka[2] + (kb[2] - ka[2]) * ie,
+            ka[3] + (kb[3] - ka[3]) * ie);
+        }
         // lieve respiro da camera a mano, si spegne arrivando
-        camera.position.x += Math.sin(t * 1.15) * 0.14 * (1 - ie);
-        camera.position.y += Math.sin(t * 0.9 + 1.3) * 0.1 * (1 - ie);
-        // sguardo: barile+sbavatura -> testa -> prima persona
-        var lk1 = Math.min(1, ie / 0.72);
-        lk1 = lk1 * lk1 * (3 - 2 * lk1);
-        var ilx = -2.4 + (0 - -2.4) * lk1;
-        var ily = 4.6 + (0.62 - 4.6) * lk1;
-        var ilz = -7.0 + (-0.75 - -7.0) * lk1;
-        var lk2 = Math.max(0, Math.min(1, (ie - 0.68) / 0.32));
-        lk2 = lk2 * lk2 * (3 - 2 * lk2);
+        var breathe = 0.07 * Math.sin(Math.PI * Math.min(1, ik * 1.12));
+        camera.position.x += Math.sin(t * 1.15) * breathe;
+        camera.position.y += Math.sin(t * 0.9 + 1.3) * breathe * 0.7;
         _lookFinal.set(
-          ilx + (_fpLook.x - ilx) * lk2,
-          ily + (_fpLook.y - ily) * lk2,
-          ilz + (_fpLook.z - ilz) * lk2);
+          ka[4] + (kb[4] - ka[4]) * ie,
+          ka[5] + (kb[5] - ka[5]) * ie,
+          ka[6] + (kb[6] - ka[6]) * ie);
         camera.lookAt(_lookFinal);
-        // Dall'alto la foschia della visuale bassa cancellerebbe
-        // barile e lumaca: durante lo zoom si allontana e torna
-        // normale arrivando in prima persona.
-        scene.fog.near = 30 + (scene.fog.near - 30) * ie;
-        scene.fog.far = 100 + (scene.fog.far - 100) * ie;
-        // teleobiettivo all'inizio, campo vero alla fine: zoom
-        var introFov = 50 + (wantFov - 50) * ie;
+        // La luce radente sul simbolo si spegne mentre il giro
+        // scende verso il liquido: da li in poi illuminano
+        // bagliore radioattivo e luna, come in partita.
+        introLight.intensity = 60 * (1 - iSmooth(0.42, 0.72, ik));
+        // Foschia piu lontana finche si guarda il barile da
+        // fuori, poi torna quella della visuale bassa.
+        var fogK = iSmooth(0.5, 1, ik);
+        scene.fog.near = 17 + (scene.fog.near - 17) * fogK;
+        scene.fog.far = 72 + (scene.fog.far - 72) * fogK;
+        // Campo stretto sul simbolo (in verticale un filo piu
+        // largo, per farlo stare tutto nel quadro), campo
+        // vero della prima persona alla fine.
+        var introFov = (portrait ? 58 : 46) +
+          (wantFov - (portrait ? 58 : 46)) * iSmooth(0.38, 1, ik);
         if (Math.abs(camera.fov - introFov) > 0.01) {
           camera.fov = introFov;
           camera.near = 0.03;
@@ -5657,13 +7122,18 @@ function init() {
       state: function () {
         return {
           started: started, intro: introActive, introT: introT,
+          countdown: countdownActive, countdownNum: countdownShown,
           hp: hp, wave: wave, kills: kills, gameOver: gameOver,
           toSpawn: toSpawn, firing: firing, laserT: laserT,
+          fireCooldown: fireCooldown, laserCharge: laserChargeFrac(),
+          roachMarker: roachMarkerEl
+            ? parseFloat(roachMarkerEl.style.opacity || "0") : 0,
           lookYaw: lookYaw, heading: heading, aimYaw: aimYaw,
           snail: { x: snailRoot.position.x, y: snailRoot.position.y,
                    z: snailRoot.position.z },
           car: { x: car.x, z: car.z, yaw: car.yaw, hp: car.hp,
                  dead: car.dead, driving: car.driving,
+                 present: car.present,
                  rideAnim: car.rideAnim, speed: car.speed },
           ants: ants.map(function (a) {
             return { x: a.x, z: a.z, hp: a.hp, state: a.state };
@@ -5678,7 +7148,14 @@ function init() {
           flash: flashNow, frames: testFrameCount, elapsed: elapsed,
           camera: { x: camera.position.x, y: camera.position.y,
                     z: camera.position.z, fov: camera.fov },
-          slimeVisible: slimeMesh.visible,
+          slimeVisible: slimeMesh.visible, slimePts: slimePts.length,
+          phase: gamePhase,
+          objective: objective ? { x: objective.x, z: objective.z,
+            r: objective.r, cellX: objective.cellX,
+            cellZ: objective.cellZ, dist: objectiveDist() } : null,
+          lastObjective: lastObjective ? { x: lastObjective.x,
+            z: lastObjective.z, cellX: lastObjective.cellX,
+            cellZ: lastObjective.cellZ } : null,
           render: { calls: renderer.info.render.calls,
                     triangles: renderer.info.render.triangles },
           rel: roachRelative()
@@ -5693,6 +7170,7 @@ function init() {
         document.body.classList.add("intro");
       },
       skipIntro: function () { testIntroHold = false; endIntro(); },
+      skipCountdown: function () { endCountdown(); },
       setHp: function (v) { hp = v; updateHud(); },
       teleport: function (x, z, yaw) {
         snailRoot.position.set(x, 0, z);
@@ -5704,8 +7182,10 @@ function init() {
         car.x = x; car.z = z;
         if (typeof yaw === "number") car.yaw = yaw;
         if (typeof roachHp === "number") car.hp = roachHp;
+        car.present = true;
+        if (car.group) car.group.visible = true;
         car.dead = false; car.driving = false; car.rideAnim = false;
-        car.speed = 0; car.shuffleT = 999;
+        car.speed = 0; car.wanderState = "pause"; car.wanderT = 999;
         if (car.body) {
           car.body.rotation.set(0, 0, 0);
           car.body.position.set(0, 0, 0);
