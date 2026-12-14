@@ -397,7 +397,7 @@ function init() {
   } catch (e) { /* resta qualita piena */ }
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !softwareGL });
   renderer.setPixelRatio(softwareGL
-    ? Math.min(0.8, 720 / Math.max(window.innerWidth, 1))
+    ? Math.min(0.55, 520 / Math.max(window.innerWidth, 1))
     : Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = !softwareGL;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -421,7 +421,7 @@ function init() {
     document.getElementById("grain").style.backgroundImage =
       "url(" + gc.toDataURL() + ")";
   })();
-  scene.fog = new THREE.Fog(0x101a1e, 8, 60); // pioggia: foschia continua, il prato si perde nella notte
+  scene.fog = new THREE.Fog(0x101a1e, 6.5, 40); // pioggia: foschia continua, il prato si perde nella notte
 
   var camera = new THREE.PerspectiveCamera(55, 1, 0.08, 260);
   camera.position.set(0, 3, 4.6);
@@ -514,11 +514,12 @@ function init() {
   var sun = new THREE.DirectionalLight(0xa8bfe0, 1.85); // luce lunare fredda
   sun.castShadow = true;
   sun.shadow.mapSize.set(softwareGL ? 1024 : 2048, softwareGL ? 1024 : 2048);
-  sun.shadow.camera.left = -8.5; sun.shadow.camera.right = 8.5;
-  sun.shadow.camera.top = 8.5; sun.shadow.camera.bottom = -8.5;
+  sun.shadow.camera.left = -15; sun.shadow.camera.right = 15;
+  sun.shadow.camera.top = 15; sun.shadow.camera.bottom = -15;
   sun.shadow.camera.near = 1; sun.shadow.camera.far = 55;
   sun.shadow.bias = -0.0002;
-  sun.shadow.normalBias = 0.03;
+  sun.shadow.normalBias = 0.05;
+  sun.shadow.radius = 5;
   scene.add(sun); scene.add(sun.target);
   var fill = new THREE.DirectionalLight(0x46587e, 0.55);
   // Luce morbida sulla protagonista: guscio, testa e occhi leggibili di notte
@@ -550,9 +551,9 @@ function init() {
   // Valori per la griglia piena (telefono): dettaglio dissolto entro
   // ~7 m, anello esterno entro ~12 m, entrambi prima del riciclo.
   var INNER_FADE_END = 7.07;
-  var INNER_FADE_START = INNER_FADE_END - 2.6;
+  var INNER_FADE_START = INNER_FADE_END - 4.4;
   var OUTER_FADE_END = 12.17;
-  var OUTER_FADE_START = OUTER_FADE_END - 3.6;
+  var OUTER_FADE_START = OUTER_FADE_END - 5.6;
   var fadeCenterU = { value: new THREE.Vector3() }; // posizione lumaca
   function injectFade(sh, start, end) {
     sh.uniforms.uFadeStart = { value: start };
@@ -576,7 +577,7 @@ function init() {
           "#include <alphatest_fragment>")
         .replace("#include <fog_fragment>",
           "#ifdef USE_FOG\n" +
-          "  gl_FragColor.rgb = mix(fogColor * 0.9, gl_FragColor.rgb,\n" +
+          "  gl_FragColor.rgb = mix(fogColor, gl_FragColor.rgb,\n" +
           "    1.0 - smoothstep(uFadeStart, uFadeEnd, vFadeDist));\n" +
           "#endif\n#include <fog_fragment>");
   }
@@ -618,7 +619,7 @@ function init() {
     var R = 95;
     tex.repeat.set((R * 2) / GROUND_TILE, (R * 2) / GROUND_TILE);
     var groundMat = new THREE.MeshStandardMaterial({
-      map: tex, color: 0x2a3826, roughness: 0.97, metalness: 0, envMapIntensity: 0.12
+      map: tex, color: 0x1a261c, roughness: 1, metalness: 0, envMapIntensity: 0.04
     });
     // Variazione a grande scala ancorata al mondo: macchie chiare e
     // scure come un prato vero, cosi la texture ripetuta non si
@@ -639,7 +640,8 @@ function init() {
           "#include <map_fragment>\n" +
           "  float gPatch = gNoise(vGroundWp * 0.055) * 0.62 + gNoise(vGroundWp * 0.21) * 0.38;\n" +
           "  float gFine = gNoise(vGroundWp * 0.85);\n" +
-          "  diffuseColor.rgb *= 0.88 + gPatch * 0.24;\n" +
+          "  diffuseColor.rgb *= 0.82 + gPatch * 0.20;\n" +
+          "  diffuseColor.rgb = min(diffuseColor.rgb, vec3(0.045, 0.065, 0.042));\n" +
           "  diffuseColor.rgb *= 0.86 + gFine * 0.28;\n" +
           "  float gLum = dot(diffuseColor.rgb, vec3(0.333));\n" +
           "  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gLum) * vec3(0.95, 1.0, 1.08), 0.12);" +
@@ -788,9 +790,10 @@ function init() {
       mat.aoMap = null;
       mat.roughness = 0.92;
       mat.metalness = 0;
-      mat.alphaTest = 0.32;
-      mat.color.set(0x84967a);
-      mat.envMapIntensity = 0.3;
+      mat.alphaTest = 0.45;
+      mat.color.set(0x3d4c36);
+      mat.envMapIntensity = 0.12;
+      if (mat.map) mat.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       mat.side = THREE.DoubleSide;
       // Vento sulle lame + dissolvenza nella foschia per distanza
       function grassShader(start, end) {
@@ -809,6 +812,11 @@ function init() {
             "  transformed.x += w1 * 0.011 * bendAmt;\n" +
             "  transformed.y += cos(uTime * 1.35 + ip.y * 1.6 + ip.x) * 0.008 * bendAmt;\n"
           );
+          sh.fragmentShader = sh.fragmentShader.replace(
+            "#include <map_fragment>",
+            "#include <map_fragment>\n" +
+            "  diffuseColor.rgb *= mix(0.10, 1.0, smoothstep(0.45, 0.92, diffuseColor.a));\n" +
+            "  diffuseColor.rgb = min(diffuseColor.rgb, vec3(0.055, 0.085, 0.050));");
           injectFade(sh, start, end);
         };
       }
@@ -1526,7 +1534,7 @@ function init() {
         new THREE.PlaneGeometry(sp[2], sp[2] * 0.72),
         new THREE.MeshBasicMaterial({
           map: tex, transparent: true, depthWrite: false,
-          opacity: 0.028 + (i % 3) * 0.01, fog: false
+          color: 0x5d6f88, opacity: 0.010 + (i % 3) * 0.004, fog: false
         })
       );
       m.rotation.x = -Math.PI / 2;
@@ -1593,8 +1601,8 @@ function init() {
     geo.setIndex(idx);
     var mat = new THREE.MeshStandardMaterial({
       map: tex, alphaTest: 0.32, side: THREE.DoubleSide,
-      roughness: 0.95, metalness: 0, color: 0x8b9a80, envMapIntensity: 0.25,
-      emissive: 0x283a24, emissiveMap: tex, emissiveIntensity: 0.4
+      roughness: 0.95, metalness: 0, color: 0x55634c, envMapIntensity: 0.12,
+      emissive: 0x1a2818, emissiveMap: tex, emissiveIntensity: 0.22
     });
     mat.onBeforeCompile = function (sh) {
       sh.uniforms.uTime = windUniform;
@@ -1618,7 +1626,7 @@ function init() {
       tuftData.push({
         x: trand() * TUFT_AREA, z: trand() * TUFT_AREA,
         rot: trand() * Math.PI,
-        w: 0.5 + trand() * 0.42, h: 0.42 + trand() * 0.28
+        w: 0.42 + trand() * 0.32, h: 0.32 + trand() * 0.22
       });
       var v = 0.8 + trand() * 0.5;
       tuftMesh.setColorAt(t, _tc.setRGB(v * 0.9, v, v * 1.08));
@@ -1636,7 +1644,7 @@ function init() {
       var dz = ((d.z - sz) % A + A * 1.5) % A - A / 2;
       var dist = Math.hypot(dx, dz);
       // sparisce piano nella foschia lontano, si ritira vicino alla lumaca
-      var far = 1 - Math.min(1, Math.max(0, (dist - 19) / 8));
+      var far = 1 - Math.min(1, Math.max(0, (dist - 13) / 7));
       var near = Math.min(1, Math.max(0, (dist - 1.7) / 1.1));
       var k = far * far * (3 - 2 * far) * near;
       _e.set(0, d.rot, 0); _q.setFromEuler(_e);
@@ -1651,8 +1659,8 @@ function init() {
 
   // ---------- Laser dagli occhi (sistema pulito) ----------
   // Due soli raggi, uno per occhio: la geometria del fascio del
-  // modello fornito (laser_device.glb, solo la mesh "laser2" in
-  // assets/asset6.glb), materiale base rosso saturo senza luci e
+  // modello fornito (laser_device.glb, solo la mesh "laser2"),
+  // materiale base rosso saturo senza luci e
   // senza tone mapping (l'ACES sbiancava il rosso in giallo).
   // Creati nascosti: si accendono solo nei frame in cui la lumaca
   // spara a una formica davanti, orientati occhio -> formica, e
@@ -1685,7 +1693,7 @@ function init() {
   }
   laserRays[0] = makeLaserRay();
   laserRays[1] = makeLaserRay();
-  loader.load("assets/asset7.glb", function (gltf) {
+  loader.load("assets/asset6.glb", function (gltf) {
     var src = null;
     gltf.scene.traverse(function (o) { if (o.isMesh && !src) src = o; });
     if (!src) return;
@@ -1907,7 +1915,7 @@ function init() {
     // Proiettile 9mm del modello fornito
     var wLoader = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) wLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    wLoader.load("assets/asset8.glb", function (gltf) {
+    wLoader.load("assets/asset7.glb", function (gltf) {
       weaponBulletView = normalizedModel(gltf.scene, 1.55);
       weaponBulletView.rotation.z = -Math.PI / 3.2; // punta in alto a destra
       weaponBulletView.visible = weapon === "9mm";
@@ -1915,7 +1923,7 @@ function init() {
     }, undefined, function () { /* medaglione senza proiettile */ });
     var wLoader2 = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) wLoader2.setMeshoptDecoder(window.MeshoptDecoder);
-    wLoader2.load("assets/asset9.glb", function (gltf) {
+    wLoader2.load("assets/asset8.glb", function (gltf) {
       // Cartuccia lunga da fucile, asse +X con punta a +X
       weaponRifleView = normalizedModel(gltf.scene, 1.6);
       weaponRifleView.rotation.z = Math.PI / 3.4;
@@ -2046,8 +2054,8 @@ function init() {
       }
     }, undefined, function () { /* senza modello non spara */ });
   }
-  loadBulletPool("assets/asset10.glb", 0.15, new THREE.Vector3(0, 0, 1), 1, 15);
-  loadBulletPool("assets/asset11.glb", 0.34, new THREE.Vector3(1, 0, 0), 2, 11);
+  loadBulletPool("assets/asset9.glb", 0.15, new THREE.Vector3(0, 0, 1), 1, 15);
+  loadBulletPool("assets/asset10.glb", 0.34, new THREE.Vector3(1, 0, 0), 2, 11);
   var _bFrom = new THREE.Vector3(), _bTo = new THREE.Vector3(), _bDir = new THREE.Vector3();
   function fireBullets(target, dist, dmgWanted) {
     if (eyeAnchors.length < 2) return;
@@ -2808,8 +2816,8 @@ function init() {
   // chiaramente i cerchi. Ora il corpo del getto sono fiamme
   // vere: flipbook fotografico "Flamethrower 07 - Side" di
   // Ammar Khan / CGHEVEN, licenza CC0 (nessun credito
-  // richiesto; fonte: cgheven.com), ritagliato in
-  // assets/fiamme.webp. Tre piani incrociati lungo l'asse del
+  // richiesto; fonte: cgheven.com), ritagliato in un atlante
+  // WebP. Tre piani incrociati lungo l'asse del
   // getto lo riproducono sfasati di un terzo di ciclo e con
   // dissolvenza agli estremi, cosi le vampate si fondono in un
   // getto continuo senza ripetizioni visibili. Sotto, un cono
@@ -2916,7 +2924,7 @@ function init() {
   var flameTexCache = null, flamePlaneCache = null;
   function flameTexture() {
     if (!flameTexCache) {
-      flameTexCache = new THREE.TextureLoader().load("assets/asset12.glb");
+      flameTexCache = new THREE.TextureLoader().load("assets/asset11.glb");
       flameTexCache.anisotropy = 4;
     }
     return flameTexCache;
@@ -3192,7 +3200,7 @@ function init() {
     fireLight.position.set(
       _fEyeMid.x + _fAimDir.x * _fLen * 0.72, 0.55,
       _fEyeMid.z + _fAimDir.z * _fLen * 0.72);
-    fireLight.intensity = 19 * inten * grow * flick;
+    fireLight.intensity = 10 * inten * grow * flick;
     fireEyeLight.position.copy(_fEyeMid);
     fireEyeLight.intensity = 6.5 * inten * grow * flick;
     // Fumo dalla punta e scintille, in proporzione al getto
@@ -3434,7 +3442,7 @@ function init() {
         " col += vec3(1.0, 0.45, 0.13) * uFireOn *" +
         "   (pow(max(dot(n, Hf), 0.0), 90.0) * 1.4 + pow(max(dot(n, Hf), 0.0), 10.0) * 0.16);" +
         // il fulmine si specchia in tutte le pozzanghere
-        " col += vec3(0.62, 0.70, 0.95) * uFlash * (0.09 + 0.38 * fres);" +
+        " col += vec3(0.62, 0.70, 0.95) * uFlash * (0.035 + 0.16 * fres);" +
         // anelli di pioggia che prendono la luce
         " col += vec3(0.55, 0.65, 0.82) * ringSum * (0.055 + 0.13 * fres + uFlash * 0.30);" +
         // riva di fango bagnato intorno al bordo
@@ -3484,7 +3492,7 @@ function init() {
   var strikeT = -1, strikePulses = [];
   var thunderAt = -1;
   var fogBase = new THREE.Color(0x101a1e);
-  var fogFlash = new THREE.Color(0x3d4c66);
+  var fogFlash = new THREE.Color(0x232f42);
   var _wEye = new THREE.Vector3();
   function thunder() {
     if (!audioCtx) return;
@@ -3568,11 +3576,11 @@ function init() {
     var f = flashNow * (reducedMotion ? 0.35 : 1);
     flashU.value = f;
     flashLight.target.position.set(sx, 0, sz);
-    flashLight.intensity = f * 4.6;
-    hemi.intensity = 1.05 + f * 1.7;
-    sun.intensity = 1.85 + f * 1.1;
-    renderer.toneMappingExposure = 1.36 + f * 0.22;
-    scene.fog.color.copy(fogBase).lerp(fogFlash, Math.min(1, f) * 0.75);
+    flashLight.intensity = f * 1.35;
+    hemi.intensity = 1.05 + f * 0.55;
+    sun.intensity = 1.85 + f * 0.35;
+    renderer.toneMappingExposure = 1.36 + f * 0.05;
+    scene.fog.color.copy(fogBase).lerp(fogFlash, Math.min(1, f) * 0.55);
     sky.material.uniforms.bot.value.copy(scene.fog.color);
   }
 
@@ -3609,8 +3617,8 @@ function init() {
 
   // ---------- Scarafaggio da cavalcare (come in Snails Theft Auto) ----------
   // Niente corda: il veicolo e uno scarafaggio vero (modello
-  // fornito da Salvatore, assets/asset13.glb, con la sua
-  // animazione di camminata) e la lumaca ci sale SOPRA, a cavallo
+  // fornito da Salvatore, con la sua animazione di camminata)
+  // e la lumaca ci sale SOPRA, a cavallo
   // sul dorso come un cavaliere: piede appoggiato sulle elitre,
   // guscio in vista, testa e antenne in avanti sopra la testa
   // dello scarafaggio. Guidi sterzandolo col solito comando
@@ -3687,6 +3695,36 @@ function init() {
     return m;
   }
 
+  // Il modello dello scarafaggio si carica UNA volta sola e si
+  // riusa per il prato e per il medaglione: ogni uso riceve un
+  // clone con scheletro proprio (SkeletonUtils, come le
+  // formiche) e materiali clonati, cosi colore e lampeggio dei
+  // morsi restano indipendenti. Le clip di animazione sono le
+  // stesse, agganciate ai nomi delle ossa del clone.
+  var roachTemplate = null, roachClips = null, roachWaiters = [];
+  var roachLoadErr = null;
+  function loadRoachModel(onOk, onErr) {
+    if (roachTemplate) {
+      onOk(THREE.SkeletonUtils.clone(roachTemplate), roachClips);
+      return;
+    }
+    if (roachLoadErr) { if (onErr) onErr(roachLoadErr); return; }
+    roachWaiters.push({ onOk: onOk, onErr: onErr });
+    if (roachWaiters.length > 1) return; // caricamento gia in corso
+    loader.load("assets/asset12.glb", function (gltf) {
+      roachTemplate = gltf.scene;
+      roachClips = gltf.animations || [];
+      var waiters = roachWaiters; roachWaiters = [];
+      waiters.forEach(function (w) {
+        w.onOk(THREE.SkeletonUtils.clone(roachTemplate), roachClips);
+      });
+    }, undefined, function (e) {
+      roachLoadErr = e;
+      var waiters = roachWaiters; roachWaiters = [];
+      waiters.forEach(function (w) { if (w.onErr) w.onErr(e); });
+    });
+  }
+
   (function buildRoach() {
     car.group = new THREE.Group();
     car.body = new THREE.Group();
@@ -3733,19 +3771,19 @@ function init() {
     // girato con muso a -Z come tutto il resto. Scala: corpo
     // lungo ~2,5: la lumaca in sella scala 0,78 (lunga ~1,22),
     // via di mezzo: intera sul dorso senza coprire lo scarafaggio.
-    loader.load("assets/asset14.glb", function (gltf) {
-      var model = gltf.scene;
+    loadRoachModel(function (model, clips) {
       model.traverse(function (o) {
         if (o.isMesh) {
           o.castShadow = true;
           o.frustumCulled = false;
           if (o.material) {
-            o.material.roughness = 0.36; // chitina bagnata di pioggia
+            o.material = o.material.clone(); // indipendente dal medaglione
+            o.material.roughness = 0.44; // chitina bagnata di pioggia
             o.material.metalness = 0;
             o.material.metalnessMap = null;
             o.material.roughnessMap = null;
-            o.material.envMapIntensity = 1.15;
-            o.material.color.setRGB(1.18, 1.08, 0.98);
+            o.material.envMapIntensity = 0.65;
+            o.material.color.setRGB(1.22, 0.88, 0.72);
             if (o.material.emissive) o.material.emissive.set(0xff2211);
             if ("emissiveIntensity" in o.material) o.material.emissiveIntensity = 0;
             car.mats.push(o.material);
@@ -3758,12 +3796,12 @@ function init() {
       yawG.add(model);
       car.body.add(yawG);
       if (car.placeholder) car.placeholder.visible = false;
-      if (gltf.animations && gltf.animations.length) {
+      if (clips && clips.length) {
         car.mixer = new THREE.AnimationMixer(model);
-        car.action = car.mixer.clipAction(gltf.animations[0]);
+        car.action = car.mixer.clipAction(clips[0]);
         car.action.play();
       }
-    }, undefined, function (e) {
+    }, function (e) {
       showErr("Scarafaggio non caricato: " + (e.message || e));
     });
   })();
@@ -3794,14 +3832,12 @@ function init() {
     roachMedalCam = new THREE.PerspectiveCamera(28, 1, 0.05, 20);
     roachMedalCam.position.set(0, 0, -3);
     roachMedalCam.lookAt(0, 0, 0);
-    var medalLoader = new THREE.GLTFLoader();
-    if (window.MeshoptDecoder) medalLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    medalLoader.load("assets/asset15.glb", function (gltf) {
-      var model = gltf.scene;
+    loadRoachModel(function (model, clips) {
       model.traverse(function (o) {
         if (o.isMesh) {
           o.frustumCulled = false;
           if (o.material) {
+            o.material = o.material.clone(); // indipendente dal prato
             o.material.roughness = 0.36;
             o.material.metalness = 0;
             o.material.metalnessMap = null;
@@ -3853,12 +3889,12 @@ function init() {
       var distX = (bboxSize.x / 2) / (halfTan * targetFrac);
       roachMedalCam.position.set(0, 0, -Math.max(distY, distX));
       roachMedalCam.lookAt(0, 0, 0);
-      if (gltf.animations && gltf.animations.length) {
+      if (clips && clips.length) {
         roachMedalMixer = new THREE.AnimationMixer(model);
-        roachMedalAction = roachMedalMixer.clipAction(gltf.animations[0]);
+        roachMedalAction = roachMedalMixer.clipAction(clips[0]);
         roachMedalAction.play();
       }
-    }, undefined, function () { /* medaglione senza scarafaggio: resta anello e numero */ });
+    }, function () { /* medaglione senza scarafaggio: resta anello e numero */ });
   })();
 
   var roachHudEl = document.getElementById("roachHud");
@@ -3889,7 +3925,7 @@ function init() {
   // (scala 0,78) appoggiato a 0,97, affondato nella curva delle
   // elitre: seduta a meta dorso, testa e antenne in avanti,
   // guscio dietro, non sulla testa.
-  var SADDLE_Y = 0.97, SADDLE_BACK = 0.95;
+  var SADDLE_Y = 0.99, SADDLE_BACK = 0.58;
   var rideScale = 1; // 1 a piedi, 0,78 in sella
   function saddlePos(out) {
     out.x = car.x - Math.sin(car.yaw) * SADDLE_BACK;
@@ -4945,7 +4981,7 @@ function init() {
 
       // ----- raccoglibili e minimappa -----
       updatePickups(dt, t, sx, sz);
-      drawMinimap(t, sx, sz);
+      if (medalFrame % 3 === 2) drawMinimap(t, sx, sz); // radar a frame alterni: leggero
 
       // ----- danno subito: flash e tremolio -----
       hurtFlash = Math.max(0, hurtFlash - dt * 2.4);
@@ -5030,15 +5066,15 @@ function init() {
       camYaw += angleDiff(camYaw, car.yaw) * (1 - Math.exp(-dt * 2.4));
       var midX = car.x, midZ = car.z;
       var cfx = Math.sin(camYaw), cfz = -Math.cos(camYaw);
-      var tpPitch = 0.84; // ~48 gradi in basso, sempre
-      var backDist = (portrait ? 3.9 : 3.6) +
-        Math.min(0.5, Math.abs(car.speed) * 0.1);
-      var sideDist = portrait ? 0.7 : 0.85; // filo di tre quarti
+      var tpPitch = 0.60; // ~34 gradi in basso, sempre: terza persona bassa, mai dall'alto
+      var backDist = (portrait ? 4.7 : 4.3) +
+        Math.min(0.4, Math.abs(car.speed) * 0.08);
+      var sideDist = portrait ? 1.5 : 1.35; // tre quarti: corpo/testa lumaca ed elitre/zampe in vista
       // Punto guardato: centro dello scarafaggio, un poco
       // indietro verso la sella, cosi testa/antenne della
       // lumaca e coda/zampe stanno tutte nel quadro.
-      _tpLook.set(midX - cfx * 0.35, 0.72, midZ - cfz * 0.35);
-      var tpHoriz = Math.hypot(backDist - 0.35, sideDist);
+      _tpLook.set(midX - cfx * 0.15, 0.82, midZ - cfz * 0.15);
+      var tpHoriz = Math.hypot(backDist - 0.15, sideDist);
       _tpPos.set(
         midX - cfx * backDist + cfz * -sideDist,
         _tpLook.y + Math.tan(tpPitch) * tpHoriz,
@@ -5070,7 +5106,7 @@ function init() {
       // mezzo campo al massimo 36), quindi cielo e alberi
       // lontani non entrano mai, in nessuna delle due viste.
       var wantFov = (portrait ? 74 : 64) * (1 - camK) +
-        (portrait ? 68 : 60) * camK +
+        (portrait ? 60 : 55) * camK +
         (car.driving ? Math.min(4, Math.abs(car.speed) * 0.85) * camK : 0);
       if (wantFov > 74) wantFov = 74;
       if (Math.abs(camera.fov - wantFov) > 0.01 || Math.abs(camera.near - 0.03) > 0.001) {
@@ -5082,11 +5118,14 @@ function init() {
       sun.position.set(sx + MOON_OFFSET.x, MOON_OFFSET.y, sz + MOON_OFFSET.z);
       sun.target.position.set(sx, 0, sz);
       fill.position.set(sx + 8, 6, sz + 10);
-      heroLight.position.set(sx + 1.4, 2.3, sz + 1.6);
+      var heroYaw = car.driving ? camYaw : modelYaw;
+      heroLight.position.set(
+        sx + Math.cos(heroYaw) * 1.7 - Math.sin(heroYaw) * 0.6, 2.25,
+        sz + Math.sin(heroYaw) * 1.7 + Math.cos(heroYaw) * 0.6);
       // Le antenne sono vicinissime alla camera: luce e materiale
       // tenuti bassi, restano scure e naturali ai bordi bassi invece
       // di bastoni pallidi.
-      heroLight.intensity = 2.6;
+      heroLight.intensity = car.driving ? 2.1 : 1.7;
       snailMats.forEach(function (m) {
         var dk = 0.56 + camBlend * 0.54;
         m.color.setRGB(1.3 * dk, 1.22 * dk, 1.12 * dk);
@@ -5097,10 +5136,10 @@ function init() {
       renderer.render(scene, camera);
       // Medaglione: testa 3D a frame alterni (leggero su iPhone)
       medalFrame++;
-      if (medalRenderer && medalGroup && (medalFrame % 3 === 0)) {
+      if (medalRenderer && medalGroup && (medalFrame % 4 === 0)) {
         if (medalMixer) {
           if (medalAction) medalAction.timeScale = hp > 50 ? 0.45 : (hp > 25 ? 0.38 : 0.25);
-          medalMixer.update(dt * 3);
+          medalMixer.update(dt * 4);
         }
         var droop = hp > 50 ? 0 : (hp > 25 ? 0.35 : 1);
         medalGroup.position.y = -0.055 * droop;
@@ -5113,17 +5152,17 @@ function init() {
         });
         medalRenderer.render(medalScene, medalCam);
       }
-      if (weaponRenderer && weaponViewGroup && (medalFrame % 3 === 1)) {
+      if (weaponRenderer && weaponViewGroup && (medalFrame % 4 === 1)) {
         weaponViewGroup.rotation.y = Math.sin(t * 0.9) * 0.55;
         weaponViewGroup.position.y = Math.sin(t * 1.7) * 0.05;
         weaponRenderer.render(weaponScene, weaponCam);
       }
-      if (roachMedalRenderer && roachMedalGroup && (medalFrame % 6 === 5)) {
+      if (roachMedalRenderer && roachMedalGroup && (medalFrame % 8 === 5)) {
         if (roachMedalMixer) {
           if (roachMedalAction) roachMedalAction.timeScale = car.dead ? 0 :
             (car.driving ? 0.3 + Math.abs(car.speed) * 0.24 :
             (car.hp > 50 ? 0.32 : (car.hp > 25 ? 0.24 : 0.15)));
-          roachMedalMixer.update(dt * 6);
+          roachMedalMixer.update(dt * 8);
         }
         var rdroop = car.dead ? 1 : (car.hp > 50 ? 0 : (car.hp > 25 ? 0.35 : 1));
         roachMedalGroup.position.y = -0.07 * rdroop;
