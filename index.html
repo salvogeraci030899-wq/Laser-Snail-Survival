@@ -46,10 +46,13 @@
      vera ma segna cure, barili e formiche intorno alla
      lumaca, al centro. */
   #minimap {
-    position: fixed; z-index: 6; pointer-events: none;
-    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    position: fixed; z-index: 6; pointer-events: auto;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 14px);
     left: calc(env(safe-area-inset-left, 0px) + 12px);
-    display: block; width: 100px; height: 100px; border-radius: 50%;
+    display: block; width: 112px; height: 112px; border-radius: 50%;
+    touch-action: none; cursor: pointer;
+    transition: width .3s ease, height .3s ease, left .3s ease,
+      bottom .3s ease, transform .3s ease;
     border: 0;
     box-shadow: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45));
     backdrop-filter: blur(10px) saturate(1.1);
@@ -128,7 +131,7 @@
      si trascina ovunque, nessun comando disegnato. */
   @media (orientation: portrait) {
     #hud { width: 96px; }
-    #minimap { width: 92px; height: 92px; }
+    #minimap { width: 104px; height: 104px; }
     #stats { font-size: 10.5px; }
     #hint { top: calc(env(safe-area-inset-top, 0px) + 112px);
       font-size: 11px; padding: 5px 12px; width: max-content;
@@ -249,8 +252,10 @@
   }
 
   /* Medaglioni definitivi forniti da Salvatore (stile Mouse P.I.):
-     immagine esatta, anello vita che si svuota coprendo il rosso,
-     numero dinamico sulla targhetta, scintille sulle antenne. */
+     immagine esatta; i segmenti rossi lucidi sono quelli disegnati,
+     la parte vuota e ridisegnata nella guida ottone (segmenti
+     verde scuro lucidi, divisori, bordi netti, maschera SVG
+     allineata alla traccia), numero dinamico sulla targhetta. */
   .medalImg { display: block; width: 100%; height: auto;
     animation: medalBob 3.2s ease-in-out infinite; transform-origin: 50% 88%; }
   @keyframes medalBob { 0%,100% { transform: translateY(0) rotate(-.4deg); }
@@ -272,6 +277,46 @@
   .spark2 { left: 48.5%; top: 24.5%; animation-delay: .55s; }
   @keyframes sparkPulse { 0%,100% { opacity: .25; transform: scale(.7); }
     45% { opacity: 1; transform: scale(1.5); } }
+  /* Versione ferita fornita da Salvatore: solo l'espressione
+     centrale (maschera circolare nell'asset, anello e targhetta
+     restano quelli dinamici). Affiora solo mentre subisce danno
+     (classe .hurt, rinnovata a ogni colpo), poi torna normale. */
+  .medalWounded { position: absolute; inset: 0; opacity: 0;
+    transition: opacity .14s ease; pointer-events: none; }
+  .hurt .medalWounded { opacity: 1; }
+  /* Popup cura: targhetta +30 fornita da Salvatore */
+  #healPopup { position: fixed; z-index: 7; pointer-events: none;
+    left: 50%; top: 73%; width: 158px; max-width: 48vw;
+    transform: translate(-50%,-50%); opacity: 0;
+    filter: drop-shadow(0 10px 22px rgba(0,0,0,.5)); }
+  #healPopup img { display: block; width: 100%; height: auto; }
+  #healPopup .healNum { position: absolute; left: 45.5%; top: 21%;
+    width: 43%; height: 58%; display: none; align-items: center;
+    justify-content: center; border-radius: 6px;
+    background: linear-gradient(180deg, #68826f, #59755f);
+    color: #f6ecd2; font-family: Georgia, 'Times New Roman', serif;
+    font-size: 32px; font-weight: 800; letter-spacing: .02em;
+    text-shadow: 2px 2px 0 rgba(150,40,28,.65); }
+  #healPopup.partial .healNum { display: flex; }
+  #healPopup.show { animation: healPop 1.7s ease-out forwards; }
+  @keyframes healPop {
+    0% { opacity: 0; transform: translate(-50%,-38%) scale(.55) rotate(-3deg); }
+    14% { opacity: 1; transform: translate(-50%,-52%) scale(1.07) rotate(1deg); }
+    24% { transform: translate(-50%,-50%) scale(1) rotate(0deg); }
+    78% { opacity: 1; transform: translate(-50%,-58%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%,-78%) scale(.96); } }
+  @media (prefers-reduced-motion: reduce) {
+    #healPopup.show { animation-duration: .01s; }
+    .medalWounded { transition: none; } }
+  /* Minimappa tenuta premuta: si espande al massimo, centrata,
+     icone grandi e leggibili; al rilascio torna piccola. */
+  #minimap.expanded {
+    width: min(96vw, 88dvh); height: min(96vw, 88dvh);
+    left: 50%; bottom: 50%; transform: translate(-50%, 50%);
+    z-index: 8;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #minimap { transition: none; } }
   .hurt .medalImg { animation: medalShake .32s ease-in-out;
     filter: drop-shadow(0 0 7px rgba(255,60,40,.75)) saturate(1.25); }
   @keyframes medalShake { 0%,100% { transform: translateX(0); }
@@ -297,7 +342,7 @@
   }
   body.intro #hud, body.intro #minimap, body.intro #stats,
   body.intro #roachHud, body.intro #hint,
-  body.intro #toast, body.intro #banner {
+  body.intro #toast, body.intro #banner, body.intro #healPopup {
     opacity: 0 !important; visibility: hidden !important;
     pointer-events: none !important;
   }
@@ -318,24 +363,67 @@
 </head>
 <body class="intro">
 <canvas id="scene"></canvas>
-<canvas id="minimap" width="264" height="264" aria-label="Minimappa: barili radioattivi, cure e formiche intorno a te"></canvas>
+<canvas id="minimap" width="528" height="528" aria-label="Minimappa: barili radioattivi, cure e formiche intorno a te. Tieni premuta per ingrandire"></canvas>
 <div id="stats"><span id="wave">Ondata 1</span> &middot; <span id="kills">Formiche 0</span></div>
 <div id="toast" aria-live="polite"></div>
+<div id="healPopup" aria-hidden="true"><img src="assets/asset2.glb" alt="" draggable="false"><span class="healNum" id="healNum">+30</span></div>
 <div id="hud" class="hp-ok" aria-label="Vita">
-  <img class="medalImg" src="assets/asset2.glb" alt="" draggable="false">
-  <svg class="ringOverlay" viewBox="0 0 96 97" aria-hidden="true">
-    <path id="hpring" d="M70.7 77.7 A39.6 39.6 0 1 0 20 17.3" fill="none"
-          stroke="#1e3833" stroke-width="9.2" stroke-dasharray="0 131.3"/>
+  <img class="medalImg" src="assets/asset3.glb" alt="" draggable="false">
+  <img class="medalImg medalWounded" src="assets/asset4.glb" alt="" draggable="false">
+  <svg class="ringOverlay" viewBox="0 0 512 517" aria-hidden="true">
+    <defs>
+      <radialGradient id="hpGrad" gradientUnits="userSpaceOnUse"
+          cx="256" cy="256" r="242">
+        <stop offset="0.85" stop-color="#24342f"/>
+        <stop offset="0.895" stop-color="#4a655c"/>
+        <stop offset="0.93" stop-color="#33483f"/>
+        <stop offset="0.985" stop-color="#202e29"/>
+      </radialGradient>
+      <mask id="hpMask" maskUnits="userSpaceOnUse"
+          x="0" y="0" width="512" height="517">
+        <path id="hpring" d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="#fff"
+              stroke-width="38" stroke-dasharray="0 735.0 0 735.0"/>
+      </mask>
+    </defs>
+    <g mask="url(#hpMask)">
+      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="url(#hpGrad)" stroke-width="36"/>
+      <path d="M118.8 73.9 A228 228 0 1 1 366.5 455.4" fill="none" stroke="rgba(196,226,210,0.20)" stroke-width="9"/>
+      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="rgba(18,26,23,0.55)"
+            stroke-width="36" stroke-dasharray="3 58.25"/>
+      <path d="M131.7 91.1 A206.5 206.5 0 1 1 356.1 436.6" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
+      <path d="M110.7 63.1 A241.5 241.5 0 1 1 373.1 467.2" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
+    </g>
   </svg>
   <span class="spark spark1" aria-hidden="true"></span>
   <span class="spark spark2" aria-hidden="true"></span>
   <div class="hpPlate" id="hpnum">100</div>
 </div>
 <div id="roachHud" class="hp-ok" aria-label="Vita dello scarafaggio" aria-hidden="true">
-  <img class="medalImg" src="assets/asset3.glb" alt="" draggable="false">
-  <svg class="ringOverlay" viewBox="0 0 96 97" aria-hidden="true">
-    <path id="roachring" d="M70.7 77.7 A39.6 39.6 0 1 0 20 17.3" fill="none"
-          stroke="#1e3833" stroke-width="9.2" stroke-dasharray="0 131.3"/>
+  <img class="medalImg" src="assets/asset5.glb" alt="" draggable="false">
+  <img class="medalImg medalWounded" src="assets/asset6.glb" alt="" draggable="false">
+  <svg class="ringOverlay" viewBox="0 0 512 517" aria-hidden="true">
+    <defs>
+      <radialGradient id="roachGrad" gradientUnits="userSpaceOnUse"
+          cx="256" cy="256" r="242">
+        <stop offset="0.85" stop-color="#24342f"/>
+        <stop offset="0.895" stop-color="#4a655c"/>
+        <stop offset="0.93" stop-color="#33483f"/>
+        <stop offset="0.985" stop-color="#202e29"/>
+      </radialGradient>
+      <mask id="roachMask" maskUnits="userSpaceOnUse"
+          x="0" y="0" width="512" height="517">
+        <path id="roachring" d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="#fff"
+              stroke-width="38" stroke-dasharray="0 735.0 0 735.0"/>
+      </mask>
+    </defs>
+    <g mask="url(#roachMask)">
+      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="url(#roachGrad)" stroke-width="36"/>
+      <path d="M118.8 73.9 A228 228 0 1 1 366.5 455.4" fill="none" stroke="rgba(196,226,210,0.20)" stroke-width="9"/>
+      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="rgba(18,26,23,0.55)"
+            stroke-width="36" stroke-dasharray="3 58.25"/>
+      <path d="M131.7 91.1 A206.5 206.5 0 1 1 356.1 436.6" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
+      <path d="M110.7 63.1 A241.5 241.5 0 1 1 373.1 467.2" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
+    </g>
   </svg>
   <div class="hpPlate" id="roachnum">100</div>
 </div>
@@ -806,7 +894,7 @@ function init() {
   var loader = new THREE.GLTFLoader(manager);
   if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
 
-  loader.load("assets/asset4.glb", function (gltf) {
+  loader.load("assets/asset7.glb", function (gltf) {
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(function (o) {
       if (!o.isMesh) return;
@@ -950,7 +1038,7 @@ function init() {
     return m;
   }
 
-  loader.load("assets/asset5.glb", function (gltf) {
+  loader.load("assets/asset8.glb", function (gltf) {
     var model = gltf.scene;
     model.traverse(function (o) {
       if (o.isMesh) {
@@ -1479,7 +1567,7 @@ function init() {
     tex.needsUpdate = true;
     return tex;
   }
-  loader.load("assets/asset6.glb", function (gltf) {
+  loader.load("assets/asset9.glb", function (gltf) {
     var model = gltf.scene;
     model.traverse(function (o) {
       if (!o.isMesh) return;
@@ -1578,7 +1666,7 @@ function init() {
     medalCam.lookAt(0, 0, 0);
     var medalLoader = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) medalLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    medalLoader.load("assets/asset7.glb", function (gltf) {
+    medalLoader.load("assets/asset10.glb", function (gltf) {
       var model = gltf.scene;
       model.traverse(function (o) {
         if (o.isMesh) {
@@ -1701,7 +1789,7 @@ function init() {
     scene.add(m);
     return m;
   })();
-  loader.load("assets/asset8.glb", function (gltf) {
+  loader.load("assets/asset11.glb", function (gltf) {
     antTemplate = gltf.scene;
     antTemplate.traverse(function (o) {
       if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; }
@@ -2260,7 +2348,7 @@ function init() {
   }
   laserRays[0] = makeLaserRay();
   laserRays[1] = makeLaserRay();
-  loader.load("assets/asset9.glb", function (gltf) {
+  loader.load("assets/asset12.glb", function (gltf) {
     var src = null;
     gltf.scene.traverse(function (o) { if (o.isMesh && !src) src = o; });
     if (!src) return;
@@ -2326,6 +2414,17 @@ function init() {
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1700);
+  }
+  var healPopupEl = document.getElementById("healPopup");
+  var healNumEl = document.getElementById("healNum");
+  function showHealPopup(amount) {
+    // Targhetta +30 di Salvatore; se la cura e parziale (vita
+    // quasi piena) il numero vero copre quello disegnato.
+    healNumEl.textContent = "+" + amount;
+    healPopupEl.classList.toggle("partial", amount < 30);
+    healPopupEl.classList.remove("show");
+    void healPopupEl.offsetWidth; // riavvia l'animazione
+    healPopupEl.classList.add("show");
   }
   function pickupSound() {
     if (!audioCtx) return;
@@ -2431,7 +2530,7 @@ function init() {
     return g;
   }
   var heartTex = new THREE.TextureLoader().load(
-    "assets/asset10.glb");
+    "assets/asset13.glb");
   heartTex.colorSpace = THREE.SRGBColorSpace;
   heartTex.anisotropy = 4;
   function makePickupModel(type) {
@@ -2621,7 +2720,7 @@ function init() {
     _v3.set(slot.x, 0.4, slot.z);
     burst(_v3, PICKUP_TYPES[type].color, 18, 1.5, 2.1);
     pickupSound();
-    showToast(msg);
+    showHealPopup(Math.round(healed));
     // Niente ricomparsa immediata: se serve ancora qualcosa, un
     // nuovo raccoglibile arrivera lontano, col suo tempo.
     slot.active = false; slot.group.visible = false;
@@ -2714,18 +2813,20 @@ function init() {
   var mapImgs = {};
   ["cornice:minimappa-cornice", "barile:icona-barile",
    "cuore:icona-cuore", "lumaca:icona-lumaca",
-   "scarafaggio:icona-scarafaggio"].forEach(function (pair) {
+   "scarafaggio:icona-scarafaggio",
+   "formica:icona-formica"].forEach(function (pair) {
     var parts = pair.split(":");
     var img = new Image();
-    img.src = "assets/" + parts[1] + ".webp?v=20261214f";
+    img.src = "assets/" + parts[1] + ".webp?v=20261214g";
     mapImgs[parts[0]] = img;
   });
   function drawMinimap(t, sx, sz) {
     // Minimappa dentro la cornice ottone fornita da Salvatore,
     // icone sue alle posizioni vere (avanti = in alto, scala
-    // unica raggio MAP_RANGE). Formiche: puntini rossi.
+    // unica raggio MAP_RANGE), formiche comprese.
     var ctx = minimapCtx, S = 264, c = S / 2, R = 98;
     var scale = (R - 8) / MAP_RANGE;
+    ctx.setTransform(2, 0, 0, 2, 0, 0); // retina + espansione nitida
     ctx.clearRect(0, 0, S, S);
     if (mapImgs.cornice.complete && mapImgs.cornice.naturalWidth) {
       ctx.drawImage(mapImgs.cornice, 0, 0, S, S);
@@ -2766,15 +2867,19 @@ function init() {
       ctx.drawImage(img, -w / 2, -h / 2, w, h);
       ctx.restore();
     }
-    // formiche: puntini rossi discreti
+    // formiche: icona dall'alto fornita da Salvatore, ruotata
+    // verso la direzione di marcia, su alone scuro per leggerla
+    // sul vetro verde anche piccola.
     ants.forEach(function (a) {
       if (a.state !== "alive") return;
       var p = toMap(a.x, a.z);
       if (p[2] > MAP_RANGE) return;
-      ctx.fillStyle = a.tough ? "#c23a28" : "#e0523c";
-      ctx.strokeStyle = "rgba(60,16,10,0.8)"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(p[0], p[1], a.tough ? 4.4 : 3.6, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
+      var afx = Math.sin(a.heading), afz = -Math.cos(a.heading);
+      var aang = Math.atan2(afx * rx + afz * rz, afx * fx + afz * fz);
+      var ah = a.tough ? 40 : 32;
+      ctx.fillStyle = a.tough ? "rgba(120,26,16,0.42)" : "rgba(46,18,10,0.38)";
+      ctx.beginPath(); ctx.arc(p[0], p[1], ah * 0.46, 0, Math.PI * 2); ctx.fill();
+      icon(mapImgs.formica, p[0], p[1], ah * 0.84, ah, aang, 1);
     });
     // barili: icona barile radioattivo, posizioni vere
     function barrelAt(x, z, phase) {
@@ -3793,7 +3898,7 @@ function init() {
     if (roachLoadErr) { if (onErr) onErr(roachLoadErr); return; }
     roachWaiters.push({ onOk: onOk, onErr: onErr });
     if (roachWaiters.length > 1) return; // caricamento gia in corso
-    loader.load("assets/asset11.glb", function (gltf) {
+    loader.load("assets/asset14.glb", function (gltf) {
       roachTemplate = gltf.scene;
       roachClips = gltf.animations || [];
       var waiters = roachWaiters; roachWaiters = [];
@@ -4005,8 +4110,9 @@ function init() {
   var roachNum = document.getElementById("roachnum");
   function updateRoachHud() {
     var clamped = Math.max(0, Math.min(100, car.hp));
-    roachRing.style.strokeDasharray =
-      (131.3 * (1 - clamped / 100)).toFixed(1) + " 131.3";
+    var rFilled = 735.2 * clamped / 100;
+    roachRing.style.strokeDasharray = "0 " + rFilled.toFixed(1) + " " +
+      (735.2 - rFilled).toFixed(1) + " 735.2";
     roachNum.textContent = Math.round(clamped);
     roachHudEl.classList.toggle("dead", !!car.dead);
     roachHudEl.classList.toggle("hp-ok", !car.dead && car.hp > 50);
@@ -4565,8 +4671,9 @@ function init() {
   var bannerTimer = null;
   function updateHud() {
     var hpClamped = Math.max(0, Math.min(100, hp));
-    hpRing.style.strokeDasharray =
-      (131.3 * (1 - hpClamped / 100)).toFixed(1) + " 131.3";
+    var filled = 735.2 * hpClamped / 100;
+    hpRing.style.strokeDasharray = "0 " + filled.toFixed(1) + " " +
+      (735.2 - filled).toFixed(1) + " 735.2";
     hpNum.textContent = Math.round(hpClamped);
     // toggle, non className: .replaced (medaglione scarafaggio
     // in sella) non deve sparire a ogni aggiornamento vita
@@ -4687,6 +4794,28 @@ function init() {
         performance.now() - g.t0 < TAP_HOLD_MS) queueTapShot();
     refreshFiring(performance.now());
   }
+  // Minimappa: tenuta premuta si espande, al rilascio torna
+  // piccola. Il suo tocco non arriva mai ai gesti di gioco:
+  // niente sparo, niente movimento.
+  var minimapEl = document.getElementById("minimap");
+  minimapEl.addEventListener("pointerdown", function (e) {
+    e.stopPropagation(); e.preventDefault();
+    ensureAudio();
+    minimapEl.classList.add("expanded");
+    try { minimapEl.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
+  }, { passive: false });
+  ["pointerup", "pointercancel"].forEach(function (type) {
+    minimapEl.addEventListener(type, function (e) {
+      e.stopPropagation(); e.preventDefault();
+      minimapEl.classList.remove("expanded");
+    }, { passive: false });
+  });
+  minimapEl.addEventListener("pointermove", function (e) {
+    e.stopPropagation(); e.preventDefault();
+  }, { passive: false });
+  minimapEl.addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+  });
   window.addEventListener("pointerdown", function (e) {
     if (introActive) { // un tap salta l'intro, senza sparare
       ensureAudio();
@@ -4737,6 +4866,7 @@ function init() {
     drag.active = false; drag.id = null; drag.x = 0; drag.y = 0;
     spaceFire = false; tapShotQueued = false;
     firing = false;
+    minimapEl.classList.remove("expanded");
   });
 
   var keys = {};
@@ -5473,8 +5603,8 @@ function init() {
       renderer.render(scene, camera);
       // Medaglione: testa 3D a frame alterni (leggero su iPhone)
       medalFrame++;
-      snailHudEl.classList.toggle("hurt", hurtFlash > 0.25);
-      roachHudEl.classList.toggle("hurt", car.hurtFlash > 0.25);
+      snailHudEl.classList.toggle("hurt", hurtFlash > 0.08);
+      roachHudEl.classList.toggle("hurt", car.hurtFlash > 0.08);
       if (false && medalRenderer && medalGroup && (medalFrame % 4 === 0) &&
           !introActive && !snailHudEl.classList.contains("replaced")) {
         if (medalMixer) {
