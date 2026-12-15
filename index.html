@@ -29,31 +29,30 @@
    Scumstorm di pipsqueak, poi Sudden Death (strumentale) di
    Sightless in Shadow; finita l'ultima si riparte dalla
    prima.
-   PERCHE IN PWA NON SI SENTIVA (effetti si, Safari si):
-   gli effetti sono sintetizzati con WebAudio, la musica
-   invece andava in un elemento Audio con src diretto.
-   Su Pages gli asset esistono solo come .b64 e li
-   ricompone l'hook su fetch: un src diretto prende 404
-   (stesso guaio gia visto con le texture del terreno),
-   quindi nella PWA installata da Pages la playlist
-   falliva traccia dopo traccia in silenzio. In piu il
-   vecchio avvio in muto con smutamento programmato, in
-   standalone iOS, puo lasciare l'elemento "in riproduzione"
-   ma senza suono, e i listener del primo tocco si
-   disarmavano credendola partita.
-   Ora la musica segue lo stesso percorso delle texture:
-   fetch (prima la cache locale del precaricamento, poi
-   rete con URL pulito per l'hook Pages), byte verificati
-   esatti, Blob audio/mpeg e object URL come src. Mai
-   autoplay in muto e mai eventi sintetici: si prova
-   l'autoplay a volume pieno appena la traccia e pronta;
-   se iOS lo rifiuta, l'elemento resta in pausa (non in
-   muto) e il primo tocco vero ovunque nel menu chiama
-   play() in sincrono nel gesto, a volume pieno. I
-   listener del tocco restano sempre armati: se la musica
-   e gia udibile non fanno nulla, se il sistema l'ha
-   fermata (interruzione, ritorno nell'app) la riavviano.
-   Lo stato dei tentativi sta in window.__lsAutoplay. */
+   MAI un elemento audio per la musica: iOS lo registra
+   come riproduzione di sistema (Now Playing) e attiva il
+   mini player nella Dynamic Island / schermata di blocco.
+   La musica va in WebAudio con AudioBufferSourceNode, lo
+   stesso percorso degli effetti sonori, che il mini player
+   non lo attivano mai. In piu si azzera la MediaSession,
+   cosi nessuna scheda "in riproduzione" resta agganciata.
+   Caricamento come le texture (in PWA da Pages un src
+   diretto prende 404 perche gli asset esistono solo come
+   .b64 ricomposti dall'hook su fetch): fetch prima dalla
+   cache locale del precaricamento, poi rete con URL pulito,
+   byte verificati esatti, decodeAudioData e via. In memoria
+   resta una sola traccia decodificata alla volta (i byte
+   compressi delle tre sono ~9,5 MB); la prossima si
+   decodifica a fine traccia, con i byte gia pronti.
+   L'AudioContext nasce subito e la prima traccia parte
+   appena decodificata: se iOS lo tiene sospeso finche non
+   c'e un tocco vero, currentTime resta fermo e al primo
+   tocco ovunque nel menu il resume la fa suonare
+   dall'inizio a volume pieno. I listener del tocco restano
+   sempre armati: se il sistema interrompe l'audio, il
+   tocco successivo (o il ritorno nell'app) lo riavvia.
+   Il contesto e condiviso con gli effetti del gioco
+   (window.__lsAudioCtx). Stato in window.__lsAutoplay. */
 (function () {
   try {
     var vol = 0.85;
@@ -74,45 +73,71 @@
     var SIZES = [3126529, 2905728, 3525922];
     var CACHE_NAME = "laser-snail-v20261215g";
     var trackIdx = 0, trackErrors = 0;
-    var el = document.createElement("audio");
-    el.loop = false; // playlist: a fine traccia passa alla prossima
-    el.preload = "auto";
-    el.volume = vol;
-    el.muted = false;
-    el.setAttribute("playsinline", "");
-    el.setAttribute("webkit-playsinline", "");
-    el.style.display = "none";
-    // Elemento nel documento, non staccato: in standalone
-    // iOS un Audio() fuori dal DOM puo non suonare.
-    function attach() {
-      if (!el.parentNode && document.body)
-        document.body.appendChild(el);
-    }
-    if (document.body) attach();
-    else document.addEventListener("DOMContentLoaded", attach);
-    window.__lsMusic = el;
+    var ctx = null, gain = null, source = null;
+    var buffer = null, bufferIdx = -1;
+    var playing = false, starting = false, userPaused = false;
+    var startedAt = 0, offset = 0, gen = 0;
+    var bytes = [null, null, null];
+    var loading = [null, null, null];
     window.__lsMusicTracks = TRACKS;
     window.__lsMusicIndex = 0;
     var probe = window.__lsAutoplay =
-      { attempts: [], audible: false, source: "blob" };
+      { attempts: [], audible: false, source: "webaudio" };
     var EVENTS = ["pointerdown", "touchstart", "touchend",
       "pointerup", "click", "keydown"];
-    function audible() { return !el.paused && !el.muted; }
+    function audible() {
+      return !!(playing && ctx && ctx.state === "running");
+    }
     function note(what) {
       probe.attempts.push(what + ":" +
-        (audible() ? "audible" : el.paused ? "paused" : "muted"));
+        (audible() ? "audible" : ctx ? ctx.state : "noctx"));
       if (probe.attempts.length > 40) probe.attempts.shift();
       probe.audible = audible();
     }
-    // --- Caricamento tracce via fetch -> Blob (vedi sopra) ---
-    var blobUrls = [null, null, null];
-    var loading = [null, null, null];
-    function toBlobUrl(idx, buf) {
+    // Niente scheda Now Playing: metadata azzerati e stato
+    // "none", cosi iOS non ha nulla da mostrare nel mini
+    // player anche se qualcosa l'avesse agganciata.
+    function clearMediaSession() {
+      try {
+        if (navigator.mediaSession) {
+          navigator.mediaSession.metadata = null;
+          navigator.mediaSession.playbackState = "none";
+        }
+      } catch (e) { /* niente da azzerare */ }
+    }
+    clearMediaSession();
+    function ensureCtx() {
+      if (ctx) return ctx;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { ctx = new AC(); } catch (e) { ctx = null; return null; }
+      gain = ctx.createGain();
+      gain.gain.value = window.__lsMusicVol;
+      gain.connect(ctx.destination);
+      // Condiviso col gioco: gli effetti usano lo stesso
+      // contesto, un solo sblocco al primo tocco.
+      window.__lsAudioCtx = ctx;
+      if (ctx.addEventListener)
+        ctx.addEventListener("statechange", function () {
+          note("ctx-" + ctx.state);
+          if (ctx.state === "running") clearMediaSession();
+        });
+      return ctx;
+    }
+    function resumeCtx() {
+      if (!ctx || ctx.state === "running") return;
+      try {
+        var p = ctx.resume();
+        if (p && p.then) p.then(function () { note("resume"); },
+          function () { note("resume-rejected"); });
+      } catch (e) { note("resume-error"); }
+    }
+    // --- Caricamento byte tracce via fetch (vedi sopra) ---
+    function checkBytes(idx, buf) {
       if (!buf || buf.byteLength !== SIZES[idx])
         throw new Error(TRACKS[idx]);
-      blobUrls[idx] = URL.createObjectURL(
-        new Blob([buf], { type: "audio/mpeg" }));
-      return blobUrls[idx];
+      bytes[idx] = buf;
+      return buf;
     }
     function fromCache(idx) {
       if (!window.caches || !caches.open)
@@ -122,7 +147,7 @@
       }).then(function (hit) {
         if (!hit || !hit.ok) throw new Error(TRACKS[idx]);
         return hit.arrayBuffer();
-      }).then(function (buf) { return toBlobUrl(idx, buf); });
+      }).then(function (buf) { return checkBytes(idx, buf); });
     }
     function fromNetwork(idx, withQuery) {
       // URL pulito per l'hook Pages; con query solo come
@@ -133,19 +158,13 @@
         .then(function (resp) {
           if (!resp || !resp.ok) throw new Error(TRACKS[idx]);
           return resp.arrayBuffer();
-        }).then(function (buf) { return toBlobUrl(idx, buf); });
+        }).then(function (buf) { return checkBytes(idx, buf); });
     }
-    function loadTrack(idx) {
-      if (blobUrls[idx]) return Promise.resolve(blobUrls[idx]);
+    function loadBytes(idx) {
+      if (bytes[idx]) return Promise.resolve(bytes[idx]);
       if (loading[idx]) return loading[idx];
-      var http = /^https?:$/.test(window.location.protocol);
-      if (!http || !window.fetch || !window.URL ||
-          !URL.createObjectURL) {
-        // Piattaforma senza fetch/blob: src diretto, ultima
-        // spiaggia (in locale funziona).
-        blobUrls[idx] = TRACKS[idx];
-        return Promise.resolve(blobUrls[idx]);
-      }
+      if (!window.fetch)
+        return Promise.reject(new Error(TRACKS[idx]));
       loading[idx] = fromCache(idx)
         .catch(function () { return fromNetwork(idx, false); })
         .catch(function () {
@@ -153,87 +172,164 @@
             setTimeout(res, 600);
           }).then(function () { return fromNetwork(idx, true); });
         })
-        .then(function (url) { loading[idx] = null; return url; },
+        .then(function (buf) { loading[idx] = null; return buf; },
           function (err) { loading[idx] = null; throw err; });
       return loading[idx];
     }
-    function tryPlay(source) {
-      if (audible()) { note(source); return; }
-      if (!el.src) return; // traccia ancora in caricamento
-      el.muted = false;
-      el.volume = window.__lsMusicVol;
-      var p = null;
-      try { p = el.play(); } catch (e) { note(source + "-error"); return; }
-      if (p && p.then) p.then(function () { note(source); },
-        function () { note(source + "-rejected"); });
-      else note(source);
-    }
-    function setTrack(idx, source) {
-      trackIdx = idx;
-      window.__lsMusicIndex = idx;
-      loadTrack(idx).then(function (url) {
-        if (trackIdx !== idx) return; // superata da un'altra
-        if (el.src !== url) el.src = url;
-        tryPlay(source);
-        // Prepara la prossima dalla cache: a fine traccia
-        // il passaggio e immediato, senza attesa di rete.
-        loadTrack((idx + 1) % TRACKS.length)
-          .catch(function () { /* riprova al suo turno */ });
-      }).catch(function () {
-        note("load" + idx + "-failed");
-        if (++trackErrors < TRACKS.length)
-          setTrack((idx + 1) % TRACKS.length, source);
+    function decode(buf) {
+      return new Promise(function (res, rej) {
+        // slice: decodeAudioData stacca (svuota) il buffer
+        // che riceve; la copia lascia i byte pronti per il
+        // prossimo giro di playlist senza riscaricare.
+        ctx.decodeAudioData(buf.slice(0), res, rej);
       });
     }
-    el.addEventListener("ended", function () {
+    function stopSource() {
+      if (source) {
+        var s = source;
+        source = null;
+        s.onended = null;
+        try { s.stop(); } catch (e) { /* gia ferma */ }
+        try { s.disconnect(); } catch (e) { /* gia staccata */ }
+      }
+      playing = false;
+    }
+    function playBuffer(idx, decoded, atOffset, name) {
+      stopSource();
+      buffer = decoded;
+      bufferIdx = idx;
+      var myGen = ++gen;
+      var s = ctx.createBufferSource();
+      s.buffer = decoded;
+      s.connect(gain);
+      source = s;
+      offset = atOffset || 0;
+      if (offset >= decoded.duration) offset = 0;
+      startedAt = ctx.currentTime - offset;
+      s.onended = function () {
+        if (myGen !== gen || source !== s) return;
+        source = null;
+        playing = false;
+        // Libera la traccia finita prima di decodificare la
+        // prossima: una sola decodificata in memoria.
+        buffer = null;
+        bufferIdx = -1;
+        offset = 0;
+        trackErrors = 0;
+        startTrack((trackIdx + 1) % TRACKS.length, 0, "ended");
+      };
+      gain.gain.value = window.__lsMusicVol;
+      s.start(0, offset);
+      playing = true;
+      starting = false;
       trackErrors = 0;
-      setTrack((trackIdx + 1) % TRACKS.length, "ended");
-    });
-    el.addEventListener("error", function () {
-      if (!el.src) return;
-      note("error" + trackIdx);
-      // Blob illeggibile: si butta e si passa alla prossima,
-      // senza girare a vuoto se falliscono tutte.
-      if (blobUrls[trackIdx] &&
-          blobUrls[trackIdx].indexOf("blob:") === 0)
-        URL.revokeObjectURL(blobUrls[trackIdx]);
-      blobUrls[trackIdx] = null;
-      if (++trackErrors < TRACKS.length)
-        setTrack((trackIdx + 1) % TRACKS.length, "error-next");
-    }, true);
-    el.addEventListener("playing", function () {
-      trackErrors = 0;
-      note("playing");
-    });
+      clearMediaSession();
+      note(name || "play");
+      // Byte della prossima pronti in anticipo: a fine
+      // traccia resta solo la decodifica, pausa minima.
+      loadBytes((idx + 1) % TRACKS.length)
+        .catch(function () { /* riprova al suo turno */ });
+      resumeCtx(); // autoplay: se iOS rifiuta, primo tocco
+    }
+    function startTrack(idx, atOffset, name) {
+      if (starting && idx === trackIdx) return;
+      ensureCtx();
+      if (!ctx) return;
+      starting = true;
+      userPaused = false;
+      trackIdx = idx;
+      window.__lsMusicIndex = idx;
+      var myGen = ++gen;
+      loadBytes(idx).then(function (buf) {
+        if (myGen !== gen) return null;
+        return decode(buf);
+      }).then(function (decoded) {
+        if (!decoded || myGen !== gen) return;
+        playBuffer(idx, decoded, atOffset, name);
+      }).catch(function () {
+        if (myGen !== gen) return;
+        starting = false;
+        note("load" + idx + "-failed");
+        bytes[idx] = null;
+        if (++trackErrors < TRACKS.length)
+          startTrack((idx + 1) % TRACKS.length, 0, name);
+      });
+    }
     function kick(e) {
-      // Tocco vero (fidato) o chiamata del gioco: play() in
-      // sincrono dentro il gesto, mai in muto. Se la traccia
-      // sta ancora caricando, parte appena pronta (setTrack
-      // chiama tryPlay) e il tocco successivo la conferma.
-      if (!el.src) { setTrack(trackIdx, "gesture-load"); return; }
-      tryPlay(e && e.isTrusted ? "gesture" : "kick");
+      // Tocco vero (fidato) o chiamata del gioco: resume in
+      // sincrono dentro il gesto. Se la traccia sta ancora
+      // caricando/decodificando, parte appena pronta e il
+      // contesto ormai sbloccato la fa suonare subito.
+      ensureCtx();
+      if (!ctx) return;
+      clearMediaSession();
+      resumeCtx();
+      var name = e && e.isTrusted ? "gesture" : "kick";
+      // Pausa voluta dal gioco: un tocco generico sblocca
+      // l'audio (effetti) ma NON fa ripartire la musica;
+      // la ripresa passa solo da __lsMusicKick (startMusic).
+      if (e && userPaused) { note("gesture-paused"); return; }
+      if (playing || starting) { note(name); return; }
+      if (buffer && bufferIdx === trackIdx) {
+        userPaused = false;
+        playBuffer(trackIdx, buffer, offset, name);
+      } else {
+        startTrack(trackIdx, offset, name);
+      }
+    }
+    function pause() {
+      userPaused = true;
+      gen++; // invalida caricamenti in corso e onended
+      if (playing && ctx)
+        offset = Math.max(0, ctx.currentTime - startedAt);
+      stopSource();
+      starting = false;
+      note("pause");
     }
     window.__lsMusicKick = function () { kick(null); };
+    window.__lsMusicPause = pause;
+    window.__lsMusicAudible = audible;
+    window.__lsMusicSetVol = function (v) {
+      window.__lsMusicVol = Math.min(1, Math.max(0, v));
+      if (gain && ctx)
+        gain.gain.setTargetAtTime(window.__lsMusicVol,
+          ctx.currentTime, 0.03);
+    };
+    window.__lsMusicState = function () {
+      return {
+        engine: "webaudio",
+        playing: playing,
+        ctxState: ctx ? ctx.state : null,
+        track: trackIdx,
+        volume: window.__lsMusicVol,
+        t: playing && ctx
+          ? +(ctx.currentTime - startedAt).toFixed(2)
+          : +offset.toFixed(2)
+      };
+    };
     EVENTS.forEach(function (ev) {
       window.addEventListener(ev, kick,
         { capture: true, passive: true });
     });
-    // Ritorno nell'app / focus: nuovo tentativo a volume
-    // pieno; se iOS lo rifiuta, il primo tocco la sblocca.
+    // Ritorno nell'app / focus: nuovo tentativo; se iOS lo
+    // rifiuta, il primo tocco sblocca. Se l'utente ha messo
+    // in pausa dal gioco, non riparte da sola.
     window.addEventListener("pageshow", function () {
-      if (!audible()) tryPlay("pageshow");
+      if (!userPaused) kick(null);
     });
     window.addEventListener("focus", function () {
-      if (!audible()) tryPlay("focus");
+      if (!userPaused) kick(null);
     });
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && !audible()) tryPlay("visible");
+      if (!document.hidden && !userPaused) kick(null);
     });
-    // Autoplay a volume pieno appena la prima traccia e
-    // pronta (Safari/space la accettano; in PWA iOS, se
-    // rifiutata, resta in pausa pronta per il primo tocco).
-    setTrack(0, "autoplay");
-  } catch (e) { /* il gioco riprova in init */ }
+    // Subito, gia nel menu: contesto creato ora, prima
+    // traccia caricata e decodificata; suona appena il
+    // contesto gira (autoplay dove permesso, altrimenti
+    // primo tocco).
+    ensureCtx();
+    startTrack(0, 0, "autoplay");
+  } catch (e) { /* il gioco riprova col kick */ }
 })();
 </script>
 <script>
@@ -6979,7 +7075,8 @@ function init() {
         settings.quality = savedSettings.quality;
     }
   } catch (e) { /* impostazioni solo in sessione */ }
-  window.__lsMusicVol = settings.music;
+  if (window.__lsMusicSetVol) window.__lsMusicSetVol(settings.music);
+  else window.__lsMusicVol = settings.music;
   function saveSettings() {
     try {
       window.localStorage.setItem(SETTINGS_KEY,
@@ -6998,62 +7095,42 @@ function init() {
     return sfxGain;
   }
   function ensureAudio() {
-    if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
-    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+    // Stesso AudioContext della musica (script in <head>):
+    // un solo contesto, un solo sblocco al primo tocco.
+    if (!audioCtx && window.__lsAudioCtx)
+      audioCtx = window.__lsAudioCtx;
+    if (audioCtx) {
+      if (audioCtx.state !== "running") {
+        try {
+          var rp = audioCtx.resume();
+          if (rp && rp.catch) rp.catch(function () { /* tocco */ });
+        } catch (e) { /* riprova al prossimo gesto */ }
+      }
+      return;
+    }
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      window.__lsAudioCtx = audioCtx;
+    } catch (e) { audioCtx = null; }
   }
   // Musica in playlist: le tre tracce fornite da Salvatore
   // (chokehold, Scumstorm, Sudden Death strumentale) in
   // sequenza e in loop, uguali in tutte le versioni (space e
-  // Pages). Parte subito all'avvio, gia nel menu (il
-  // tentativo e i listener del primo tocco sono nello script
-  // in <head>, prima ancora del gioco), e continua in partita
-  // e tornando al menu: al primo tocco nel menu suona subito
-  // a volume pieno, mai aspettare GIOCA.
-  var MUSIC_TRACKS = window.__lsMusicTracks || [
-    "assets/musica-1.mp3",
-    "assets/musica-2.mp3",
-    "assets/musica-3.mp3"
-  ];
-  var musicEl = window.__lsMusic || null;
+  // Pages). Il motore e nello script in <head> e suona in
+  // WebAudio (AudioBufferSourceNode), MAI in un elemento
+  // audio: quello iOS lo registra come riproduzione di
+  // sistema e attiva il mini player nella Dynamic Island.
+  // Parte subito all'avvio, gia nel menu, e continua in
+  // partita e tornando al menu; qui si chiede solo di
+  // (ri)partire o di mettere in pausa.
   function musicAudible() {
-    return !!(musicEl && !musicEl.paused && !musicEl.muted);
+    return !!(window.__lsMusicAudible && window.__lsMusicAudible());
   }
   function startMusic() {
-    // Il kick in <head> possiede elemento, volume pieno e
-    // listener del primo tocco (gia armati sul menu): qui si
-    // chiede solo di (ri)partire. Mai fade, mai preroll muto:
-    // o suona a volume pieno o resta ferma a bufferizzare
-    // finche un tocco la sblocca.
-    if (window.__lsMusicKick) { window.__lsMusicKick(); return; }
-    if (!musicEl) {
-      // Ripiego se lo script in <head> non e partito: stessa
-      // playlist in sequenza con loop, elemento nel DOM e
-      // playsinline come in <head> (standalone iOS).
-      musicEl = new Audio(MUSIC_TRACKS[0]);
-      musicEl.loop = false;
-      musicEl.preload = "auto";
-      musicEl.setAttribute("playsinline", "");
-      musicEl.setAttribute("webkit-playsinline", "");
-      musicEl.style.display = "none";
-      if (document.body) document.body.appendChild(musicEl);
-      var musicIdx = 0;
-      musicEl.addEventListener("ended", function () {
-        musicIdx = (musicIdx + 1) % MUSIC_TRACKS.length;
-        musicEl.src = MUSIC_TRACKS[musicIdx];
-        musicEl.volume = settings.music;
-        var p = musicEl.play();
-        if (p && p.catch) p.catch(function () { /* primo tocco */ });
-      });
-      window.__lsMusic = musicEl;
-    }
-    if (musicAudible()) return;
-    musicEl.muted = false;
-    musicEl.volume = settings.music;
-    var pr = musicEl.play();
-    if (pr && pr.catch) pr.catch(function () { /* primo tocco */ });
+    if (window.__lsMusicKick) window.__lsMusicKick();
   }
   function stopMusic() {
-    if (musicEl) musicEl.pause();
+    if (window.__lsMusicPause) window.__lsMusicPause();
   }
   // Primo gesto ovunque (menu compreso): sblocca anche gli
   // effetti. La musica la sblocca il kick in <head>, armato
@@ -8982,7 +9059,8 @@ function init() {
     window.__lsMusicVol = settings.music;
     document.getElementById("volMusicOut").textContent =
       volMusicEl.value + "%";
-    if (musicEl) musicEl.volume = settings.music;
+    if (window.__lsMusicSetVol)
+      window.__lsMusicSetVol(settings.music);
     if (settings.music > 0) startMusic(); // gesto: parte subito
     saveSettings();
   });
@@ -10305,9 +10383,8 @@ function init() {
           slimeVisible: slimeMesh.visible, slimePts: slimePts.length,
           phase: gamePhase, paused: paused,
           pauseShown: pauseEl.classList.contains("show"),
-          music: musicEl ? { paused: musicEl.paused,
-            muted: musicEl.muted, volume: musicEl.volume,
-            t: +musicEl.currentTime.toFixed(2) } : null,
+          music: window.__lsMusicState
+            ? window.__lsMusicState() : null,
           barrelFx: barrelPool.map(function (b) {
             return b.group.children.length; }),
           objective: objective ? { x: objective.x, z: objective.z,
