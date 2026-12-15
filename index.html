@@ -7,14 +7,20 @@
 
 <link rel="icon" type="image/png" sizes="192x192" href="assets/asset3.png" />
 <link rel="icon" type="image/png" sizes="64x64" href="assets/asset4.png" />
+<!-- Icona PWA cerchio ottone: data-URI inline (180x180 PNG vero,
+     ottimizzato a 256 colori) cosi iOS la trova sempre, anche se
+     su Pages il file icona finisce 404 o come testo base64;
+     sotto resta il PNG vero in assets/ come riserva. -->
 <link rel="apple-touch-icon" sizes="180x180" href="assets/asset5.png" />
-<link rel="apple-touch-icon-precomposed" sizes="180x180" href="assets/asset5.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/asset6.png" />
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="assets/asset6.png" />
 <meta name="theme-color" content="#0b1026" />
 <link rel="manifest" href="assets/manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Laser Snail" />
+<meta name="apple-mobile-web-app-title" content="Laser Snail Survival" />
+<meta name="application-name" content="Laser Snail Survival" />
 <title>Laser Snail Survival</title>
 <script>
 /* Musica subito all'avvio, gia al menu. Playlist delle tre
@@ -23,20 +29,31 @@
    Scumstorm di pipsqueak, poi Sudden Death (strumentale) di
    Sightless in Shadow; finita l'ultima si riparte dalla
    prima.
-   Tentativi di partenza senza tocco, in ordine, appena si
-   apre l'app e prima di three.js: 1) autoplay a volume
-   pieno; 2) autoplay in muto e poi smutamento programmato;
-   3) AudioContext creato e ripreso con un buffer silenzioso;
-   4) eventi sintetici invisibili (pointerdown/touchend/click
-   su document) che simulano il primo tocco; 5) nuovi
-   tentativi a canplay, pageshow, focus e ritorno visibile.
-   Se la piattaforma li accetta, la musica suona gia sul menu
-   senza toccare nulla. Se iOS li blocca tutti (gli eventi
-   sintetici non sono gesti fidati e lo smutamento senza
-   gesto viene rifiutato), la traccia resta pronta e il
-   primo tocco vero ovunque nel menu la fa partire
-   all'istante a volume pieno: mai aspettare GIOCA, niente
-   fade. Lo stato dei tentativi sta in window.__lsAutoplay. */
+   PERCHE IN PWA NON SI SENTIVA (effetti si, Safari si):
+   gli effetti sono sintetizzati con WebAudio, la musica
+   invece andava in un elemento Audio con src diretto.
+   Su Pages gli asset esistono solo come .b64 e li
+   ricompone l'hook su fetch: un src diretto prende 404
+   (stesso guaio gia visto con le texture del terreno),
+   quindi nella PWA installata da Pages la playlist
+   falliva traccia dopo traccia in silenzio. In piu il
+   vecchio avvio in muto con smutamento programmato, in
+   standalone iOS, puo lasciare l'elemento "in riproduzione"
+   ma senza suono, e i listener del primo tocco si
+   disarmavano credendola partita.
+   Ora la musica segue lo stesso percorso delle texture:
+   fetch (prima la cache locale del precaricamento, poi
+   rete con URL pulito per l'hook Pages), byte verificati
+   esatti, Blob audio/mpeg e object URL come src. Mai
+   autoplay in muto e mai eventi sintetici: si prova
+   l'autoplay a volume pieno appena la traccia e pronta;
+   se iOS lo rifiuta, l'elemento resta in pausa (non in
+   muto) e il primo tocco vero ovunque nel menu chiama
+   play() in sincrono nel gesto, a volume pieno. I
+   listener del tocco restano sempre armati: se la musica
+   e gia udibile non fanno nulla, se il sistema l'ha
+   fermata (interruzione, ritorno nell'app) la riavviano.
+   Lo stato dei tentativi sta in window.__lsAutoplay. */
 (function () {
   try {
     var vol = 0.85;
@@ -52,161 +69,170 @@
       "assets/musica-2.mp3",
       "assets/musica-3.mp3"
     ];
+    // Misure esatte (come nel precaricamento): byte diversi
+    // = file sbagliato, mai accettato in silenzio.
+    var SIZES = [3126529, 2905728, 3525922];
+    var CACHE_NAME = "laser-snail-v20261215g";
     var trackIdx = 0, trackErrors = 0;
-    var el = new Audio(TRACKS[0]);
+    var el = document.createElement("audio");
     el.loop = false; // playlist: a fine traccia passa alla prossima
     el.preload = "auto";
     el.volume = vol;
+    el.muted = false;
+    el.setAttribute("playsinline", "");
+    el.setAttribute("webkit-playsinline", "");
+    el.style.display = "none";
+    // Elemento nel documento, non staccato: in standalone
+    // iOS un Audio() fuori dal DOM puo non suonare.
+    function attach() {
+      if (!el.parentNode && document.body)
+        document.body.appendChild(el);
+    }
+    if (document.body) attach();
+    else document.addEventListener("DOMContentLoaded", attach);
     window.__lsMusic = el;
     window.__lsMusicTracks = TRACKS;
     window.__lsMusicIndex = 0;
     var probe = window.__lsAutoplay =
-      { attempts: [], audible: false, unmuteBlocked: false };
+      { attempts: [], audible: false, source: "blob" };
     var EVENTS = ["pointerdown", "touchstart", "touchend",
       "pointerup", "click", "keydown"];
     function audible() { return !el.paused && !el.muted; }
     function note(what) {
       probe.attempts.push(what + ":" +
         (audible() ? "audible" : el.paused ? "paused" : "muted"));
+      if (probe.attempts.length > 40) probe.attempts.shift();
       probe.audible = audible();
     }
-    function disarm() {
-      EVENTS.forEach(function (ev) {
-        window.removeEventListener(ev, kick, true);
-      });
+    // --- Caricamento tracce via fetch -> Blob (vedi sopra) ---
+    var blobUrls = [null, null, null];
+    var loading = [null, null, null];
+    function toBlobUrl(idx, buf) {
+      if (!buf || buf.byteLength !== SIZES[idx])
+        throw new Error(TRACKS[idx]);
+      blobUrls[idx] = URL.createObjectURL(
+        new Blob([buf], { type: "audio/mpeg" }));
+      return blobUrls[idx];
     }
-    // Playlist in sequenza con loop: finita una traccia parte
-    // subito la prossima, dopo l'ultima si torna alla prima.
-    // Lo stato muto/audibile non cambia nel passaggio: se la
-    // piattaforma teneva la musica in muto in attesa del primo
-    // tocco, anche la traccia successiva resta in muto.
-    function nextTrack() {
-      trackIdx = (trackIdx + 1) % TRACKS.length;
-      window.__lsMusicIndex = trackIdx;
-      el.src = TRACKS[trackIdx];
+    function fromCache(idx) {
+      if (!window.caches || !caches.open)
+        return Promise.reject(new Error(TRACKS[idx]));
+      return caches.open(CACHE_NAME).then(function (cache) {
+        return cache.match(TRACKS[idx]);
+      }).then(function (hit) {
+        if (!hit || !hit.ok) throw new Error(TRACKS[idx]);
+        return hit.arrayBuffer();
+      }).then(function (buf) { return toBlobUrl(idx, buf); });
+    }
+    function fromNetwork(idx, withQuery) {
+      // URL pulito per l'hook Pages; con query solo come
+      // ultimo tentativo (space la accetta comunque).
+      var url = withQuery ? TRACKS[idx]
+        : TRACKS[idx].split(/[?#]/)[0];
+      return fetch(url, { cache: "default" })
+        .then(function (resp) {
+          if (!resp || !resp.ok) throw new Error(TRACKS[idx]);
+          return resp.arrayBuffer();
+        }).then(function (buf) { return toBlobUrl(idx, buf); });
+    }
+    function loadTrack(idx) {
+      if (blobUrls[idx]) return Promise.resolve(blobUrls[idx]);
+      if (loading[idx]) return loading[idx];
+      var http = /^https?:$/.test(window.location.protocol);
+      if (!http || !window.fetch || !window.URL ||
+          !URL.createObjectURL) {
+        // Piattaforma senza fetch/blob: src diretto, ultima
+        // spiaggia (in locale funziona).
+        blobUrls[idx] = TRACKS[idx];
+        return Promise.resolve(blobUrls[idx]);
+      }
+      loading[idx] = fromCache(idx)
+        .catch(function () { return fromNetwork(idx, false); })
+        .catch(function () {
+          return new Promise(function (res) {
+            setTimeout(res, 600);
+          }).then(function () { return fromNetwork(idx, true); });
+        })
+        .then(function (url) { loading[idx] = null; return url; },
+          function (err) { loading[idx] = null; throw err; });
+      return loading[idx];
+    }
+    function tryPlay(source) {
+      if (audible()) { note(source); return; }
+      if (!el.src) return; // traccia ancora in caricamento
+      el.muted = false;
       el.volume = window.__lsMusicVol;
-      var p = el.play();
-      if (p && p.catch) p.catch(function () { /* primo tocco */ });
-      note("next" + trackIdx);
+      var p = null;
+      try { p = el.play(); } catch (e) { note(source + "-error"); return; }
+      if (p && p.then) p.then(function () { note(source); },
+        function () { note(source + "-rejected"); });
+      else note(source);
+    }
+    function setTrack(idx, source) {
+      trackIdx = idx;
+      window.__lsMusicIndex = idx;
+      loadTrack(idx).then(function (url) {
+        if (trackIdx !== idx) return; // superata da un'altra
+        if (el.src !== url) el.src = url;
+        tryPlay(source);
+        // Prepara la prossima dalla cache: a fine traccia
+        // il passaggio e immediato, senza attesa di rete.
+        loadTrack((idx + 1) % TRACKS.length)
+          .catch(function () { /* riprova al suo turno */ });
+      }).catch(function () {
+        note("load" + idx + "-failed");
+        if (++trackErrors < TRACKS.length)
+          setTrack((idx + 1) % TRACKS.length, source);
+      });
     }
     el.addEventListener("ended", function () {
       trackErrors = 0;
-      nextTrack();
+      setTrack((trackIdx + 1) % TRACKS.length, "ended");
     });
     el.addEventListener("error", function () {
-      // Traccia illeggibile: si salta alla prossima, ma senza
-      // girare a vuoto se falliscono tutte.
-      if (++trackErrors < TRACKS.length) nextTrack();
+      if (!el.src) return;
+      note("error" + trackIdx);
+      // Blob illeggibile: si butta e si passa alla prossima,
+      // senza girare a vuoto se falliscono tutte.
+      if (blobUrls[trackIdx] &&
+          blobUrls[trackIdx].indexOf("blob:") === 0)
+        URL.revokeObjectURL(blobUrls[trackIdx]);
+      blobUrls[trackIdx] = null;
+      if (++trackErrors < TRACKS.length)
+        setTrack((trackIdx + 1) % TRACKS.length, "error-next");
     }, true);
-    function playAudible(source) {
-      if (audible()) { disarm(); note(source); return; }
-      el.muted = false;
-      el.volume = window.__lsMusicVol;
-      var p = el.play();
-      if (p && p.then) p.then(function () {
-        note(source);
-        if (audible()) disarm();
-      }, function () { note(source + "-rejected"); mutedPlay(source); });
-      else note(source);
-    }
-    function mutedPlay(source) {
-      if (audible()) return;
-      el.muted = true;
-      var p = el.play();
-      if (p && p.catch) p.catch(function () { note(source + "-muted-rejected"); });
-      scheduleUnmute();
-    }
-    var unmuteTimer = null, unmuteTries = 0;
-    function scheduleUnmute() {
-      if (probe.unmuteBlocked || unmuteTries >= 4) return;
-      clearTimeout(unmuteTimer);
-      unmuteTimer = setTimeout(tryUnmute, 450 + unmuteTries * 900);
-    }
-    function tryUnmute() {
-      if (audible()) { disarm(); return; }
-      if (probe.unmuteBlocked) return;
-      unmuteTries++;
-      el.muted = false;
-      el.volume = window.__lsMusicVol;
-      var p = el.play();
-      if (p && p.catch) p.catch(function () { /* verifica sotto */ });
-      setTimeout(function () {
-        note("unmute" + unmuteTries);
-        if (audible()) { disarm(); return; }
-        // Smutamento rifiutato: la piattaforma ha fermato o
-        // rimesso in muto. Si ripristina il giro in muto e non
-        // si insiste: serve un tocco vero.
-        probe.unmuteBlocked = true;
-        el.muted = true;
-        var p2 = el.play();
-        if (p2 && p2.catch) p2.catch(function () { /* primo tocco */ });
-      }, 380);
-    }
+    el.addEventListener("playing", function () {
+      trackErrors = 0;
+      note("playing");
+    });
     function kick(e) {
-      // Tocco vero (fidato) o chiamata del gioco: via libera.
-      // Evento sintetico: stesso tentativo, la piattaforma
-      // decide se conta come gesto (su iOS no).
-      probe.unmuteBlocked = false;
-      playAudible(e && e.isTrusted ? "gesture" : "kick");
+      // Tocco vero (fidato) o chiamata del gioco: play() in
+      // sincrono dentro il gesto, mai in muto. Se la traccia
+      // sta ancora caricando, parte appena pronta (setTrack
+      // chiama tryPlay) e il tocco successivo la conferma.
+      if (!el.src) { setTrack(trackIdx, "gesture-load"); return; }
+      tryPlay(e && e.isTrusted ? "gesture" : "kick");
     }
     window.__lsMusicKick = function () { kick(null); };
     EVENTS.forEach(function (ev) {
       window.addEventListener(ev, kick,
         { capture: true, passive: true });
     });
-    el.addEventListener("playing", function () {
-      trackErrors = 0;
-      note("playing");
-      if (audible()) disarm();
-    });
-    el.addEventListener("canplay", function () {
-      if (!audible() && !probe.unmuteBlocked) scheduleUnmute();
-    });
-    // 1) autoplay a volume pieno, subito
-    playAudible("autoplay");
-    // 3) AudioContext: creazione + resume + buffer silenzioso
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        var ctx = new AC();
-        var buf = ctx.createBuffer(1, 1, 22050);
-        var src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.connect(ctx.destination);
-        src.start(0);
-        var rp = ctx.resume();
-        if (rp && rp.then) rp.then(function () {
-          probe.ctxState = ctx.state;
-          if (ctx.state === "running" && !audible())
-            playAudible("ctx-running");
-        }, function () { probe.ctxState = ctx.state; });
-      }
-    } catch (e) { /* niente AudioContext */ }
-    // 4) primo tocco simulato, invisibile, su document
-    [120, 700].forEach(function (ms) {
-      setTimeout(function () {
-        if (audible()) return;
-        ["pointerdown", "touchstart", "touchend", "click"]
-          .forEach(function (type) {
-            try {
-              document.dispatchEvent(new Event(type,
-                { bubbles: true, cancelable: true }));
-            } catch (e) { /* ok */ }
-          });
-        note("synthetic");
-      }, ms);
-    });
-    // 5) ritorno nell'app / focus: nuovo tentativo
+    // Ritorno nell'app / focus: nuovo tentativo a volume
+    // pieno; se iOS lo rifiuta, il primo tocco la sblocca.
     window.addEventListener("pageshow", function () {
-      if (!audible()) { probe.unmuteBlocked = false; playAudible("pageshow"); }
+      if (!audible()) tryPlay("pageshow");
     });
     window.addEventListener("focus", function () {
-      if (!audible() && !probe.unmuteBlocked) scheduleUnmute();
+      if (!audible()) tryPlay("focus");
     });
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && !audible() && !probe.unmuteBlocked)
-        scheduleUnmute();
+      if (!document.hidden && !audible()) tryPlay("visible");
     });
+    // Autoplay a volume pieno appena la prima traccia e
+    // pronta (Safari/space la accettano; in PWA iOS, se
+    // rifiutata, resta in pausa pronta per il primo tocco).
+    setTrack(0, "autoplay");
   } catch (e) { /* il gioco riprova in init */ }
 })();
 </script>
@@ -232,39 +258,39 @@
     ["assets/musica-1.mp3", 3126529],
     ["assets/musica-2.mp3", 2905728],
     ["assets/musica-3.mp3", 3525922],
-    ["assets/asset6.glb", 814544],
-    ["assets/asset7.glb", 781012],
-    ["assets/asset8.glb", 798152],
-    ["assets/asset9.glb", 624496],
-    ["assets/asset10.glb", 565072],
-    ["assets/asset11.glb", 56264],
-    ["assets/asset12.jpg", 347276],
-    ["assets/asset13.jpg", 416866],
-    ["assets/asset14.jpg", 365090],
-    ["assets/asset15.jpg", 341762],
-    ["assets/asset16.jpg", 113461],
-    ["assets/asset17.jpg", 19443],
-    ["assets/asset18.jpg", 53660],
-    ["assets/asset19.jpg", 24751],
-    ["assets/asset20.jpg", 41981],
-    ["assets/asset21.webp", 51146],
-    ["assets/asset22.webp", 94804],
-    ["assets/asset23.webp", 59014],
-    ["assets/asset24.webp", 91826],
-    ["assets/asset25.webp", 54526],
-    ["assets/asset26.webp", 39776],
-    ["assets/asset27.webp", 193954],
-    ["assets/asset28.webp", 103546],
-    ["assets/asset29.webp", 110848],
-    ["assets/asset30.webp", 117000],
-    ["assets/asset31.webp", 36474],
-    ["assets/asset32.webp", 79594],
-    ["assets/asset33.webp", 76608],
+    ["assets/asset7.glb", 814544],
+    ["assets/asset8.glb", 781012],
+    ["assets/asset9.glb", 798152],
+    ["assets/asset10.glb", 624496],
+    ["assets/asset11.glb", 565072],
+    ["assets/asset12.glb", 56264],
+    ["assets/asset13.jpg", 347276],
+    ["assets/asset14.jpg", 416866],
+    ["assets/asset15.jpg", 365090],
+    ["assets/asset16.jpg", 341762],
+    ["assets/asset17.jpg", 113461],
+    ["assets/asset18.jpg", 19443],
+    ["assets/asset19.jpg", 53660],
+    ["assets/asset20.jpg", 24751],
+    ["assets/asset21.jpg", 41981],
+    ["assets/asset22.webp", 51146],
+    ["assets/asset23.webp", 94804],
+    ["assets/asset24.webp", 59014],
+    ["assets/asset25.webp", 91826],
+    ["assets/asset26.webp", 54526],
+    ["assets/asset27.webp", 39776],
+    ["assets/asset28.webp", 193954],
+    ["assets/asset29.webp", 103546],
+    ["assets/asset30.webp", 110848],
+    ["assets/asset31.webp", 117000],
+    ["assets/asset32.webp", 36474],
+    ["assets/asset33.webp", 79594],
+    ["assets/asset34.webp", 76608],
     ["assets/asset4.png", 9705],
-    ["assets/asset5.png", 52305],
+    ["assets/asset6.png", 52305],
     ["assets/asset3.png", 59235],
     ["assets/asset2.png", 332704],
-    ["assets/manifest.webmanifest", 588]
+    ["assets/manifest.webmanifest", 609]
   ];
   // Nome cache nuovo a ogni cambio di asset/numerazione: su
   // Pages gli asset sono rinumerati (asset12.jpg ecc.) e una
@@ -1404,14 +1430,14 @@
 <canvas id="minimap" width="768" height="768" aria-label="Minimappa: barile obiettivo, cure, scarafaggio e formiche intorno a te. Tieni premuta per ingrandire"></canvas>
 <div id="stats"><span id="wave">Ondata 1</span> &middot; <span id="kills">Formiche 0</span></div>
 <div id="enemyEdges" aria-hidden="true"></div>
-<div id="objectiveMarker" aria-hidden="true"><img src="assets/asset28.webp" alt="" draggable="false"></div>
-<div id="roachMarker" aria-hidden="true"><img src="assets/asset29.webp" alt="" draggable="false"></div>
-<div id="healMarker" aria-hidden="true"><img src="assets/asset33.webp" alt="" draggable="false"></div>
+<div id="objectiveMarker" aria-hidden="true"><img src="assets/asset29.webp" alt="" draggable="false"></div>
+<div id="roachMarker" aria-hidden="true"><img src="assets/asset30.webp" alt="" draggable="false"></div>
+<div id="healMarker" aria-hidden="true"><img src="assets/asset34.webp" alt="" draggable="false"></div>
 <div id="toast" aria-live="polite"></div>
-<div id="healPopup" aria-hidden="true"><img src="assets/asset26.webp" alt="" draggable="false"><span class="healNum" id="healNum">+30</span></div>
+<div id="healPopup" aria-hidden="true"><img src="assets/asset27.webp" alt="" draggable="false"><span class="healNum" id="healNum">+30</span></div>
 <div id="hud" class="hp-ok" aria-label="Vita. Tocca per pausa e impostazioni">
-  <img class="medalImg" src="assets/asset22.webp" alt="" draggable="false">
-  <img class="medalImg medalWounded" src="assets/asset23.webp" alt="" draggable="false">
+  <img class="medalImg" src="assets/asset23.webp" alt="" draggable="false">
+  <img class="medalImg medalWounded" src="assets/asset24.webp" alt="" draggable="false">
   <svg class="ringOverlay" viewBox="0 0 512 517" aria-hidden="true">
     <defs>
       <radialGradient id="hpGrad" gradientUnits="userSpaceOnUse"
@@ -1481,8 +1507,8 @@
   <div class="hpPlate" id="hpnum">100</div>
 </div>
 <div id="roachHud" class="hp-ok" aria-label="Vita dello scarafaggio. Tocca per pausa e impostazioni" aria-hidden="true">
-  <img class="medalImg" src="assets/asset24.webp" alt="" draggable="false">
-  <img class="medalImg medalWounded" src="assets/asset25.webp" alt="" draggable="false">
+  <img class="medalImg" src="assets/asset25.webp" alt="" draggable="false">
+  <img class="medalImg medalWounded" src="assets/asset26.webp" alt="" draggable="false">
   <svg class="ringOverlay" viewBox="0 0 512 517" aria-hidden="true">
     <defs>
       <radialGradient id="roachGrad" gradientUnits="userSpaceOnUse"
@@ -1558,7 +1584,7 @@
 <div id="menu" class="show" role="dialog" aria-label="Menu di avvio">
   <div class="menu-inner">
     <div class="menu-medal" aria-hidden="true">
-      <img class="medalImg" src="assets/asset21.webp" alt="" draggable="false">
+      <img class="medalImg" src="assets/asset22.webp" alt="" draggable="false">
       <span class="spark spark1"></span>
       <span class="spark spark2"></span>
     </div>
@@ -1577,7 +1603,7 @@
 <div id="loading"><div class="load-pill">Carico il prato… <span id="pct"></span><div class="load-credit">Texture terreno Poly Haven · CC0</div></div></div>
 <div id="err"></div>
 <div id="over"><div class="card">
-  <div class="over-medal" aria-hidden="true"><img class="medalImg" src="assets/asset23.webp" alt="" draggable="false"></div>
+  <div class="over-medal" aria-hidden="true"><img class="medalImg" src="assets/asset24.webp" alt="" draggable="false"></div>
   <h1>Le formiche hanno vinto</h1>
   <div id="overNewRecord">NUOVO RECORD!</div>
   <p id="overstats"></p>
@@ -2086,7 +2112,7 @@ function init() {
 
   var GROUND_TILE = 11.0;
   var ground = null;
-  new THREE.TextureLoader(manager).load("assets/asset12.jpg", function (tex) {
+  new THREE.TextureLoader(manager).load("assets/asset13.jpg", function (tex) {
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
@@ -2106,8 +2132,8 @@ function init() {
     }
     var groundMat = new THREE.MeshStandardMaterial({
       map: tex,
-      normalMap: groundAux("assets/asset13.jpg"),
-      roughnessMap: groundAux("assets/asset14.jpg"),
+      normalMap: groundAux("assets/asset14.jpg"),
+      roughnessMap: groundAux("assets/asset15.jpg"),
       color: 0x39463c, roughness: 1.0, metalness: 0, envMapIntensity: 0.28
     });
     groundMat.normalScale.set(0.42, 0.42);
@@ -2271,7 +2297,7 @@ function init() {
   var loader = new THREE.GLTFLoader(manager);
   if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
 
-  loader.load("assets/asset10.glb", function (gltf) {
+  loader.load("assets/asset11.glb", function (gltf) {
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(function (o) {
       if (!o.isMesh) return;
@@ -2533,7 +2559,7 @@ function init() {
     return m;
   }
 
-  loader.load("assets/asset6.glb", function (gltf) {
+  loader.load("assets/asset7.glb", function (gltf) {
     var model = gltf.scene;
     model.traverse(function (o) {
       if (o.isMesh) {
@@ -2747,7 +2773,7 @@ function init() {
   // quelle radioattive e azzurro scuro per quelle d'acqua.
   var pudShapeU = { value: neutralTex(200, 200, 200) };
   new THREE.TextureLoader().load(
-    "assets/asset14.jpg", function (tex) {
+    "assets/asset15.jpg", function (tex) {
       tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
       pudShapeU.value = tex;
     });
@@ -2755,9 +2781,9 @@ function init() {
   var pudDetailRU = { value: neutralTex(90, 90, 90) };
   (function () {
     var tl = new THREE.TextureLoader();
-    [["assets/asset18.jpg", pudDetailU],
-     ["assets/asset19.jpg", pudDetailNU],
-     ["assets/asset20.jpg", pudDetailRU]
+    [["assets/asset19.jpg", pudDetailU],
+     ["assets/asset20.jpg", pudDetailNU],
+     ["assets/asset21.jpg", pudDetailRU]
     ].forEach(function (pair) {
       tl.load(pair[0], function (tex) {
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -3607,7 +3633,7 @@ function init() {
   // A terra, sotto il punto dove quella goccia arriva, sta la
   // macchia/pozzanghera realistica (shader liquido qui sopra).
   var barrelMats = []; // materiale condiviso da partenza e cloni sparsi
-  loader.load("assets/asset9.glb", function (gltf) {
+  loader.load("assets/asset10.glb", function (gltf) {
     var model = gltf.scene;
     model.traverse(function (o) {
       if (!o.isMesh) return;
@@ -3725,7 +3751,7 @@ function init() {
     medalCam.lookAt(0, 0, 0);
     var medalLoader = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) medalLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    medalLoader.load("assets/asset6.glb", function (gltf) {
+    medalLoader.load("assets/asset7.glb", function (gltf) {
       var model = gltf.scene;
       model.traverse(function (o) {
         if (o.isMesh) {
@@ -3848,7 +3874,7 @@ function init() {
     scene.add(m);
     return m;
   })();
-  loader.load("assets/asset7.glb", function (gltf) {
+  loader.load("assets/asset8.glb", function (gltf) {
     antTemplate = gltf.scene;
     antTemplate.traverse(function (o) {
       if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; }
@@ -4536,7 +4562,7 @@ function init() {
   }
   laserRays[0] = makeLaserRay();
   laserRays[1] = makeLaserRay();
-  loader.load("assets/asset11.glb", function (gltf) {
+  loader.load("assets/asset12.glb", function (gltf) {
     var src = null;
     gltf.scene.traverse(function (o) { if (o.isMesh && !src) src = o; });
     if (!src) return;
@@ -4951,7 +4977,7 @@ function init() {
     return g;
   }
   var heartTex = new THREE.TextureLoader().load(
-    "assets/asset33.webp");
+    "assets/asset34.webp");
   heartTex.colorSpace = THREE.SRGBColorSpace;
   heartTex.anisotropy = 4;
   function makePickupModel(type) {
@@ -7001,10 +7027,15 @@ function init() {
     if (window.__lsMusicKick) { window.__lsMusicKick(); return; }
     if (!musicEl) {
       // Ripiego se lo script in <head> non e partito: stessa
-      // playlist in sequenza con loop.
+      // playlist in sequenza con loop, elemento nel DOM e
+      // playsinline come in <head> (standalone iOS).
       musicEl = new Audio(MUSIC_TRACKS[0]);
       musicEl.loop = false;
       musicEl.preload = "auto";
+      musicEl.setAttribute("playsinline", "");
+      musicEl.setAttribute("webkit-playsinline", "");
+      musicEl.style.display = "none";
+      if (document.body) document.body.appendChild(musicEl);
       var musicIdx = 0;
       musicEl.addEventListener("ended", function () {
         musicIdx = (musicIdx + 1) % MUSIC_TRACKS.length;
@@ -7176,7 +7207,7 @@ function init() {
     if (roachLoadErr) { if (onErr) onErr(roachLoadErr); return; }
     roachWaiters.push({ onOk: onOk, onErr: onErr });
     if (roachWaiters.length > 1) return; // caricamento gia in corso
-    loader.load("assets/asset8.glb", function (gltf) {
+    loader.load("assets/asset9.glb", function (gltf) {
       roachTemplate = gltf.scene;
       roachClips = gltf.animations || [];
       var waiters = roachWaiters; roachWaiters = [];
@@ -8261,7 +8292,7 @@ function init() {
       var d = document.createElement("div");
       d.className = "enemyAnt";
       var im = document.createElement("img");
-      im.src = "assets/asset31.webp";
+      im.src = "assets/asset32.webp";
       im.alt = ""; im.draggable = false;
       d.appendChild(im);
       box.appendChild(d);
