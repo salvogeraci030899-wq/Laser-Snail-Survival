@@ -227,7 +227,7 @@
     ["assets/asset4.png", 52305],
     ["assets/asset35.png", 332704]
   ];
-  var CACHE_NAME = "laser-snail-v20261215c";
+  var CACHE_NAME = "laser-snail-v20261215d";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -305,7 +305,7 @@
     }
     return step();
   }
-  function fetchOne(cache, file, attempt) {
+  function fetchOne(cache, file, attempt, cleanTried) {
     var counted = { n: 0, actual: 0 };
     var resolved = null;
     try { resolved = new URL(file[0], window.location.href); }
@@ -320,24 +320,42 @@
     }
     function fromResponse(resp, cached) {
       if (!resp || !resp.ok) throw new Error(file[0]);
-      var store = null;
+      // clone prima di leggere il corpo, ma in cache ci va
+      // solo dopo l'accettazione: una risposta sbagliata non
+      // deve avvelenare la cache locale
+      var clone = null;
       if (cache && !cached) {
-        try {
-          store = cache.put(file[0], resp.clone())
-            .catch(function () { return null; });
-        } catch (e) { store = null; }
+        try { clone = resp.clone(); } catch (e) { clone = null; }
       }
       return readBody(resp, file, counted).then(function () {
-        // Il file conta come scaricato solo se i byte sono
-        // esattamente quelli attesi: su Pages gli asset li
-        // ricompone un hook su fetch, e un .b64 mancante
-        // tornerebbe come risposta 200 con pochi byte di
-        // spazzatura. Meglio riprovare che partire col
-        // terreno rotto dopo un download "riuscito".
-        if (counted.actual !== file[1]) throw new Error(file[0]);
+        // Byte esatti = file giusto. Ma su Pages gli asset
+        // esistono solo come .b64 e li ricompone un hook su
+        // fetch: la risposta ricomposta puo non avere la
+        // misura esatta attesa, e rifiutarla bloccava tutto
+        // con "Manca assets/asset11.glb" a download buono.
+        // Quindi: dalla cache locale o dall'URL pulito che
+        // l'hook riconosce (sotto) si accetta la risposta
+        // ricomposta se e sostanziale (almeno meta dei byte
+        // attesi); resta fuori solo la spazzatura corta di
+        // un .b64 mancante tornato come 200 con pochi byte.
+        var exact = counted.actual === file[1];
+        var recomposed = (cached || cleanTried) &&
+          counted.actual >= file[1] * 0.5;
+        if (!exact && !recomposed) throw new Error(file[0]);
+        if (counted.n < file[1]) {
+          state.bytesDone += file[1] - counted.n;
+          counted.n = file[1];
+        }
         if (cached) state.fromCache++;
         state.filesDone++;
         paint();
+        var store = null;
+        if (clone) {
+          try {
+            store = cache.put(file[0], clone)
+              .catch(function () { return null; });
+          } catch (e) { store = null; }
+        }
         // true = fatto: senza questo segnale un colpo di
         // cache veniva scambiato per un buco e il file si
         // riscaricava da rete a ogni apertura della PWA
@@ -358,7 +376,12 @@
       : Promise.resolve(false);
     return first.then(function (done) {
       if (done) return;
-      return fetch(file[0], { cache: "default" })
+      // secondo giro senza query: su Pages l'hook che
+      // ricompone i .b64 riconosce solo URL asset puliti
+      // (come nel caricamento texture), con la ?v= la
+      // risposta non e quella ricomposta
+      var url = cleanTried ? file[0].split(/[?#]/)[0] : file[0];
+      return fetch(url, { cache: "default" })
         .then(function (resp) { return fromResponse(resp, false); });
     }).catch(function (err) {
       var msg = String((err && err.message) || err || "");
@@ -373,10 +396,18 @@
       state.bytesDone -= counted.n;
       counted.n = 0;
       counted.actual = 0;
+      // prima riprova subito con l'URL pulito per l'hook
+      // Pages, poi i ritentativi normali
+      // (anche senza query: il flag abilita l'accettazione
+      // della risposta ricomposta dall'hook)
+      if (!cleanTried)
+        return fetchOne(cache, file, attempt, true);
       if (attempt >= 3) throw err;
       return new Promise(function (res) {
         setTimeout(res, 600 * attempt);
-      }).then(function () { return fetchOne(cache, file, attempt + 1); });
+      }).then(function () {
+        return fetchOne(cache, file, attempt + 1, cleanTried);
+      });
     });
   }
   function run() {
@@ -2887,7 +2918,7 @@ function init() {
     // colore (fluidCol) e bagliore (glowAmt 1 / 0).
     makeBarrelPuddle = function (variant, fluidCol, glowAmt) {
       var g = new THREE.Group();
-      var seedUs = [];
+      var seedUs = [], fluidColUs = [], glowUs = [];
       puddleLayout(variant).forEach(function (d, di) {
         // materiale clonato per il seme della sagoma; le
         // uniform condivise tornano a puntare agli originali
@@ -2898,11 +2929,13 @@ function init() {
           function (k) { mat.uniforms[k] = puddleMat.uniforms[k]; });
         mat.uniforms.uSeed = { value: variant * 7.31 + di * 3.17 + 2.17 };
         if (fluidCol) mat.uniforms.uFluidCol = { value: fluidCol };
+        fluidColUs.push(mat.uniforms.uFluidCol);
         // satelliti piu spenti della pozza principale: niente
         // ellissi luminose staccate sul terreno
         mat.uniforms.uGlowAmt = {
           value: (glowAmt == null ? 1 : glowAmt) * (di ? 0.42 : 1) };
         seedUs.push(mat.uniforms.uSeed);
+        glowUs.push(mat.uniforms.uGlowAmt);
         var m = new THREE.Mesh(puddleGeo, mat);
         m.scale.set(d.sx, 1, d.sz);
         m.position.set(d.x, -0.002 * di, d.z);
@@ -2912,6 +2945,8 @@ function init() {
         g.add(m);
       });
       g.userData.seedUs = seedUs;
+      g.userData.fluidColUs = fluidColUs;
+      g.userData.glowUs = glowUs;
       return g;
     };
     var puddle = makeBarrelPuddle(10);
@@ -3180,8 +3215,12 @@ function init() {
     if (typeof waterPool !== "undefined" && waterPool) {
       waterPool.filter(function (w) { return w.active; })
         .sort(function (a, b) {
-          return Math.hypot(a.x - sx, a.z - sz) -
-                 Math.hypot(b.x - sx, b.z - sz);
+          // priorita alle radioattive: sotto il liquido verde
+          // non deve vedersi erba, come ai piedi dei barili
+          return (Math.hypot(a.x - sx, a.z - sz) -
+                  (a.radioactive ? 12 : 0)) -
+                 (Math.hypot(b.x - sx, b.z - sz) -
+                  (b.radioactive ? 12 : 0));
         }).slice(0, 2).forEach(function (w) {
           puddleLayout(w.variant).slice(0, 2).forEach(function (d) {
             var cr = Math.cos(w.rot + d.rot), sr = Math.sin(w.rot + d.rot);
@@ -3288,7 +3327,13 @@ function init() {
   // Pozzanghere d'acqua sparse nel prato: stesso sistema
   // liquido realistico di quelle radioattive (riflessi di
   // cielo/luna/fulmini, anelli di pioggia, bordi organici,
-  // dettaglio CC0), cambia solo il colore e niente bagliore.
+  // dettaglio CC0). Ogni tanto una di loro e radioattiva:
+  // stesso verde fluo dei barili, bagliore e luce verde veri
+  // ma contenuti (piu deboli e corti di quelli dei barili),
+  // cosi nel prato c'e luce verde anche lontano dai barili.
+  // Quale pozza e radioattiva lo decide la sua cella (hash
+  // stabile: riciclando la griglia la stessa pozza resta
+  // radioattiva, non cambia colore davanti alla lumaca).
   // Griglia riciclata intorno alla lumaca come i barili.
   var WATER_CELL = 30;
   var waterPool = [];
@@ -3297,9 +3342,23 @@ function init() {
   if (makeBarrelPuddle) {
     for (var wpi = 0; wpi < 9; wpi++) {
       var wGroup = makeBarrelPuddle(20 + wpi, waterCol, 0);
+      // alone verde basso, acceso solo se la pozza e
+      // radioattiva (opacita nel loop, con la pulsazione
+      // del fluido); piu piccolo di quello dei barili
+      var wGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: barrelGlowTex, color: FLUID_HEX, transparent: true,
+        opacity: 0, blending: THREE.AdditiveBlending,
+        depthWrite: false, fog: false
+      }));
+      wGlow.scale.set(3.6, 3.6, 1);
+      wGlow.position.set(0, 0.45, 0);
+      wGroup.add(wGlow);
       scene.add(wGroup);
-      waterPool.push({ group: wGroup, x: 0, z: 0, sc: 1,
-        rot: 0, active: false, variant: 20 + wpi });
+      waterPool.push({ group: wGroup, glow: wGlow, x: 0, z: 0,
+        sc: 1, rot: 0, active: false, radioactive: false,
+        variant: 20 + wpi,
+        fluidColUs: wGroup.userData.fluidColUs,
+        glowUs: wGroup.userData.glowUs });
     }
   }
   function layoutWater(cx, cz) {
@@ -3317,6 +3376,18 @@ function init() {
         // mai addosso al barile di partenza ne alla zona iniziale
         w.active = Math.hypot(w.x - BARREL.x, w.z - BARREL.z) > 15 &&
           Math.hypot(w.x, w.z) > 9;
+        // circa una pozza su quattro e radioattiva: verde
+        // fluo dei barili con bagliore contenuto (0,55, i
+        // satelliti piu spenti come sempre), le altre restano
+        // acqua scura senza bagliore
+        w.radioactive = hash2(tx, tz, 181) < 0.26;
+        w.fluidColUs.forEach(function (u) {
+          u.value = w.radioactive ? fluidColU.value : waterCol;
+        });
+        w.glowUs.forEach(function (u, gi) {
+          u.value = w.radioactive ? 0.55 * (gi ? 0.42 : 1) : 0;
+        });
+        if (!w.radioactive) w.glow.material.opacity = 0;
         w.group.visible = w.active;
         w.group.position.set(w.x, 0.016, w.z);
         w.group.rotation.y = w.rot;
@@ -3325,6 +3396,15 @@ function init() {
     }
   }
   layoutWater(0, 0);
+  // Luci vere solo per le due pozze radioattive piu vicine
+  // (pool come i barili): verde contenuto, raggio corto e
+  // basso sul liquido, illumina erba e lumaca di passaggio
+  // senza inondare il prato come un barile.
+  var puddleLightsPool = [0, 1].map(function () {
+    var li = new THREE.PointLight(FLUID_HEX, 0, 8.5, 2.0);
+    scene.add(li);
+    return li;
+  });
   // La colatura e GIA disegnata sul modello del barile, di suo:
   // nessuna goccia/colata aggiunta da noi sul barile. Nel file
   // e gialla, di un altro colore rispetto alle pozzanghere:
@@ -9437,6 +9517,29 @@ function init() {
           nb.x + nb.drip.x * (nb.r + 1.0), 1.15,
           nb.z + nb.drip.z * (nb.r + 1.0));
         li.intensity = (1.3 + radPulse * 0.45) * radDay;
+      });
+      // pozze radioattive sparse: luce verde contenuta per
+      // le due piu vicine, alone con la stessa pulsazione
+      // lenta del fluido dei barili
+      var nearRad = waterPool.filter(function (w) {
+        return w.active && w.radioactive;
+      }).sort(function (a, b2) {
+        return Math.hypot(a.x - sx, a.z - sz) -
+               Math.hypot(b2.x - sx, b2.z - sz);
+      });
+      puddleLightsPool.forEach(function (li, liIdx) {
+        var np = nearRad[liIdx];
+        if (!np || Math.hypot(np.x - sx, np.z - sz) > 30) {
+          li.intensity = 0;
+          return;
+        }
+        li.position.set(np.x, 0.55, np.z);
+        li.intensity = (0.75 + radPulse * 0.3) * radDay;
+      });
+      waterPool.forEach(function (w) {
+        if (w.active)
+          w.glow.material.opacity = w.radioactive
+            ? (0.045 + radPulse * 0.018) * radDay : 0;
       });
       // tutta la striscia di fluido brilla su ogni barile
       // (materiale condiviso), con la stessa pulsazione lenta
