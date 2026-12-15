@@ -1342,6 +1342,25 @@
   #pauseResume { font-size: 20px; padding: 13px 20px; }
   #pause .pause-sub { display: flex; gap: 10px; }
   #pause .pause-sub button { flex: 1; font-size: 15px; padding: 11px 8px; }
+
+  /* Verticale: HUD in alto un po' piu in basso (badge ondata e
+     medaglione, lumaca o scarafaggio), cosi non tocca la
+     sfocatura della status bar di iOS che sfuma sotto la
+     safe-area. +24px rispetto alla posizione base; in
+     orizzontale resta com'era. La targhetta cura segue il
+     badge (showHealPopup lo misura), qui solo il valore
+     iniziale prima della prima cura. */
+  @media (orientation: portrait) {
+    #hud, #roachHud {
+      top: calc(env(safe-area-inset-top, 0px) + 34px);
+    }
+    #stats {
+      top: calc(env(safe-area-inset-top, 0px) + 36px);
+    }
+    #healPopup {
+      top: calc(env(safe-area-inset-top, 0px) + 76px);
+    }
+  }
 </style>
 </head>
 <body class="intro menu">
