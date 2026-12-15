@@ -2909,11 +2909,13 @@ function init() {
         { x: 0, z: 0,
           sx: 2.15 + rand() * 0.3, sz: (1.9 + rand() * 0.3) * side,
           rot: (rand() - 0.5) * 0.7 },
-        { x: 0.55 + rand() * 0.4, z: side * (1.55 + rand() * 0.4),
-          sx: 0.85 + rand() * 0.25, sz: (0.72 + rand() * 0.2) * -side,
+        // satelliti medi, mai minuscoli: sono lobi verdi veri
+        // attaccati alla principale, non puntini staccati
+        { x: 0.55 + rand() * 0.4, z: side * (1.7 + rand() * 0.4),
+          sx: 1.08 + rand() * 0.28, sz: (0.92 + rand() * 0.22) * -side,
           rot: rand() * Math.PI },
-        { x: -0.35 + rand() * 0.4, z: -side * (1.6 + rand() * 0.4),
-          sx: 0.72 + rand() * 0.22, sz: 0.6 + rand() * 0.18,
+        { x: -0.35 + rand() * 0.4, z: -side * (1.75 + rand() * 0.4),
+          sx: 0.95 + rand() * 0.26, sz: 0.8 + rand() * 0.2,
           rot: rand() * Math.PI }
       ];
     };
@@ -3340,7 +3342,10 @@ function init() {
   // stabile: riciclando la griglia la stessa pozza resta
   // radioattiva, non cambia colore davanti alla lumaca).
   // Griglia riciclata intorno alla lumaca come i barili.
-  var WATER_CELL = 17;
+  // Le verdi sono solo queste, medie/grandi: le pozzanghere
+  // piccole istanziate piu sotto restano acqua scura, niente
+  // puntini verdi minuscoli sparsi nel prato.
+  var WATER_CELL = 15;
   var waterPool = [];
   var waterCell = { x: 9999, z: 9999 };
   var waterCol = new THREE.Color(0.10, 0.16, 0.23);
@@ -3376,7 +3381,6 @@ function init() {
         var tx = cx + ix, tz = cz + iz;
         w.x = tx * WATER_CELL + (hash2(tx, tz, 81) - 0.5) * 12;
         w.z = tz * WATER_CELL + (hash2(tx, tz, 82) - 0.5) * 12;
-        w.sc = 0.55 + hash2(tx, tz, 83) * 0.42;
         w.rot = hash2(tx, tz, 84) * Math.PI * 2;
         // mai addosso al barile di partenza ne alla zona iniziale
         w.active = Math.hypot(w.x - BARREL.x, w.z - BARREL.z) > 15 &&
@@ -3385,7 +3389,13 @@ function init() {
         // barili, bagliore contenuto 0,55): pozze verdi
         // random ovunque nel prato, non solo ai barili; le
         // altre restano acqua scura senza bagliore
-        w.radioactive = hash2(tx, tz, 181) < 0.62;
+        w.radioactive = hash2(tx, tz, 181) < 0.72;
+        // verdi solo medie/grandi (principale da ~3 a ~4,6
+        // unita di diametro, satelliti medi): mai una pozza
+        // verde minuscola. L'acqua scura puo restare piccola.
+        w.sc = w.radioactive
+          ? 0.92 + hash2(tx, tz, 83) * 0.42
+          : 0.55 + hash2(tx, tz, 83) * 0.42;
         w.fluidColUs.forEach(function (u) {
           u.value = w.radioactive ? fluidColU.value : waterCol;
         });
@@ -3406,7 +3416,7 @@ function init() {
   // basso sul liquido, illumina erba e lumaca di passaggio
   // senza inondare il prato come un barile.
   var puddleLightsPool = [0, 1].map(function () {
-    var li = new THREE.PointLight(FLUID_HEX, 0, 8.5, 2.0);
+    var li = new THREE.PointLight(FLUID_HEX, 0, 10, 2.0);
     scene.add(li);
     return li;
   });
@@ -6279,10 +6289,13 @@ function init() {
     }
   }
 
-  // Pozzanghere: dischi istanziati con bordo irregolare nello
-  // shader, superficie a specchio scuro. Posizioni deterministiche
-  // per cella del mondo (hash), riciclate intorno alla lumaca e
-  // dissolte in alfa ben prima del bordo di riciclo: niente pop-in.
+  // Pozzanghere piccole: dischi istanziati con bordo irregolare
+  // nello shader, superficie a specchio scuro. Posizioni
+  // deterministiche per cella del mondo (hash), riciclate intorno
+  // alla lumaca e dissolte in alfa ben prima del bordo di
+  // riciclo: niente pop-in. Sempre acqua scura, mai verdi: il
+  // verde radioattivo sta solo sulle pozze medie/grandi sparse
+  // (waterPool) e ai piedi dei barili, niente puntini minuscoli.
   var PUD_CELL = 4.6, PUD_GRID = 9;
   var puddleMesh = null, puddleCenter = { x: 1e9, z: 1e9 };
   var puddleGreenAttr = null;
@@ -6404,9 +6417,9 @@ function init() {
     for (var ix = -half; ix <= half; ix++) {
       for (var iz = -half; iz <= half; iz++, idx++) {
         var tx = cx + ix, tz = cz + iz;
-        if (puddleGreenAttr)
-          puddleGreenAttr.array[idx] =
-            hash2(tx, tz, 47) < 0.42 ? 1 : 0;
+        // mai verdi: sono minuscole (diametro ~0,6-1,4), il
+        // verde radioattivo e solo sulle medie/grandi
+        if (puddleGreenAttr) puddleGreenAttr.array[idx] = 0;
         if (hash2(tx, tz, 41) < 0.58) { // cella asciutta
           puddleMesh.setMatrixAt(idx, _m.makeScale(0, 0, 0));
           continue;
