@@ -230,15 +230,28 @@
     ["assets/asset2.png", 332704],
     ["assets/manifest.webmanifest", 588]
   ];
-  var CACHE_NAME = "laser-snail-v20261215e";
+  // Nome cache nuovo a ogni cambio di asset/numerazione: su
+  // Pages gli asset sono rinumerati (asset12.jpg ecc.) e una
+  // rinumerazione riusa le stesse chiavi per file diversi;
+  // con la cache vecchia il terreno caricava texture di una
+  // numerazione precedente e sembrava peggio che nello space.
+  var CACHE_NAME = "laser-snail-v20261215f";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
     filesDone: 0, filesTotal: FILES.length,
     bytesDone: 0, bytesTotal: totalBytes,
     finished: false, failed: null, fromCache: 0,
+    // Misure esatte attese per URL pulito: le usa anche il
+    // caricamento texture per rifiutare una texture sbagliata
+    // (cache vecchia o asset rinumerato) invece di mostrarla.
+    sizes: {},
+    cacheName: CACHE_NAME,
     promise: new Promise(function (res) { resolveDone = res; })
   };
+  FILES.forEach(function (f) {
+    state.sizes[f[0].split(/[?#]/)[0]] = f[1];
+  });
   function mb(n) {
     return (n / 1048576).toFixed(1).replace(".", ",") + " MB";
   }
@@ -331,20 +344,17 @@
         try { clone = resp.clone(); } catch (e) { clone = null; }
       }
       return readBody(resp, file, counted).then(function () {
-        // Byte esatti = file giusto. Ma su Pages gli asset
-        // esistono solo come .b64 e li ricompone un hook su
-        // fetch: la risposta ricomposta puo non avere la
-        // misura esatta attesa, e rifiutarla bloccava tutto
-        // con "Manca assets/asset11.glb" a download buono.
-        // Quindi: dalla cache locale o dall'URL pulito che
-        // l'hook riconosce (sotto) si accetta la risposta
-        // ricomposta se e sostanziale (almeno meta dei byte
-        // attesi); resta fuori solo la spazzatura corta di
-        // un .b64 mancante tornato come 200 con pochi byte.
-        var exact = counted.actual === file[1];
-        var recomposed = (cached || cleanTried) &&
-          counted.actual >= file[1] * 0.5;
-        if (!exact && !recomposed) throw new Error(file[0]);
+        // Byte esatti = file giusto, senza eccezioni. Su Pages
+        // gli asset esistono solo come .b64 e li ricompone un
+        // hook su fetch, ma la ricomposizione e byte per byte
+        // identica all'originale (verificato sulle texture del
+        // terreno): se la misura non e esatta e il file
+        // sbagliato -- cache di una numerazione precedente o
+        // .b64 mancante -- e va riscaricato, mai accettato.
+        // Accettare "almeno meta dei byte" faceva passare le
+        // texture terreno vecchie e su Pages il terreno
+        // sembrava peggio che nello space.
+        if (counted.actual !== file[1]) throw new Error(file[0]);
         if (counted.n < file[1]) {
           state.bytesDone += file[1] - counted.n;
           counted.n = file[1];
@@ -401,8 +411,6 @@
       counted.actual = 0;
       // prima riprova subito con l'URL pulito per l'hook
       // Pages, poi i ritentativi normali
-      // (anche senza query: il flag abilita l'accettazione
-      // della risposta ricomposta dall'hook)
       if (!cleanTried)
         return fetchOne(cache, file, attempt, true);
       if (attempt >= 3) throw err;
@@ -1614,6 +1622,16 @@ function init() {
       function decode(buf) {
         return new Promise(function (resolve, reject) {
           if (!buf || !buf.byteLength) { reject(new Error(url)); return; }
+          // Identita verificata: se la misura attesa e nota
+          // (lista precaricamento) i byte devono essere esatti,
+          // altrimenti e una texture di un'altra numerazione
+          // asset rimasta in cache: si rifiuta e si va in rete,
+          // cosi su Pages il terreno e identico allo space.
+          var sizes = window.__lsPreload && window.__lsPreload.sizes;
+          var expected = sizes && sizes[String(url).split(/[?#]/)[0]];
+          if (expected && buf.byteLength !== expected) {
+            reject(new Error(url)); return;
+          }
           var blobUrl = URL.createObjectURL(
             new Blob([buf], { type: mimeFor(url) }));
           image.onload = function () { resolve(); };
@@ -1625,9 +1643,16 @@ function init() {
         });
       }
       function fromCache() {
-        if (!window.caches || !caches.match)
+        if (!window.caches || !caches.open)
           return Promise.reject(new Error(url));
-        return caches.match(url).then(function (hit) {
+        // Solo la cache corrente: caches.match cercherebbe
+        // anche nelle cache vecchie (numerazioni asset
+        // precedenti su Pages) finche non vengono cancellate.
+        var name = window.__lsPreload && window.__lsPreload.cacheName;
+        if (!name) return Promise.reject(new Error(url));
+        return caches.open(name).then(function (cache) {
+          return cache.match(url);
+        }).then(function (hit) {
           if (!hit || !hit.ok) throw new Error(url);
           return hit.arrayBuffer();
         }).then(decode);
