@@ -1908,11 +1908,31 @@ function init() {
   // scansamento dell'erba, allungata lungo coda-corpo-collo-testa
   // e oltre la testa, in qualsiasi direzione di marcia.
   var snailFwdU = { value: new THREE.Vector2(0, -1) };
-  // Dischi delle pozzanghere radioattive ai piedi dei barili
-  // piu vicini (4 barili x principale+2 satelliti): centro e
-  // raggi ellittici + asse, per scansare erba e ciuffi sotto
-  // il liquido ovunque, anche barili lontani/riciclati.
-  var PUD_DISCS = 24; // 4 barili x3 + pozze sparse vicine (erba via)
+  // Dischi delle pozzanghere piu vicine (principale+satelliti
+  // di barili e pozze sparse): centro e raggi ellittici + asse,
+  // per scansare erba e ciuffi sotto il liquido ovunque.
+  var PUD_DISCS = 24; // 8 pozze intere (principale+satelliti) piu vicine
+  // Foschia condivisa con gli shader custom delle pozzanghere:
+  // stessa nebbia del terreno, cosi una pozza non si accende
+  // avvicinandosi e non compare di colpo al riciclo della
+  // griglia. Aggiornata in updateWeather (e nell'intro).
+  var fogColU = { value: new THREE.Color(0x0b1512) };
+  var fogRangeU = { value: new THREE.Vector2(6, 43) };
+  // Identita stabile di una pozzanghera: la variante (sagoma,
+  // satelliti, seme shader) viene SOLO dalla sua cella del
+  // mondo, mai dal posto nel pool riciclato. Ricentrando la
+  // griglia la stessa pozza resta identica, sempre.
+  function puddleVariant(tx, tz, salt) {
+    return Math.floor(hash2(tx, tz, salt) * 512);
+  }
+  // Attenuazione da foschia per bagliori additivi (sprite):
+  // stesso smoothstep della nebbia lineare della scena.
+  function fogAtten(d) {
+    var f = (d - scene.fog.near) /
+      Math.max(scene.fog.far - scene.fog.near, 0.001);
+    f = Math.min(1, Math.max(0, f));
+    return 1 - f * f * (3 - 2 * f);
+  }
   var puddleDiscsU = { value: [] };
   var puddleAxisU = { value: [] };
   for (var pdi = 0; pdi < PUD_DISCS; pdi++) {
@@ -2044,7 +2064,7 @@ function init() {
         "  float v = dot(rel, vec2(-ax.y, ax.x));" +
         "  float q = sqrt((u / pd.z) * (u / pd.z)" +
         "               + (v / pd.w) * (v / pd.w));" +
-        "  q += (gNoise(wp * 0.85 + float(i) * 7.0) - 0.5) * 0.20;" +
+        "  q += (gNoise(wp * 0.85 + pd.xy * 0.613) - 0.5) * 0.20;" +
         "  m = max(m, 1.0 - smoothstep(0.90, 1.16, q));" +
         " } return m; }\n") +
         sh.fragmentShader.replace(
@@ -2146,7 +2166,7 @@ function init() {
       for (var iz = -half; iz <= half; iz++) {
         var tx = cx + ix, tz = cz + iz;
         for (var g = 0; g < grassMeshes.length; g++) {
-          grassMeshes[g].mesh.setMatrixAt(gi, grassTileMatrix(tx, tz, g, grassMeshes[g].base));
+          grassMeshes[g].mesh.setMatrixAt(gi, grassTileMatrix(tx, tz, grassMeshes[g].layer, grassMeshes[g].base));
         }
         gi++;
       }
@@ -2342,7 +2362,11 @@ function init() {
       var base = new THREE.Matrix4()
         .makeTranslation(-DISC_CENTER.x, 0, -DISC_CENTER.z)
         .multiply(o.matrixWorld);
-      grassMeshes.push({ mesh: inst, base: base });
+      // layer: identita dello strato (leggero 0, dettagliato 1),
+      // uguale dentro e fuori la griglia: la stessa piastrella
+      // non salta posizione passando dall'anello esterno a qui
+      grassMeshes.push({ mesh: inst, base: base,
+        layer: /rostlinka_07c/.test(o.name) ? 0 : 1 });
       scene.add(inst);
       // Anello esterno dallo strato leggero (rostlinka_07c): stessa
       // erba, fade molto piu lontano, costo basso per piastrella
@@ -2663,6 +2687,7 @@ function init() {
   })();
   var puddlePulseU = { value: 1 }; // pulsazione bagliore pozzanghere
   var makeBarrelPuddle = null, puddleLayout = null;
+  var applyPuddleVariant = null;
   var spillMat = null, spillGeo = null;
   var streakMat = null, streakGeo = null;
   (function () {
@@ -2743,7 +2768,8 @@ function init() {
         uSkyRef: skyRefU, uRainAmt: rainAmtU, uPulse: puddlePulseU,
         uFluidCol: fluidColU, uSeed: { value: 0 },
         uDetail: pudDetailU, uDetailN: pudDetailNU,
-        uDetailR: pudDetailRU, uShape: pudShapeU, uGlowAmt: { value: 1 }
+        uDetailR: pudDetailRU, uShape: pudShapeU, uGlowAmt: { value: 1 },
+        uFogCol: fogColU, uFogRange: fogRangeU
       },
       vertexShader:
         "varying vec2 vLocal; varying vec3 vWp;" +
@@ -2756,6 +2782,7 @@ function init() {
         "uniform float uRainAmt; uniform float uPulse; uniform vec3 uFluidCol;" +
         "uniform float uSeed; uniform float uGlowAmt;" +
         "uniform sampler2D uDetail; uniform sampler2D uDetailN;" +
+        "uniform vec3 uFogCol; uniform vec2 uFogRange;" +
         "uniform sampler2D uDetailR; uniform sampler2D uShape;" +
         "varying vec2 vLocal; varying vec3 vWp;" +
         "float fhash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }" +
@@ -2781,9 +2808,9 @@ function init() {
         "   + (0.12 + 0.07 * sin(sa * 3.1))" +
         "     * exp(-pow(length(p - fpos) / 0.42, 2.0));" +
         " vec2 duv = vWp.xz * 0.34 + uSeed * 0.137;" +
-        " float det = texture2D(uDetail, duv).r;" +
-        " vec3 detN = texture2D(uDetailN, duv).rgb * 2.0 - 1.0;" +
-        " float detR = texture2D(uDetailR, duv).r;" +
+        " float det = textureLod(uDetail, duv, 1.0).r;" +
+        " vec3 detN = textureLod(uDetailN, duv, 1.0).rgb * 2.0 - 1.0;" +
+        " float detR = textureLod(uDetailR, duv, 1.0).r;" +
         " shape += (det - 0.5) * 0.09;" +
         " float liquid = 1.0 - smoothstep(shape - 0.32, shape + 0.07, r);" +
         // alone bagnato oltre il liquido: terreno scurito che si
@@ -2800,7 +2827,7 @@ function init() {
         " vec2 sC = vec2(0.725, 0.275); float sSc = 0.27;" +
         " if (fract(uSeed * 0.371) > 0.5) {" +
         "   sC = vec2(0.33, 0.835); sSc = 0.20; }" +
-        " float sRough = texture2D(uShape, sC + sRot * p * sSc).r;" +
+        " float sRough = textureLod(uShape, sC + sRot * p * sSc, 1.5).r;" +
         " float sMask = smoothstep(0.42, 0.72, 1.0 - sRough);" +
         " float sWet = smoothstep(0.16, 0.42, 1.0 - sRough);" +
         " liquid = clamp(max(liquid * 0.82," +
@@ -2889,8 +2916,12 @@ function init() {
         "   + uFluidCol * 0.10 * wet * uPulse * uGlowAmt;" +
         " col = mix(wetCol, col, clamp(liquid * 1.6, 0.0, 1.0));" +
         " float dCam = distance(vWp, cameraPosition);" +
-        " float fade = 1.0 - smoothstep(40.0, 60.0, dCam);" +
-        " float alpha = (liquid * 0.95 + wet * (1.0 - liquid) * 0.34) * fade;" +
+        // stessa foschia del terreno, niente dissolvenza in
+        // alfa per distanza: avvicinandosi la pozza non cambia
+        // aspetto, si schiarisce solo come tutto il prato
+        " float fogF = smoothstep(uFogRange.x, uFogRange.y, dCam);" +
+        " col = mix(col, pow(uFogCol, vec3(0.4545)), fogF);" +
+        " float alpha = liquid * 0.95 + wet * (1.0 - liquid) * 0.34;" +
         " gl_FragColor = vec4(col, alpha); }"
     });
     // Pozzanghera FUORI dalla base del barile, ben visibile:
@@ -2902,10 +2933,12 @@ function init() {
     // Due satelliti ai lati, anch'essi fuori dalla base.
     // Sagoma varia per barile (seme shader).
     // Layout locale: +X verso l'esterno (colatura).
+    var puddleLayoutCache = {};
     puddleLayout = function (variant) {
+      if (puddleLayoutCache[variant]) return puddleLayoutCache[variant];
       var rand = rng(77003 + variant * 131);
       var side = variant % 2 ? -1 : 1;
-      return [
+      var layout = [
         { x: 0, z: 0,
           sx: 2.15 + rand() * 0.3, sz: (1.9 + rand() * 0.3) * side,
           rot: (rand() - 0.5) * 0.7 },
@@ -2918,22 +2951,46 @@ function init() {
           sx: 0.95 + rand() * 0.26, sz: 0.8 + rand() * 0.2,
           rot: rand() * Math.PI }
       ];
+      puddleLayoutCache[variant] = layout;
+      return layout;
+    };
+    // Applica a un gruppo-pozza la variante della sua cella:
+    // posizioni/scale/rotazioni dei tre dischi e semi shader.
+    // E l'unico punto che decide la forma: stessa cella =
+    // stessa forma per sempre, qualunque slot la ospiti.
+    applyPuddleVariant = function (g, variant) {
+      if (!g || !g.userData.meshes || g.userData.variant === variant)
+        return;
+      g.userData.variant = variant;
+      puddleLayout(variant).forEach(function (d, di) {
+        var m = g.userData.meshes[di];
+        if (!m) return;
+        m.scale.set(d.sx, 1, d.sz);
+        m.position.set(d.x, -0.002 * di, d.z);
+        m.rotation.y = d.rot;
+        if (g.userData.seedUs[di])
+          // seme riportato sotto ~100: con semi enormi il
+          // rumore dello shader si rompe in float32
+          g.userData.seedUs[di].value =
+            (variant * 7.31) % 97.31 + di * 3.17 + 2.17;
+      });
     };
     // Sistema pozzanghera riutilizzabile: stessa resa liquida
     // realistica per fluido radioattivo e acqua, cambia solo
     // colore (fluidCol) e bagliore (glowAmt 1 / 0).
     makeBarrelPuddle = function (variant, fluidCol, glowAmt) {
       var g = new THREE.Group();
-      var seedUs = [], fluidColUs = [], glowUs = [];
+      var seedUs = [], fluidColUs = [], glowUs = [], meshes = [];
       puddleLayout(variant).forEach(function (d, di) {
         // materiale clonato per il seme della sagoma; le
         // uniform condivise tornano a puntare agli originali
         var mat = puddleMat.clone();
         ["uTime", "uFlash", "uFlashDir", "uMoonDir", "uGlintCol",
          "uSkyRef", "uRainAmt", "uPulse", "uFluidCol",
-         "uDetail", "uDetailN", "uDetailR", "uShape"].forEach(
+         "uDetail", "uDetailN", "uDetailR", "uShape",
+         "uFogCol", "uFogRange"].forEach(
           function (k) { mat.uniforms[k] = puddleMat.uniforms[k]; });
-        mat.uniforms.uSeed = { value: variant * 7.31 + di * 3.17 + 2.17 };
+        mat.uniforms.uSeed = { value: (variant * 7.31) % 97.31 + di * 3.17 + 2.17 };
         if (fluidCol) mat.uniforms.uFluidCol = { value: fluidCol };
         fluidColUs.push(mat.uniforms.uFluidCol);
         // satelliti piu spenti della pozza principale: niente
@@ -2948,11 +3005,14 @@ function init() {
         m.rotation.y = d.rot;
         m.renderOrder = 2;
         m.frustumCulled = true;
+        meshes.push(m);
         g.add(m);
       });
       g.userData.seedUs = seedUs;
       g.userData.fluidColUs = fluidColUs;
       g.userData.glowUs = glowUs;
+      g.userData.meshes = meshes;
+      applyPuddleVariant(g, variant);
       return g;
     };
     var puddle = makeBarrelPuddle(10);
@@ -3097,16 +3157,16 @@ function init() {
     };
   }
   function seedBarrelPuddle(b) {
-    if (!b.puddleSeedUs) return;
-    var base = hash2(b.cellX || 0, b.cellZ || 0, 71) * 43.7
-      + Math.abs(b.x * 0.13 + b.z * 0.07) % 5;
-    b.puddleSeedUs.forEach(function (u, i) {
-      u.value = base + i * 3.17;
-    });
+    // forma e seme dalla cella del barile, mai dallo slot:
+    // lo stesso barile ha la stessa pozza in griglia, come
+    // obiettivo e a qualunque distanza lo si raggiunga
+    if (b.puddleGroup && b.variant != null && applyPuddleVariant)
+      applyPuddleVariant(b.puddleGroup, b.variant);
   }
   function placeBarrelSlot(b, d) {
     b.x = d.x; b.z = d.z; b.r = d.r;
     b.cellX = d.cellX; b.cellZ = d.cellZ;
+    b.variant = puddleVariant(d.cellX || 0, d.cellZ || 0, 171);
     seedBarrelPuddle(b);
     b.group.position.set(d.x, 0, d.z);
     b.group.rotation.y = d.rot;
@@ -3153,9 +3213,11 @@ function init() {
       bPuddle.rotation.y = Math.atan2(-DRIP_DIR.z, DRIP_DIR.x);
       bGroup.add(bPuddle);
       bGroup.userData.puddleSeedUs = bPuddle.userData.seedUs;
+      bGroup.userData.puddleGroup = bPuddle;
     }
     barrelPool.push({ group: bGroup, glow: bGlow, fog: bFog, x: 0, z: 0, r: 6.0,
       puddleSeedUs: bGroup.userData.puddleSeedUs || null,
+      puddleGroup: bGroup.userData.puddleGroup || null, variant: null,
       active: false, isObjective: bpi === 9,
       drip: { x: DRIP_DIR.x, z: DRIP_DIR.z } });
     if (bpi === 9) bGroup.visible = false; // finche non c'e un obiettivo
@@ -3179,68 +3241,73 @@ function init() {
     }
     layoutObjectiveSlot();
   }
-  // Dischi mondo delle pozzanghere dei 4 barili attivi piu
-  // vicini alla lumaca (barile di partenza incluso): stessa
-  // geometria di makeBarrelPuddle, cosi erba e ciuffi si
-  // scansano sotto principale e satelliti di ogni barile,
-  // anche lontano o appena riciclato dalla griglia.
+  // Dischi mondo delle pozzanghere piu vicine alla lumaca
+  // (barile di partenza, barili sparsi e pozze nel prato):
+  // stessa geometria di makeBarrelPuddle, cosi erba e ciuffi
+  // si scansano sotto principale e satelliti di ogni pozza.
   function updatePuddleDiscs(sx, sz) {
-    var list = [{ x: BARREL.x, z: BARREL.z, drip: barrelDrip,
-      sc: 1, variant: 10 }];
-    barrelPool.forEach(function (b, i) {
-      if (b.active) list.push({ x: b.x, z: b.z, drip: b.drip,
-        sc: b.r / 6.0, variant: i });
-    });
-    list.sort(function (a, b) {
-      return Math.hypot(a.x - sx, a.z - sz) -
-             Math.hypot(b.x - sx, b.z - sz);
-    });
-    var discs = [];
-    list.slice(0, 4).forEach(function (b) {
-      var ox = b.x + b.drip.x * 6.85 * b.sc;
-      var oz = b.z + b.drip.z * 6.85 * b.sc;
-      var zx = -b.drip.z, zz = b.drip.x; // asse +Z locale nel mondo
-      // Solo il liquido vero (principale + satelliti): la
-      // sbavatura luminosa NON e una pozzanghera, erba e
-      // terreno sotto di lei restano normali. I raggi seguono
-      // la sagoma liquida dello shader (shape ~0,82 in
+    // Pozze intere, dalla piu vicina: principale e satelliti
+    // entrano ed escono insieme, mai un satellite da solo, e
+    // solo entro 40 unita (oltre la foschia copre tutto).
+    // L'ordine nella lista non conta piu: il rumore della
+    // maschera e ancorato al centro del disco, non all'indice.
+    var cand = [];
+    function barrelDiscs(x, z, drip, sc, variant) {
+      var ox = x + drip.x * 6.85 * sc;
+      var oz = z + drip.z * 6.85 * sc;
+      var zx = -drip.z, zz = drip.x; // asse +Z locale nel mondo
+      // Solo il liquido vero (principale + satelliti): i raggi
+      // seguono la sagoma liquida dello shader (shape ~0,82 in
       // locale, geometria raggio 1,5): niente erba sotto il
       // liquido, transizione morbida sul bordo bagnato.
-      puddleLayout(b.variant).forEach(function (d) {
+      return puddleLayout(variant).map(function (d) {
         var cr = Math.cos(d.rot), sr = Math.sin(d.rot);
-        discs.push({
-          x: ox + (b.drip.x * d.x + zx * d.z) * b.sc,
-          z: oz + (b.drip.z * d.x + zz * d.z) * b.sc,
-          rx: 0.96 * d.sx * b.sc,
-          rz: 0.96 * Math.abs(d.sz) * b.sc,
-          ax: b.drip.x * cr - zx * sr,
-          az: b.drip.z * cr - zz * sr
-        });
+        return {
+          x: ox + (drip.x * d.x + zx * d.z) * sc,
+          z: oz + (drip.z * d.x + zz * d.z) * sc,
+          rx: 0.96 * d.sx * sc,
+          rz: 0.96 * Math.abs(d.sz) * sc,
+          ax: drip.x * cr - zx * sr,
+          az: drip.z * cr - zz * sr
+        };
       });
+    }
+    function addCand(px, pz, discs) {
+      var dist = Math.hypot(px - sx, pz - sz);
+      if (dist < 40) cand.push({ dist: dist, discs: discs });
+    }
+    addCand(BARREL.x + barrelDrip.x * 6.85,
+      BARREL.z + barrelDrip.z * 6.85,
+      barrelDiscs(BARREL.x, BARREL.z, barrelDrip, 1, 10));
+    barrelPool.forEach(function (b) {
+      if (!b.active) return;
+      var sc = b.r / 6.0;
+      addCand(b.x + b.drip.x * 6.85 * sc, b.z + b.drip.z * 6.85 * sc,
+        barrelDiscs(b.x, b.z, b.drip, sc,
+          b.variant != null ? b.variant : 10));
     });
     if (typeof waterPool !== "undefined" && waterPool) {
-      waterPool.filter(function (w) { return w.active; })
-        .sort(function (a, b) {
-          // priorita alle radioattive: sotto il liquido verde
-          // non deve vedersi erba, come ai piedi dei barili
-          return (Math.hypot(a.x - sx, a.z - sz) -
-                  (a.radioactive ? 12 : 0)) -
-                 (Math.hypot(b.x - sx, b.z - sz) -
-                  (b.radioactive ? 12 : 0));
-        }).slice(0, 8).forEach(function (w, wi) {
-          puddleLayout(w.variant)
-            .slice(0, wi < 4 ? 2 : 1).forEach(function (d) {
-            var cr = Math.cos(w.rot + d.rot), sr = Math.sin(w.rot + d.rot);
-            discs.push({
-              x: w.x + (Math.cos(w.rot) * d.x - Math.sin(w.rot) * d.z) * w.sc,
-              z: w.z + (-Math.sin(w.rot) * d.x - Math.cos(w.rot) * d.z) * w.sc,
-              rx: 0.96 * d.sx * w.sc,
-              rz: 0.96 * Math.abs(d.sz) * w.sc,
-              ax: cr, az: -sr
-            });
-          });
-        });
+      waterPool.forEach(function (w) {
+        if (!w.active) return;
+        addCand(w.x, w.z, puddleLayout(w.variant).map(function (d) {
+          var cr = Math.cos(w.rot + d.rot), sr = Math.sin(w.rot + d.rot);
+          return {
+            x: w.x + (Math.cos(w.rot) * d.x -
+              Math.sin(w.rot) * d.z) * w.sc,
+            z: w.z + (-Math.sin(w.rot) * d.x -
+              Math.cos(w.rot) * d.z) * w.sc,
+            rx: 0.96 * d.sx * w.sc,
+            rz: 0.96 * Math.abs(d.sz) * w.sc,
+            ax: cr, az: -sr
+          };
+        }));
+      });
     }
+    cand.sort(function (a, b) { return a.dist - b.dist; });
+    var discs = [];
+    cand.slice(0, PUD_DISCS / 3).forEach(function (c) {
+      c.discs.forEach(function (d) { discs.push(d); });
+    });
     var changed = discs.length !== puddleDiscList.length;
     for (var i = 0; i < PUD_DISCS; i++) {
       var d = discs[i];
@@ -3366,7 +3433,7 @@ function init() {
       scene.add(wGroup);
       waterPool.push({ group: wGroup, glow: wGlow, x: 0, z: 0,
         sc: 1, rot: 0, active: false, radioactive: false,
-        variant: 20 + wpi,
+        variant: 0,
         fluidColUs: wGroup.userData.fluidColUs,
         glowUs: wGroup.userData.glowUs });
     }
@@ -3403,6 +3470,10 @@ function init() {
           u.value = w.radioactive ? 0.55 * (gi ? 0.42 : 1) : 0;
         });
         if (!w.radioactive) w.glow.material.opacity = 0;
+        // forma dalla cella, non dallo slot del pool: la
+        // stessa pozza non cambia sagoma ricentrando la griglia
+        w.variant = puddleVariant(tx, tz, 172);
+        if (applyPuddleVariant) applyPuddleVariant(w.group, w.variant);
         w.group.visible = w.active;
         w.group.position.set(w.x, 0.016, w.z);
         w.group.rotation.y = w.rot;
@@ -3420,6 +3491,29 @@ function init() {
     scene.add(li);
     return li;
   });
+  // Luce vera da pool (barili/pozze piu vicini): quando il
+  // bersaglio cambia per classifica di distanza, la luce si
+  // spegne piano, si sposta e si riaccende piano. Mai un
+  // salto secco di luce verde addosso a una pozza o a un
+  // barile mentre la lumaca si avvicina.
+  function poolLight(li, target, x, y, z, base, dt) {
+    var st = li.userData.pool ||
+      (li.userData.pool = { k: 0, target: null, x: x, y: y, z: z });
+    var step = Math.min(dt, 0.05) * 3.2;
+    if (st.target !== target) {
+      st.k = Math.max(0, st.k - step);
+      if (st.k <= 0.01) {
+        st.target = target; st.x = x; st.y = y; st.z = z;
+      }
+    } else if (target) {
+      st.x = x; st.y = y; st.z = z;
+      st.k = Math.min(1, st.k + step);
+    } else {
+      st.k = Math.max(0, st.k - step); // nessun bersaglio: spenta
+    }
+    li.position.set(st.x, st.y, st.z);
+    li.intensity = base * st.k;
+  }
   // La colatura e GIA disegnata sul modello del barile, di suo:
   // nessuna goccia/colata aggiunta da noi sul barile. Nel file
   // e gialla, di un altro colore rispetto alle pozzanghere:
@@ -4271,7 +4365,7 @@ function init() {
       // abbassa sotto lo stesso tetto d'altezza dell'erba
       // dettagliata e si stringe, senza sparire del tutto
       // (niente cerchio spoglio). Inclinato via dall'asse.
-      var far = 1 - Math.min(1, Math.max(0, (radial - 9) / 6));
+      var far = 1 - Math.min(1, Math.max(0, (radial - 16) / 9));
       var fk = far * far * (3 - 2 * far);
       var openK = Math.min(1, Math.max(0, (dist - 0.48) / 1.14));
       openK = openK * openK * (3 - 2 * openK);
@@ -6290,21 +6384,24 @@ function init() {
   }
 
   // Pozzanghere piccole: dischi istanziati con bordo irregolare
-  // nello shader, superficie a specchio scuro. Posizioni
-  // deterministiche per cella del mondo (hash), riciclate intorno
-  // alla lumaca e dissolte in alfa ben prima del bordo di
-  // riciclo: niente pop-in. Sempre acqua scura, mai verdi: il
+  // nello shader, superficie a specchio scuro. Posizione, forma
+  // e seme deterministici per cella del mondo (hash): riciclate
+  // intorno alla lumaca restano identiche a ogni passaggio, e
+  // la dissolvenza sta oltre il bordo di riciclo, nella foschia.
+  // Sempre acqua scura, mai verdi: il
   // verde radioattivo sta solo sulle pozze medie/grandi sparse
   // (waterPool) e ai piedi dei barili, niente puntini minuscoli.
-  var PUD_CELL = 4.6, PUD_GRID = 9;
+  var PUD_CELL = 4.6, PUD_GRID = 13;
   var puddleMesh = null, puddleCenter = { x: 1e9, z: 1e9 };
-  var puddleGreenAttr = null;
+  var puddleGreenAttr = null, puddleSeedAttr = null;
   (function () {
     var geo = new THREE.CircleGeometry(1, 44);
     geo.rotateX(-Math.PI / 2);
     var seeds = new Float32Array(PUD_GRID * PUD_GRID);
-    for (var i = 0; i < seeds.length; i++) seeds[i] = hash2(i, i * 7, 31);
-    geo.setAttribute("aSeed", new THREE.InstancedBufferAttribute(seeds, 1));
+    var seedAttr = new THREE.InstancedBufferAttribute(seeds, 1);
+    seedAttr.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute("aSeed", seedAttr);
+    puddleSeedAttr = seedAttr;
     var greens = new Float32Array(PUD_GRID * PUD_GRID);
     var greenAttr = new THREE.InstancedBufferAttribute(greens, 1);
     greenAttr.setUsage(THREE.DynamicDrawUsage);
@@ -6317,7 +6414,8 @@ function init() {
         uMoonDir: moonDirU, uGlintCol: glintColU, uSkyRef: skyRefU,
         uWet: wetU, uRainAmt: rainAmtU,
         uLaserPos: laserBU, uLaserOn: laserOnU,
-        uFluidCol: fluidColU, uPulse: puddlePulseU
+        uFluidCol: fluidColU, uPulse: puddlePulseU,
+        uFogCol: fogColU, uFogRange: fogRangeU
       },
       vertexShader:
         "attribute float aSeed; attribute float aGreen;" +
@@ -6333,6 +6431,7 @@ function init() {
         "uniform float uWet; uniform float uRainAmt;" +
         "uniform vec3 uLaserPos; uniform float uLaserOn;" +
         "uniform vec3 uFluidCol; uniform float uPulse;" +
+        "uniform vec3 uFogCol; uniform vec2 uFogRange;" +
         "varying vec2 vLocal; varying vec3 vWp; varying float vSeed;" +
         "varying float vGreen;" +
         "float phash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }" +
@@ -6400,7 +6499,12 @@ function init() {
         " float rim = smoothstep(edge - 0.30, edge - 0.05, r);" +
         " col = mix(col, vec3(0.020, 0.026, 0.018), rim * 0.55);" +
         " float dCtr = distance(vWp.xz, uCenter.xz);" +
-        " float fade = 1.0 - smoothstep(11.5, 15.5, dCtr);" +
+        // foschia come il terreno e dissolvenza solo lontanissima,
+        // oltre il bordo di riciclo: avvicinandosi la pozza non
+        // si materializza, e gia li con la sua forma
+        " col = mix(col, pow(uFogCol, vec3(0.4545))," +
+        "   smoothstep(uFogRange.x, uFogRange.y, dCtr));" +
+        " float fade = 1.0 - smoothstep(22.0, 27.0, dCtr);" +
         // asciutta col sole: svanisce del tutto
         " float alpha = body * fade * 0.86 * smoothstep(0.04, 0.30, uWet);" +
         " gl_FragColor = vec4(col, alpha); }"
@@ -6417,6 +6521,10 @@ function init() {
     for (var ix = -half; ix <= half; ix++) {
       for (var iz = -half; iz <= half; iz++, idx++) {
         var tx = cx + ix, tz = cz + iz;
+        // seme dalla cella del mondo, non dall'istanza: la
+        // stessa pozza tiene la stessa sagoma riciclando
+        if (puddleSeedAttr)
+          puddleSeedAttr.array[idx] = hash2(tx, tz, 47);
         // mai verdi: sono minuscole (diametro ~0,6-1,4), il
         // verde radioattivo e solo sulle medie/grandi
         if (puddleGreenAttr) puddleGreenAttr.array[idx] = 0;
@@ -6436,6 +6544,7 @@ function init() {
     }
     puddleMesh.instanceMatrix.needsUpdate = true;
     if (puddleGreenAttr) puddleGreenAttr.needsUpdate = true;
+    if (puddleSeedAttr) puddleSeedAttr.needsUpdate = true;
   }
   layoutPuddles(0, 0);
 
@@ -6621,6 +6730,8 @@ function init() {
       (1 - 0.30 * wx.rain);
     scene.fog.far = (62 + (78 - 62) * dayF) * (1 - wx.fog * 0.68) *
       (1 - 0.25 * wx.rain);
+    fogColU.value.copy(scene.fog.color);
+    fogRangeU.value.set(scene.fog.near, scene.fog.far);
     var exposureBase = 1.36 + (1.12 - 1.36) * dayF + 0.05 * wx.cloud +
       duskF * 0.20;
     // ambiente di riflessione: scambio all'alba/tramonto
@@ -9574,16 +9685,17 @@ function init() {
       }
       barrelLightsPool.forEach(function (li, liIdx) {
         var nb = nearB[liIdx];
+        var base = (1.3 + radPulse * 0.45) * radDay;
         if (!nb || Math.hypot(nb.x - sx, nb.z - sz) > 48) {
-          li.intensity = 0;
+          poolLight(li, null, sx, 1.15, sz, base, dt);
           return;
         }
         // luce bassa al piede della colatura di quel barile,
-        // da qualunque lato sia girato rispetto alla lumaca
-        li.position.set(
+        // da qualunque lato sia girato rispetto alla lumaca;
+        // cambio bersaglio in dissolvenza, mai di colpo
+        poolLight(li, nb,
           nb.x + nb.drip.x * (nb.r + 1.0), 1.15,
-          nb.z + nb.drip.z * (nb.r + 1.0));
-        li.intensity = (1.3 + radPulse * 0.45) * radDay;
+          nb.z + nb.drip.z * (nb.r + 1.0), base, dt);
       });
       // pozze radioattive sparse: luce verde contenuta per
       // le due piu vicine, alone con la stessa pulsazione
@@ -9596,17 +9708,18 @@ function init() {
       });
       puddleLightsPool.forEach(function (li, liIdx) {
         var np = nearRad[liIdx];
+        var base = (0.75 + radPulse * 0.3) * radDay;
         if (!np || Math.hypot(np.x - sx, np.z - sz) > 30) {
-          li.intensity = 0;
+          poolLight(li, null, sx, 0.55, sz, base, dt);
           return;
         }
-        li.position.set(np.x, 0.55, np.z);
-        li.intensity = (0.75 + radPulse * 0.3) * radDay;
+        poolLight(li, np, np.x, 0.55, np.z, base, dt);
       });
       waterPool.forEach(function (w) {
         if (w.active)
           w.glow.material.opacity = w.radioactive
-            ? (0.045 + radPulse * 0.018) * radDay : 0;
+            ? (0.045 + radPulse * 0.018) * radDay *
+              fogAtten(Math.hypot(w.x - sx, w.z - sz)) : 0;
       });
       // tutta la striscia di fluido brilla su ogni barile
       // (materiale condiviso), con la stessa pulsazione lenta
@@ -9616,21 +9729,28 @@ function init() {
         // pulsazione appena percettibile col liquido a terra
         m.emissiveIntensity = 1.0 * fluidPulse;
       });
-      barrelGlow.material.opacity = (0.038 + radPulse * 0.014) * radDay;
+      var startFogK = fogAtten(Math.hypot(BARREL.x - sx, BARREL.z - sz));
+      barrelGlow.material.opacity =
+        (0.038 + radPulse * 0.014) * radDay * startFogK;
       if (typeof barrelFog !== "undefined" && barrelFog) {
-        barrelFog.material.opacity = (0.010 + radPulse * 0.005) * radDay;
+        barrelFog.material.opacity =
+          (0.010 + radPulse * 0.005) * radDay * startFogK;
       }
       barrelPool.forEach(function (b) {
         if (b.active) {
-          // obiettivo: bagliore un filo piu presente, contenuto
+          // obiettivo: bagliore un filo piu presente, contenuto;
+          // attenuato dalla foschia come il resto del prato,
+          // cosi al riciclo non compare di colpo nel buio
           var boost = b.isObjective && gamePhase === "travel" ? 1.5 : 1;
+          var bfogK = fogAtten(Math.hypot(b.x - sx, b.z - sz));
           b.glow.material.opacity =
-            (0.038 + radPulse * 0.014) * radDay * boost;
+            (0.038 + radPulse * 0.014) * radDay * boost * bfogK;
           if (b.fog) b.fog.material.opacity =
-            (0.010 + radPulse * 0.005) * radDay * (boost > 1 ? 1.4 : 1);
+            (0.010 + radPulse * 0.005) * radDay *
+            (boost > 1 ? 1.4 : 1) * bfogK;
         }
       });
-      if (leakMat) leakMat.opacity = 0.05 * fluidPulse;
+      if (leakMat) leakMat.opacity = 0.05 * fluidPulse * startFogK;
       if (spillMat) spillMat.opacity = 0.18 * fluidPulse;
       if (streakMat) streakMat.opacity = 0.15 * fluidPulse;
       puddlePulseU.value = fluidPulse;
@@ -9893,6 +10013,7 @@ function init() {
         var fogK = iSmooth(0.5, 1, ik);
         scene.fog.near = 17 + (scene.fog.near - 17) * fogK;
         scene.fog.far = 72 + (scene.fog.far - 72) * fogK;
+        fogRangeU.value.set(scene.fog.near, scene.fog.far);
         // Campo stretto sul simbolo (in verticale un filo piu
         // largo, per farlo stare tutto nel quadro), campo
         // vero della prima persona alla fine.
