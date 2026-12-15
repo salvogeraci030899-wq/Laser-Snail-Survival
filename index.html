@@ -7,13 +7,15 @@
 
 <link rel="icon" type="image/png" sizes="192x192" href="assets/asset3.png" />
 <link rel="icon" type="image/png" sizes="64x64" href="assets/asset4.png" />
-<!-- Icona PWA cerchio ottone: data-URI inline (180x180 PNG vero,
-     ottimizzato a 256 colori) cosi iOS la trova sempre, anche se
-     su Pages il file icona finisce 404 o come testo base64;
-     sotto resta il PNG vero in assets/ come riserva. -->
+<!-- Icona PWA cerchio ottone: UNA sola apple-touch-icon che
+     punta al PNG vero 180x180 in assets/, URL pulito senza
+     query. iOS per l'icona Home ignora le data-URI (mostra
+     la lettera "L") e con piu link apple-touch-icon uguali
+     puo agganciare quello sbagliato: mai duplicati, mai
+     data-URI, mai precomposed. Il file deve arrivare sul
+     server come PNG binario vero: iOS lo scarica da solo,
+     fuori dalla pagina, nessun hook puo ricomporlo. -->
 <link rel="apple-touch-icon" sizes="180x180" href="assets/asset5.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="assets/asset6.png" />
-<link rel="apple-touch-icon-precomposed" sizes="180x180" href="assets/asset6.png" />
 <meta name="theme-color" content="#0b1026" />
 <link rel="manifest" href="assets/manifest.webmanifest" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -23,12 +25,13 @@
 <meta name="application-name" content="Laser Snail Survival" />
 <title>Laser Snail Survival</title>
 <script>
-/* Musica subito all'avvio, gia al menu. Playlist delle tre
-   tracce fornite da Salvatore, in sequenza e in loop, uguale
-   in tutte le versioni (space e Pages): chokehold e
-   Scumstorm di pipsqueak, poi Sudden Death (strumentale) di
-   Sightless in Shadow; finita l'ultima si riparte dalla
-   prima.
+/* Musica subito all'avvio, gia al menu. Playlist delle
+   cinque tracce fornite da Salvatore, in sequenza e in
+   loop, uguale in tutte le versioni (space e Pages):
+   chokehold e Scumstorm di pipsqueak, Sudden Death
+   (strumentale) di Sightless in Shadow, poi le due metal
+   strumentali Deadly Monaghan di Dillon Knighton e Bitten
+   di Sven Karlsson; finita l'ultima si riparte dalla prima.
    MAI un elemento audio per la musica: iOS lo registra
    come riproduzione di sistema (Now Playing) e attiva il
    mini player nella Dynamic Island / schermata di blocco.
@@ -44,13 +47,21 @@
    resta una sola traccia decodificata alla volta (i byte
    compressi delle tre sono ~9,5 MB); la prossima si
    decodifica a fine traccia, con i byte gia pronti.
-   L'AudioContext nasce subito e la prima traccia parte
-   appena decodificata: se iOS lo tiene sospeso finche non
-   c'e un tocco vero, currentTime resta fermo e al primo
-   tocco ovunque nel menu il resume la fa suonare
-   dall'inizio a volume pieno. I listener del tocco restano
-   sempre armati: se il sistema interrompe l'audio, il
-   tocco successivo (o il ritorno nell'app) lo riavvia.
+   Browser contro PWA: in PWA iOS lascia partire l'audio
+   da solo, nella scheda Safari no: il contesto nasce
+   sospeso e un resume() nudo non basta a sbloccarlo, e una
+   sorgente avviata mentre il contesto e sospeso puo non
+   suonare mai (musica muta nel browser, ok in PWA). Per
+   questo: se il contesto non gira, la traccia decodificata
+   resta in attesa (pending) senza avviare la sorgente; al
+   primo tocco vero si fa lo sblocco iOS completo in sincrono
+   dentro il gesto (buffer silenzioso da 1 campione +
+   resume) e solo allora la sorgente parte, dall'inizio a
+   volume pieno. Se invece il contesto parte da solo (PWA),
+   lo statechange fa partire la traccia in attesa. I
+   listener del tocco restano sempre armati: se il sistema
+   interrompe l'audio, il tocco successivo (o il ritorno
+   nell'app) lo riavvia, ricreando la sorgente.
    Il contesto e condiviso con gli effetti del gioco
    (window.__lsAudioCtx). Stato in window.__lsAutoplay. */
 (function () {
@@ -66,19 +77,22 @@
     var TRACKS = [
       "assets/musica-1.mp3",
       "assets/musica-2.mp3",
-      "assets/musica-3.mp3"
+      "assets/musica-3.mp3",
+      "assets/musica-4.mp3",
+      "assets/musica-5.mp3"
     ];
     // Misure esatte (come nel precaricamento): byte diversi
     // = file sbagliato, mai accettato in silenzio.
-    var SIZES = [3126529, 2905728, 3525922];
-    var CACHE_NAME = "laser-snail-v20261215g";
+    var SIZES = [3126529, 2905728, 3525922, 4530065, 3813881];
+    var CACHE_NAME = "laser-snail-v20261215i";
     var trackIdx = 0, trackErrors = 0;
     var ctx = null, gain = null, source = null;
     var buffer = null, bufferIdx = -1;
     var playing = false, starting = false, userPaused = false;
+    var pending = false; // decodificata, aspetta lo sblocco
     var startedAt = 0, offset = 0, gen = 0;
-    var bytes = [null, null, null];
-    var loading = [null, null, null];
+    var bytes = TRACKS.map(function () { return null; });
+    var loading = TRACKS.map(function () { return null; });
     window.__lsMusicTracks = TRACKS;
     window.__lsMusicIndex = 0;
     var probe = window.__lsAutoplay =
@@ -120,7 +134,10 @@
       if (ctx.addEventListener)
         ctx.addEventListener("statechange", function () {
           note("ctx-" + ctx.state);
-          if (ctx.state === "running") clearMediaSession();
+          if (ctx.state === "running") {
+            clearMediaSession();
+            startPending();
+          }
         });
       return ctx;
     }
@@ -128,9 +145,34 @@
       if (!ctx || ctx.state === "running") return;
       try {
         var p = ctx.resume();
-        if (p && p.then) p.then(function () { note("resume"); },
-          function () { note("resume-rejected"); });
+        if (p && p.then) p.then(function () {
+            note("resume");
+            startPending();
+          }, function () { note("resume-rejected"); });
       } catch (e) { note("resume-error"); }
+    }
+    // Sblocco iOS: dentro il gesto vero, oltre al resume si
+    // fa suonare un buffer silenzioso da 1 campione, cosi
+    // Safari attiva davvero l'uscita audio. Senza, nella
+    // scheda browser il contesto puo restare muto anche se
+    // risulta "running" (in PWA non serve, ma non guasta).
+    function unlockCtx() {
+      if (!ctx) return;
+      try {
+        var b = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = b;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (e) { /* il resume resta la via principale */ }
+      resumeCtx();
+    }
+    function startPending() {
+      if (!pending || userPaused || !buffer ||
+          bufferIdx !== trackIdx) return;
+      if (!ctx || ctx.state !== "running") return;
+      playBuffer(trackIdx, buffer, offset, "pending-start",
+        true);
     }
     // --- Caricamento byte tracce via fetch (vedi sopra) ---
     function checkBytes(idx, buf) {
@@ -194,7 +236,25 @@
       }
       playing = false;
     }
-    function playBuffer(idx, decoded, atOffset, name) {
+    function playBuffer(idx, decoded, atOffset, name, force) {
+      // Contesto sospeso (scheda Safari prima del primo
+      // tocco): NON avviare la sorgente, resterebbe muta.
+      // La traccia resta in attesa e parte allo sblocco
+      // (tocco vero o statechange in PWA). force = siamo
+      // dentro il gesto di sblocco, si parte subito.
+      if (!force && ctx && ctx.state !== "running") {
+        buffer = decoded;
+        bufferIdx = idx;
+        offset = atOffset || 0;
+        if (offset >= decoded.duration) offset = 0;
+        pending = true;
+        playing = false;
+        starting = false;
+        note("pending");
+        resumeCtx();
+        return;
+      }
+      pending = false;
       stopSource();
       buffer = decoded;
       bufferIdx = idx;
@@ -263,22 +323,33 @@
       ensureCtx();
       if (!ctx) return;
       clearMediaSession();
-      resumeCtx();
+      // Gesto vero: sblocco completo in sincrono. Chiamata
+      // del gioco senza gesto: solo resume (in PWA basta).
+      if (e && e.isTrusted) unlockCtx(); else resumeCtx();
       var name = e && e.isTrusted ? "gesture" : "kick";
       // Pausa voluta dal gioco: un tocco generico sblocca
       // l'audio (effetti) ma NON fa ripartire la musica;
       // la ripresa passa solo da __lsMusicKick (startMusic).
       if (e && userPaused) { note("gesture-paused"); return; }
-      if (playing || starting) { note(name); return; }
+      if (starting) { note(name); return; }
+      if (playing && ctx.state === "running") {
+        note(name); return;
+      }
+      // In attesa di sblocco, oppure sorgente avviata ma
+      // contesto fermo (muta): (ri)parte ora, dentro il
+      // gesto, ricreando la sorgente dalla posizione giusta.
       if (buffer && bufferIdx === trackIdx) {
         userPaused = false;
-        playBuffer(trackIdx, buffer, offset, name);
+        var at = playing
+          ? Math.max(0, ctx.currentTime - startedAt) : offset;
+        playBuffer(trackIdx, buffer, at, name, true);
       } else {
         startTrack(trackIdx, offset, name);
       }
     }
     function pause() {
       userPaused = true;
+      pending = false;
       gen++; // invalida caricamenti in corso e onended
       if (playing && ctx)
         offset = Math.max(0, ctx.currentTime - startedAt);
@@ -354,36 +425,38 @@
     ["assets/musica-1.mp3", 3126529],
     ["assets/musica-2.mp3", 2905728],
     ["assets/musica-3.mp3", 3525922],
-    ["assets/asset7.glb", 814544],
-    ["assets/asset8.glb", 781012],
-    ["assets/asset9.glb", 798152],
-    ["assets/asset10.glb", 624496],
-    ["assets/asset11.glb", 565072],
-    ["assets/asset12.glb", 56264],
-    ["assets/asset13.jpg", 347276],
-    ["assets/asset14.jpg", 416866],
-    ["assets/asset15.jpg", 365090],
-    ["assets/asset16.jpg", 341762],
-    ["assets/asset17.jpg", 113461],
-    ["assets/asset18.jpg", 19443],
-    ["assets/asset19.jpg", 53660],
-    ["assets/asset20.jpg", 24751],
-    ["assets/asset21.jpg", 41981],
-    ["assets/asset22.webp", 51146],
-    ["assets/asset23.webp", 94804],
-    ["assets/asset24.webp", 59014],
-    ["assets/asset25.webp", 91826],
-    ["assets/asset26.webp", 54526],
-    ["assets/asset27.webp", 39776],
-    ["assets/asset28.webp", 193954],
-    ["assets/asset29.webp", 103546],
-    ["assets/asset30.webp", 110848],
-    ["assets/asset31.webp", 117000],
-    ["assets/asset32.webp", 36474],
-    ["assets/asset33.webp", 79594],
-    ["assets/asset34.webp", 76608],
+    ["assets/musica-4.mp3", 4530065],
+    ["assets/musica-5.mp3", 3813881],
+    ["assets/asset6.glb", 814544],
+    ["assets/asset7.glb", 781012],
+    ["assets/asset8.glb", 798152],
+    ["assets/asset9.glb", 624496],
+    ["assets/asset10.glb", 565072],
+    ["assets/asset11.glb", 56264],
+    ["assets/asset12.jpg", 347276],
+    ["assets/asset13.jpg", 416866],
+    ["assets/asset14.jpg", 365090],
+    ["assets/asset15.jpg", 341762],
+    ["assets/asset16.jpg", 113461],
+    ["assets/asset17.jpg", 19443],
+    ["assets/asset18.jpg", 53660],
+    ["assets/asset19.jpg", 24751],
+    ["assets/asset20.jpg", 41981],
+    ["assets/asset21.webp", 51146],
+    ["assets/asset22.webp", 94804],
+    ["assets/asset23.webp", 59014],
+    ["assets/asset24.webp", 91826],
+    ["assets/asset25.webp", 54526],
+    ["assets/asset26.webp", 39776],
+    ["assets/asset27.webp", 193954],
+    ["assets/asset28.webp", 103546],
+    ["assets/asset29.webp", 110848],
+    ["assets/asset30.webp", 117000],
+    ["assets/asset31.webp", 36474],
+    ["assets/asset32.webp", 79594],
+    ["assets/asset33.webp", 76608],
     ["assets/asset4.png", 9705],
-    ["assets/asset6.png", 52305],
+    ["assets/asset5.png", 52305],
     ["assets/asset3.png", 59235],
     ["assets/asset2.png", 332704],
     ["assets/manifest.webmanifest", 609]
@@ -393,7 +466,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261215g";
+  var CACHE_NAME = "laser-snail-v20261215i";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -1526,14 +1599,14 @@
 <canvas id="minimap" width="768" height="768" aria-label="Minimappa: barile obiettivo, cure, scarafaggio e formiche intorno a te. Tieni premuta per ingrandire"></canvas>
 <div id="stats"><span id="wave">Ondata 1</span> &middot; <span id="kills">Formiche 0</span></div>
 <div id="enemyEdges" aria-hidden="true"></div>
-<div id="objectiveMarker" aria-hidden="true"><img src="assets/asset29.webp" alt="" draggable="false"></div>
-<div id="roachMarker" aria-hidden="true"><img src="assets/asset30.webp" alt="" draggable="false"></div>
-<div id="healMarker" aria-hidden="true"><img src="assets/asset34.webp" alt="" draggable="false"></div>
+<div id="objectiveMarker" aria-hidden="true"><img src="assets/asset28.webp" alt="" draggable="false"></div>
+<div id="roachMarker" aria-hidden="true"><img src="assets/asset29.webp" alt="" draggable="false"></div>
+<div id="healMarker" aria-hidden="true"><img src="assets/asset33.webp" alt="" draggable="false"></div>
 <div id="toast" aria-live="polite"></div>
-<div id="healPopup" aria-hidden="true"><img src="assets/asset27.webp" alt="" draggable="false"><span class="healNum" id="healNum">+30</span></div>
+<div id="healPopup" aria-hidden="true"><img src="assets/asset26.webp" alt="" draggable="false"><span class="healNum" id="healNum">+30</span></div>
 <div id="hud" class="hp-ok" aria-label="Vita. Tocca per pausa e impostazioni">
-  <img class="medalImg" src="assets/asset23.webp" alt="" draggable="false">
-  <img class="medalImg medalWounded" src="assets/asset24.webp" alt="" draggable="false">
+  <img class="medalImg" src="assets/asset22.webp" alt="" draggable="false">
+  <img class="medalImg medalWounded" src="assets/asset23.webp" alt="" draggable="false">
   <svg class="ringOverlay" viewBox="0 0 512 517" aria-hidden="true">
     <defs>
       <radialGradient id="hpGrad" gradientUnits="userSpaceOnUse"
@@ -1603,8 +1676,8 @@
   <div class="hpPlate" id="hpnum">100</div>
 </div>
 <div id="roachHud" class="hp-ok" aria-label="Vita dello scarafaggio. Tocca per pausa e impostazioni" aria-hidden="true">
-  <img class="medalImg" src="assets/asset25.webp" alt="" draggable="false">
-  <img class="medalImg medalWounded" src="assets/asset26.webp" alt="" draggable="false">
+  <img class="medalImg" src="assets/asset24.webp" alt="" draggable="false">
+  <img class="medalImg medalWounded" src="assets/asset25.webp" alt="" draggable="false">
   <svg class="ringOverlay" viewBox="0 0 512 517" aria-hidden="true">
     <defs>
       <radialGradient id="roachGrad" gradientUnits="userSpaceOnUse"
@@ -1680,7 +1753,7 @@
 <div id="menu" class="show" role="dialog" aria-label="Menu di avvio">
   <div class="menu-inner">
     <div class="menu-medal" aria-hidden="true">
-      <img class="medalImg" src="assets/asset22.webp" alt="" draggable="false">
+      <img class="medalImg" src="assets/asset21.webp" alt="" draggable="false">
       <span class="spark spark1"></span>
       <span class="spark spark2"></span>
     </div>
@@ -1699,7 +1772,7 @@
 <div id="loading"><div class="load-pill">Carico il prato… <span id="pct"></span><div class="load-credit">Texture terreno Poly Haven · CC0</div></div></div>
 <div id="err"></div>
 <div id="over"><div class="card">
-  <div class="over-medal" aria-hidden="true"><img class="medalImg" src="assets/asset24.webp" alt="" draggable="false"></div>
+  <div class="over-medal" aria-hidden="true"><img class="medalImg" src="assets/asset23.webp" alt="" draggable="false"></div>
   <h1>Le formiche hanno vinto</h1>
   <div id="overNewRecord">NUOVO RECORD!</div>
   <p id="overstats"></p>
@@ -2208,7 +2281,7 @@ function init() {
 
   var GROUND_TILE = 11.0;
   var ground = null;
-  new THREE.TextureLoader(manager).load("assets/asset13.jpg", function (tex) {
+  new THREE.TextureLoader(manager).load("assets/asset12.jpg", function (tex) {
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
@@ -2228,8 +2301,8 @@ function init() {
     }
     var groundMat = new THREE.MeshStandardMaterial({
       map: tex,
-      normalMap: groundAux("assets/asset14.jpg"),
-      roughnessMap: groundAux("assets/asset15.jpg"),
+      normalMap: groundAux("assets/asset13.jpg"),
+      roughnessMap: groundAux("assets/asset14.jpg"),
       color: 0x39463c, roughness: 1.0, metalness: 0, envMapIntensity: 0.28
     });
     groundMat.normalScale.set(0.42, 0.42);
@@ -2393,7 +2466,7 @@ function init() {
   var loader = new THREE.GLTFLoader(manager);
   if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
 
-  loader.load("assets/asset11.glb", function (gltf) {
+  loader.load("assets/asset10.glb", function (gltf) {
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(function (o) {
       if (!o.isMesh) return;
@@ -2655,7 +2728,7 @@ function init() {
     return m;
   }
 
-  loader.load("assets/asset7.glb", function (gltf) {
+  loader.load("assets/asset6.glb", function (gltf) {
     var model = gltf.scene;
     model.traverse(function (o) {
       if (o.isMesh) {
@@ -2869,7 +2942,7 @@ function init() {
   // quelle radioattive e azzurro scuro per quelle d'acqua.
   var pudShapeU = { value: neutralTex(200, 200, 200) };
   new THREE.TextureLoader().load(
-    "assets/asset15.jpg", function (tex) {
+    "assets/asset14.jpg", function (tex) {
       tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
       pudShapeU.value = tex;
     });
@@ -2877,9 +2950,9 @@ function init() {
   var pudDetailRU = { value: neutralTex(90, 90, 90) };
   (function () {
     var tl = new THREE.TextureLoader();
-    [["assets/asset19.jpg", pudDetailU],
-     ["assets/asset20.jpg", pudDetailNU],
-     ["assets/asset21.jpg", pudDetailRU]
+    [["assets/asset18.jpg", pudDetailU],
+     ["assets/asset19.jpg", pudDetailNU],
+     ["assets/asset20.jpg", pudDetailRU]
     ].forEach(function (pair) {
       tl.load(pair[0], function (tex) {
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -3729,7 +3802,7 @@ function init() {
   // A terra, sotto il punto dove quella goccia arriva, sta la
   // macchia/pozzanghera realistica (shader liquido qui sopra).
   var barrelMats = []; // materiale condiviso da partenza e cloni sparsi
-  loader.load("assets/asset10.glb", function (gltf) {
+  loader.load("assets/asset9.glb", function (gltf) {
     var model = gltf.scene;
     model.traverse(function (o) {
       if (!o.isMesh) return;
@@ -3847,7 +3920,7 @@ function init() {
     medalCam.lookAt(0, 0, 0);
     var medalLoader = new THREE.GLTFLoader();
     if (window.MeshoptDecoder) medalLoader.setMeshoptDecoder(window.MeshoptDecoder);
-    medalLoader.load("assets/asset7.glb", function (gltf) {
+    medalLoader.load("assets/asset6.glb", function (gltf) {
       var model = gltf.scene;
       model.traverse(function (o) {
         if (o.isMesh) {
@@ -3970,7 +4043,7 @@ function init() {
     scene.add(m);
     return m;
   })();
-  loader.load("assets/asset8.glb", function (gltf) {
+  loader.load("assets/asset7.glb", function (gltf) {
     antTemplate = gltf.scene;
     antTemplate.traverse(function (o) {
       if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; }
@@ -4658,7 +4731,7 @@ function init() {
   }
   laserRays[0] = makeLaserRay();
   laserRays[1] = makeLaserRay();
-  loader.load("assets/asset12.glb", function (gltf) {
+  loader.load("assets/asset11.glb", function (gltf) {
     var src = null;
     gltf.scene.traverse(function (o) { if (o.isMesh && !src) src = o; });
     if (!src) return;
@@ -5073,7 +5146,7 @@ function init() {
     return g;
   }
   var heartTex = new THREE.TextureLoader().load(
-    "assets/asset34.webp");
+    "assets/asset33.webp");
   heartTex.colorSpace = THREE.SRGBColorSpace;
   heartTex.anisotropy = 4;
   function makePickupModel(type) {
@@ -7101,6 +7174,17 @@ function init() {
       audioCtx = window.__lsAudioCtx;
     if (audioCtx) {
       if (audioCtx.state !== "running") {
+        // Sblocco iOS completo (come la musica): buffer
+        // silenzioso + resume, in sincrono dentro il gesto.
+        // Nella scheda Safari il solo resume puo lasciare
+        // l'audio muto; in PWA non serve ma non guasta.
+        try {
+          var ub = audioCtx.createBuffer(1, 1, 22050);
+          var us = audioCtx.createBufferSource();
+          us.buffer = ub;
+          us.connect(audioCtx.destination);
+          us.start(0);
+        } catch (e) { /* resta il resume qui sotto */ }
         try {
           var rp = audioCtx.resume();
           if (rp && rp.catch) rp.catch(function () { /* tocco */ });
@@ -7113,8 +7197,9 @@ function init() {
       window.__lsAudioCtx = audioCtx;
     } catch (e) { audioCtx = null; }
   }
-  // Musica in playlist: le tre tracce fornite da Salvatore
-  // (chokehold, Scumstorm, Sudden Death strumentale) in
+  // Musica in playlist: le cinque tracce fornite da
+  // Salvatore (chokehold, Scumstorm, Sudden Death
+  // strumentale, Deadly Monaghan, Bitten) in
   // sequenza e in loop, uguali in tutte le versioni (space e
   // Pages). Il motore e nello script in <head> e suona in
   // WebAudio (AudioBufferSourceNode), MAI in un elemento
@@ -7284,7 +7369,7 @@ function init() {
     if (roachLoadErr) { if (onErr) onErr(roachLoadErr); return; }
     roachWaiters.push({ onOk: onOk, onErr: onErr });
     if (roachWaiters.length > 1) return; // caricamento gia in corso
-    loader.load("assets/asset9.glb", function (gltf) {
+    loader.load("assets/asset8.glb", function (gltf) {
       roachTemplate = gltf.scene;
       roachClips = gltf.animations || [];
       var waiters = roachWaiters; roachWaiters = [];
@@ -8369,7 +8454,7 @@ function init() {
       var d = document.createElement("div");
       d.className = "enemyAnt";
       var im = document.createElement("img");
-      im.src = "assets/asset32.webp";
+      im.src = "assets/asset31.webp";
       im.alt = ""; im.draggable = false;
       d.appendChild(im);
       box.appendChild(d);
