@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it">
-<head><script>(function(){var CHUNKS={"assets/musica-1.mp3": 4, "assets/musica-2.mp3": 3, "assets/musica-3.mp3": 3, "assets/musica-4.mp3": 3, "assets/musica-5.mp3": 3, "assets/asset6.js": 3, "assets/asset8.glb": 3, "assets/asset9.glb": 3, "assets/asset10.glb": 3, "assets/asset11.glb": 2, "assets/asset12.glb": 2, "assets/asset17.jpg": 2, "assets/asset18.jpg": 2, "assets/asset19.jpg": 2, "assets/asset20.jpg": 2, "assets/asset88.js": 2};var f=window.fetch.bind(window);window.fetch=function(u,o){var s=String(u&&u.url||u);var m=s.match(/assets\/(asset\d+\.(?:glb|jpg|png|webp|js)|musica(?:-\d+)?\.mp3)$/);if(m){var base='assets/'+m[1];var cnt=CHUNKS[base]||1;var ps=[];for(var ci=1;ci<=cnt;ci++)ps.push(f(base+'.b64'+(cnt>1?'.'+ci:'')+'?v='+Date.now()).then(function(r){return r.text()}));return Promise.all(ps).then(function(ts){return ts.join('')}).then(function(t){var bin=atob(t.trim());var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Response(a.buffer,{status:200,headers:{'Content-Type':'model/gltf-binary'}})})}return f(u,o)};var OA=window.Audio;window.Audio=function(src){var a=new OA();if(src&&/musica(?:-\d+)?\.mp3$/.test(src)){window.fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}))}).catch(function(){})}else if(src){a.src=src}return a};window.Audio.prototype=OA.prototype})();</script><script>(function(){var cache={};function fix(el){var src=el.getAttribute&&el.getAttribute('src');if(src&&/^assets\/asset\d+\.(jpg|png|webp)$/.test(src)){if(cache[src]){cache[src].then(function(u){if(el.src!==u)el.src=u});return}cache[src]=fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){return URL.createObjectURL(new Blob([new Uint8Array(buf)]))});cache[src].then(function(u){el.src=u}).catch(function(){delete cache[src]})}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==='IMG')fix(n);n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)});if(m.type==='attributes'&&m.target.tagName==='IMG')fix(m.target)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});var os=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:function(){return os.get.call(this)},set:function(v){os.set.call(this,v);if(typeof v==='string'&&/^assets\/asset\d+\.(jpg|png|webp)(\?.*)?$/.test(v))fix(this)}})})();</script>
+<head><script>(function(){var CHUNKS={"assets/asset15.glb": 2, "assets/asset16.jpg": 2, "assets/musica-1.mp3": 4, "assets/musica-2.mp3": 3, "assets/musica-3.mp3": 3, "assets/musica-4.mp3": 3, "assets/musica-5.mp3": 3, "assets/asset6.js": 3, "assets/asset8.glb": 3, "assets/asset9.glb": 3, "assets/asset10.glb": 4, "assets/asset11.glb": 3, "assets/asset12.glb": 2, "assets/asset13.glb": 2, "assets/asset17.jpg": 2, "assets/asset18.jpg": 2, "assets/asset19.jpg": 2, "assets/asset116.js": 2};var f=window.fetch.bind(window);window.fetch=function(u,o){var s=String(u&&u.url||u);var m=s.match(/assets\/(asset\d+\.(?:glb|jpg|png|webp|js)|musica(?:-\d+)?\.mp3)$/);if(m){var base='assets/'+m[1];var cnt=CHUNKS[base]||1;var ps=[];for(var ci=1;ci<=cnt;ci++)ps.push(f(base+'.b64'+(cnt>1?'.'+ci:'')+'?v='+Date.now()).then(function(r){return r.text()}));return Promise.all(ps).then(function(ts){return ts.join('')}).then(function(t){var bin=atob(t.trim());var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Response(a.buffer,{status:200,headers:{'Content-Type':'model/gltf-binary'}})})}return f(u,o)};var OA=window.Audio;window.Audio=function(src){var a=new OA();if(src&&/musica(?:-\d+)?\.mp3$/.test(src)){window.fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}))}).catch(function(){})}else if(src){a.src=src}return a};window.Audio.prototype=OA.prototype})();</script><script>(function(){var cache={};function fix(el){var src=el.getAttribute&&el.getAttribute('src');if(src&&/^assets\/asset\d+\.(jpg|png|webp)$/.test(src)){if(cache[src]){cache[src].then(function(u){if(el.src!==u)el.src=u});return}cache[src]=fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){return URL.createObjectURL(new Blob([new Uint8Array(buf)]))});cache[src].then(function(u){el.src=u}).catch(function(){delete cache[src]})}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==='IMG')fix(n);n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)});if(m.type==='attributes'&&m.target.tagName==='IMG')fix(m.target)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});var os=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:function(){return os.get.call(this)},set:function(v){os.set.call(this,v);if(typeof v==='string'&&/^assets\/asset\d+\.(jpg|png|webp)(\?.*)?$/.test(v))fix(this)}})})();</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
@@ -95,7 +95,7 @@
     // Misure esatte (come nel precaricamento): byte diversi
     // = file sbagliato, mai accettato in silenzio.
     var SIZES = [1090989, 838701, 758847, 816883, 680493];
-    var CACHE_NAME = "laser-snail-v20261216p";
+    var CACHE_NAME = "laser-snail-v20261216x";
     var trackIdx = 0, trackErrors = 0;
     var el = null;        // elemento audio della musica
     var elIdx = -1;       // traccia caricata nell'elemento
@@ -551,90 +551,113 @@
     ["assets/musica-5.mp3", 680493],
     ["assets/asset8.glb", 814544],
     ["assets/asset9.glb", 781012],
-    ["assets/asset10.glb", 798152],
-    ["assets/asset11.glb", 624496],
-    ["assets/asset12.glb", 565072],
-    ["assets/asset13.glb", 56264],
-    ["assets/asset14.glb", 93112],
-    ["assets/asset15.jpg", 139718],
-    ["assets/asset16.png", 97693],
-    ["assets/asset17.jpg", 347276],
-    ["assets/asset18.jpg", 416866],
-    ["assets/asset19.jpg", 365090],
-    ["assets/asset20.jpg", 341762],
-    ["assets/asset21.jpg", 113461],
-    ["assets/asset22.jpg", 19443],
-    ["assets/asset23.jpg", 53660],
-    ["assets/asset24.jpg", 24751],
-    ["assets/asset25.jpg", 41981],
-    ["assets/asset26.webp", 51146],
-    ["assets/asset27.webp", 99400],
-    ["assets/asset28.webp", 59014],
-    ["assets/asset29.webp", 96334],
-    ["assets/asset30.webp", 3834],
-    ["assets/asset31.webp", 54526],
-    ["assets/asset32.webp", 32516],
-    ["assets/asset33.webp", 193954],
-    ["assets/asset34.webp", 103546],
-    ["assets/asset35.webp", 110848],
-    ["assets/asset36.webp", 117000],
-    ["assets/asset37.webp", 36474],
+    ["assets/asset10.glb", 1264720],
+    ["assets/asset11.glb", 798152],
+    ["assets/asset12.glb", 624496],
+    ["assets/asset13.glb", 565072],
+    ["assets/asset14.glb", 56264],
+    ["assets/asset15.glb", 385844],
+    ["assets/asset16.jpg", 347276],
+    ["assets/asset17.jpg", 416866],
+    ["assets/asset18.jpg", 365090],
+    ["assets/asset19.jpg", 341762],
+    ["assets/asset20.jpg", 113461],
+    ["assets/asset21.jpg", 19443],
+    ["assets/asset22.jpg", 53660],
+    ["assets/asset23.jpg", 24751],
+    ["assets/asset24.jpg", 41981],
+    ["assets/asset25.webp", 232536],
+    ["assets/asset26.webp", 236666],
+    ["assets/asset27.webp", 225130],
+    ["assets/asset28.webp", 228560],
+    ["assets/asset29.webp", 6446],
+    ["assets/asset30.webp", 2950],
+    ["assets/asset31.webp", 180710],
+    ["assets/asset32.webp", 103546],
+    ["assets/asset33.webp", 110848],
+    ["assets/asset34.webp", 117000],
+    ["assets/asset35.webp", 36474],
+    ["assets/asset36.webp", 60380],
+    ["assets/asset37.webp", 25340],
     ["assets/asset38.webp", 79594],
-    ["assets/asset39.webp", 76608],
+    ["assets/asset39.webp", 114234],
     ["assets/asset4.png", 9705],
     ["assets/asset5.png", 52305],
     ["assets/asset3.png", 59235],
     ["assets/asset2.png", 332704],
     ["assets/manifest.webmanifest", 609],
-    ["assets/asset40.webp", 24252],
-    ["assets/asset41.webp", 29274],
-    ["assets/asset42.webp", 18152],
-    ["assets/asset43.webp", 8852],
-    ["assets/asset44.webp", 10702],
-    ["assets/asset45.webp", 7840],
-    ["assets/asset46.webp", 9138],
-    ["assets/asset47.webp", 7758],
-    ["assets/asset48.webp", 3310],
-    ["assets/asset49.webp", 174148],
-    ["assets/asset50.webp", 184964],
-    ["assets/asset51.webp", 24048],
-    ["assets/asset52.webp", 20274],
-    ["assets/asset53.webp", 9222],
-    ["assets/asset54.webp", 19730],
-    ["assets/asset55.webp", 20632],
-    ["assets/asset56.webp", 13956],
-    ["assets/asset57.webp", 18840],
-    ["assets/asset58.webp", 21930],
-    ["assets/asset59.webp", 14458],
-    ["assets/asset60.webp", 21620],
-    ["assets/asset61.webp", 21394],
-    ["assets/asset62.webp", 15724],
-    ["assets/asset63.webp", 87018],
-    ["assets/asset64.webp", 45174],
-    ["assets/asset65.webp", 23006],
-    ["assets/asset66.webp", 26824],
-    ["assets/asset67.webp", 22090],
-    ["assets/asset68.webp", 18320],
-    ["assets/asset69.webp", 14670],
-    ["assets/asset70.webp", 14826],
-    ["assets/asset71.webp", 14922],
-    ["assets/asset72.webp", 15078],
-    ["assets/asset73.webp", 34536],
-    ["assets/asset74.webp", 8176],
-    ["assets/asset75.webp", 7546],
-    ["assets/asset76.webp", 8272],
-    ["assets/asset77.webp", 9736],
-    ["assets/asset78.webp", 3846],
-    ["assets/asset79.webp", 20856],
-    ["assets/asset80.webp", 20548],
-    ["assets/asset81.webp", 19808]
+    ["assets/asset40.webp", 32352],
+    ["assets/asset41.webp", 23122],
+    ["assets/asset42.webp", 11492],
+    ["assets/asset43.webp", 13172],
+    ["assets/asset44.webp", 10128],
+    ["assets/asset45.webp", 11698],
+    ["assets/asset46.webp", 10534],
+    ["assets/asset47.webp", 209896],
+    ["assets/asset48.webp", 177086],
+    ["assets/asset49.webp", 8110],
+    ["assets/asset50.webp", 4462],
+    ["assets/asset51.webp", 7992],
+    ["assets/asset52.webp", 8450],
+    ["assets/asset53.webp", 5998],
+    ["assets/asset54.webp", 7982],
+    ["assets/asset55.webp", 8538],
+    ["assets/asset56.webp", 6238],
+    ["assets/asset57.webp", 8586],
+    ["assets/asset58.webp", 8446],
+    ["assets/asset59.webp", 6246],
+    ["assets/asset60.webp", 128262],
+    ["assets/asset61.webp", 70846],
+    ["assets/asset62.webp", 66990],
+    ["assets/asset63.webp", 29166],
+    ["assets/asset64.webp", 8304],
+    ["assets/asset65.webp", 8662],
+    ["assets/asset66.webp", 9054],
+    ["assets/asset67.webp", 8692],
+    ["assets/asset68.webp", 7798],
+    ["assets/asset69.webp", 9470],
+    ["assets/asset70.webp", 4500],
+    ["assets/asset71.webp", 11264],
+    ["assets/asset72.webp", 9222],
+    ["assets/asset73.webp", 8924],
+    ["assets/asset74.webp", 7452],
+    ["assets/asset75.webp", 6130],
+    ["assets/asset76.webp", 8042],
+    ["assets/asset77.webp", 3342],
+    ["assets/asset78.webp", 7062],
+    ["assets/asset79.webp", 8678],
+    ["assets/asset80.webp", 5248],
+    ["assets/asset81.webp", 10150],
+    ["assets/asset82.webp", 8670],
+    ["assets/asset83.webp", 9064],
+    ["assets/asset84.webp", 8594],
+    ["assets/asset85.webp", 8174],
+    ["assets/asset86.webp", 3956],
+    ["assets/asset87.webp", 24748],
+    ["assets/asset88.webp", 22090],
+    ["assets/asset89.webp", 18320],
+    ["assets/asset90.webp", 64226],
+    ["assets/asset91.webp", 22056],
+    ["assets/asset92.webp", 21258],
+    ["assets/asset93.webp", 21110],
+    ["assets/asset94.webp", 21086],
+    ["assets/asset95.webp", 239554],
+    ["assets/asset96.webp", 10402],
+    ["assets/asset97.webp", 10502],
+    ["assets/asset98.webp", 12378],
+    ["assets/asset99.webp", 21592],
+    ["assets/asset100.webp", 20704],
+    ["assets/asset101.webp", 5352],
+    ["assets/asset102.webp", 37858],
+    ["assets/asset103.webp", 37814],
+    ["assets/asset104.webp", 41624]
   ];
   // Nome cache nuovo a ogni cambio di asset/numerazione: su
   // Pages gli asset sono rinumerati (asset12.jpg ecc.) e una
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261216p";
+  var CACHE_NAME = "laser-snail-v20261216x";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -651,6 +674,16 @@
   FILES.forEach(function (f) {
     state.sizes[f[0].split(/[?#]/)[0]] = f[1];
   });
+  // Segnale di quiete per le verifiche automatiche: 1 finche
+  // download e menu non sono pronti, 0 quando il menu e
+  // visibile e GIOCA attivo (mai prima: precaricamento
+  // obbligatorio approvato).
+  window.__hatchAuditSettle = function () {
+    var menu = document.getElementById("menu");
+    var ready = state.finished && menu &&
+      menu.classList.contains("show");
+    return ready ? 0 : 1;
+  };
   function mb(n) {
     return (n / 1048576).toFixed(1).replace(".", ",") + " MB";
   }
@@ -885,17 +918,6 @@
     right: calc(env(safe-area-inset-right, 0px) + 12px);
     width: 104px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.35));
   }
-  #hud svg { display: block; width: 100%; height: auto; position: relative; z-index: 0; }
-  #hud svg.badgeFront { position: absolute; inset: 0; z-index: 2; }
-  /* Testa del modello 3D che sporge fuori dall'anello (pop-out):
-     canvas piu grande del cerchio, sopra l'anello, ombra sulla
-     sagoma per la profondita. L'anello resta leggibile intorno. */
-  #face3d {
-    position: absolute; z-index: 1; left: -12%; top: -12.5%;
-    width: 124%; aspect-ratio: 1;
-    filter: drop-shadow(0 4px 8px rgba(0,0,0,.45));
-  }
-  #hpring { transition: stroke-dashoffset .3s ease, stroke .3s ease; }
   #hud.hp-low { animation: hudPulse .8s ease-in-out infinite alternate; }
   @keyframes hudPulse { from { transform: scale(1); } to { transform: scale(1.025); } }
   @media (prefers-reduced-motion: reduce) { #hud.hp-low { animation: none; } }
@@ -963,14 +985,26 @@
      e non e vicina ne davanti agli occhi (updateEdgeMarkers). */
   #healMarker {
     position: fixed; z-index: 5; pointer-events: none;
-    left: 50%; top: 50%; width: 34px; height: 31px;
+    left: 50%; top: 50%; width: 34px; height: 35px;
     opacity: 0; transition: opacity .25s ease;
     filter: drop-shadow(0 0 5px rgba(255,90,80,.5))
       drop-shadow(0 3px 8px rgba(0,0,0,.65));
   }
   #healMarker img { display: block; width: 100%; height: 100%; }
+  /* Indicatore vespa ai bordi: testa girata verso di lei;
+     compare anche davanti in alto, dove in prima persona
+     il cerchio sopra la lumaca resta fuori quadro. */
+  #waspMarker {
+    position: fixed; z-index: 5; pointer-events: none;
+    left: 50%; top: 50%; width: 38px; height: 34px;
+    opacity: 0; transition: opacity .2s ease;
+    filter: drop-shadow(0 0 5px rgba(255,190,40,.55))
+      drop-shadow(0 3px 8px rgba(0,0,0,.65));
+  }
+  #waspMarker img { display: block; width: 100%; height: 100%; }
   body.intro #objectiveMarker, body.intro #enemyEdges,
-  body.intro #roachMarker, body.intro #healMarker {
+  body.intro #roachMarker, body.intro #healMarker,
+  body.intro #waspMarker {
     opacity: 0 !important; }
   #enemyEdges {
     position: fixed; inset: 0; z-index: 5; pointer-events: none;
@@ -985,20 +1019,9 @@
   }
   .enemyAnt img { display: block; width: 100%; height: 100%; }
   @media (prefers-reduced-motion: reduce) {
-    #objectiveMarker, .enemyAnt, #roachMarker, #healMarker {
+    #objectiveMarker, .enemyAnt, #roachMarker, #healMarker,
+    #waspMarker {
       transition: none; } }
-  /* Ondata/formiche: piccolo in alto al centro, testo leggero */
-  #stats {
-    position: fixed; z-index: 6; pointer-events: none;
-    top: calc(env(safe-area-inset-top, 0px) + 16px);
-    left: 50%; transform: translateX(-50%);
-    color: rgba(240,244,238,.78);
-    font-size: 11px; font-weight: 500; letter-spacing: .14em;
-    text-transform: uppercase; white-space: nowrap;
-    text-shadow: 0 1px 8px rgba(0,0,0,.6);
-  }
-
-
   #banner {
     position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.9);
     z-index: 6; pointer-events: none; color: #fff; text-align: center;
@@ -1063,7 +1086,6 @@
      si trascina ovunque, nessun comando disegnato. */
   @media (orientation: portrait) {
     #hud { width: 96px; }
-    #stats { font-size: 10.5px; }
     #banner { font-size: 31px; top: 24%; width: 92vw; }
     #banner small { font-size: 13.5px; }
     #over .card { padding: 24px 22px; width: 86vw; }
@@ -1130,76 +1152,6 @@
   #roachHud.riding {
     display: block;
   }
-  #roachHud svg { display: block; width: 100%; height: auto; position: relative; z-index: 0; }
-  #roachHud svg.badgeFront { position: absolute; inset: 0; z-index: 2; }
-  #roach3d {
-    position: absolute; z-index: 1; left: -12%; top: -12.5%;
-    width: 124%; aspect-ratio: 1;
-    filter: drop-shadow(0 4px 8px rgba(0,0,0,.45));
-  }
-  #roachring { transition: stroke-dashoffset .3s ease, stroke .3s ease; }
-  /* Medaglioni cartoon: personaggi disegnati in SVG, tratto
-     pulito e animazioni fluide (antenne, occhi, respiro).
-     I canvas 3D restano nascosti e non renderizzano piu. */
-  #face3d, #roach3d { display: none !important; }
-  #hud svg.cartoon, #roachHud svg.cartoon { position: absolute; inset: 0; z-index: 1; width: 100%; height: auto;
-    filter: drop-shadow(0 3px 5px rgba(0,0,0,.4)); }
-  .cartoon .bob { animation: cBob 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 90%; }
-  @keyframes cBob { 0%,100% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-1.2px) scale(1.01,.99); } }
-  .cartoon .stalk-l { animation: cSwayL 3.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 80% 100%; }
-  .cartoon .stalk-r { animation: cSwayR 2.7s ease-in-out infinite; transform-box: fill-box; transform-origin: 20% 100%; }
-  @keyframes cSwayL { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3deg); } }
-  @keyframes cSwayR { 0%,100% { transform: rotate(3deg); } 50% { transform: rotate(-2.5deg); } }
-  .cartoon .eye { animation: cBlink 4.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
-  @keyframes cBlink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
-  .cartoon .ant-l { animation: cAntL 1.9s ease-in-out infinite; transform-box: fill-box; transform-origin: 90% 90%; }
-  .cartoon .ant-r { animation: cAntR 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 10% 90%; }
-  @keyframes cAntL { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
-  @keyframes cAntR { 0%,100% { transform: rotate(4deg); } 50% { transform: rotate(-3deg); } }
-  .cartoon .leg-a { animation: cLegA .9s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
-  .cartoon .leg-b { animation: cLegB .9s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
-  @keyframes cLegA { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
-  @keyframes cLegB { 0%,100% { transform: rotate(5deg); } 50% { transform: rotate(-4deg); } }
-  .cartoon .mouth-sad, .cartoon .mouth-hurt { opacity: 0; }
-  .hp-low .cartoon .mouth-smile { opacity: 0; }
-  .hp-low .cartoon .mouth-sad { opacity: 1; }
-  .hp-low .cartoon .stalk-l, .hp-low .cartoon .stalk-r,
-  .hp-low .cartoon .ant-l, .hp-low .cartoon .ant-r { animation-duration: 4.5s; }
-  .hp-low .cartoon .bob { animation-duration: 4s; }
-  .hurt .cartoon { animation: cShake .32s ease-in-out; }
-  .hurt .cartoon .mouth-smile, .hurt .cartoon .mouth-sad { opacity: 0; }
-  .hurt .cartoon .mouth-hurt { opacity: 1; }
-  @keyframes cShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-2.5px) rotate(-2deg); }
-    55% { transform: translateX(2.5px) rotate(2deg); } 80% { transform: translateX(-1px); } }
-  @media (prefers-reduced-motion: reduce) {
-    .cartoon .bob, .cartoon .stalk-l, .cartoon .stalk-r, .cartoon .eye,
-    .cartoon .ant-l, .cartoon .ant-r, .cartoon .leg-a, .cartoon .leg-b,
-    .hurt .cartoon { animation: none; }
-  }
-
-  /* Medaglioni definitivi forniti da Salvatore (stile Mouse P.I.):
-     immagine esatta; i segmenti rossi lucidi sono quelli disegnati,
-     la parte vuota e ridisegnata nella guida ottone (segmenti
-     verde scuro lucidi, divisori, bordi netti, maschera SVG
-     allineata alla traccia), numero dinamico sulla targhetta. */
-  .medalImg { display: block; width: 100%; height: auto;
-    animation: medalBob 3.2s ease-in-out infinite; transform-origin: 50% 88%; }
-  @keyframes medalBob { 0%,100% { transform: translateY(0) rotate(-.4deg); }
-    50% { transform: translateY(-1.6px) rotate(.4deg); } }
-  #hud svg.ringOverlay, #roachHud svg.ringOverlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-  #hpring, #roachring, #hpringFull, #roachringFull {
-    transition: stroke-dasharray .3s ease; opacity: .97; }
-  /* Carica laser: l'arco vuoto opposto alla vita. Niente
-     transizione: si scarica di colpo a ogni sparo e si
-     ricarica frame per frame (updateChargeHud). A carica
-     piena un alone rosso leggero dice "pronto". */
-  #hpcharge, #roachcharge { transition: none; }
-  .chargeFill { filter: drop-shadow(0 0 2px rgba(255,42,22,.35)); }
-  #hud.charge-ready .chargeFill,
-  #roachHud.charge-ready .chargeFill {
-    filter: drop-shadow(0 0 5px rgba(255,42,22,.75))
-      brightness(1.12); }
-  .fillStop { transition: stop-color .45s ease; }
   /* Cifre in ottone di Salvatore (0-9 ritagliate dalla sua
      tavola): unico modo di scrivere un numero nel gioco.
      Stessa altezza e baseline in ogni contesto, cambia solo
@@ -1216,61 +1168,6 @@
     display: block; height: var(--digit-h); width: auto;
     flex: 0 0 auto; user-select: none; -webkit-user-drag: none;
   }
-  /* Vita sulla targa del medaglione: l'artwork e stato pulito
-     dal «100» disegnato (e dal buco trasparente sopra).
-     Targhetta e cifre stanno in UN unico contenitore a
-     larghezza e proporzioni fisse (42,19% del medaglione,
-     216x86 come l'asset, spazio per 3 cifre): un solo
-     posizionamento, una sola animazione, quindi cifre e
-     targhetta non possono mai sfasarsi tra loro, qualunque
-     sia l'ordine di caricamento delle immagini. Il
-     contenitore e SOPRA gli anelli vita e carica (z-index 5
-     contro 2 dell'overlay SVG) con fondo opaco: l'anello
-     rosso/verde resta sempre dietro, mai sopra targhetta o
-     cifre, anche durante carica, danno e cambio personaggio.
-     Le cifre sono centrate nel contenitore fisso: posizione
-     identica a ogni apertura, a 100, 90 e 45, lumaca e
-     scarafaggio. */
-  #hud, #roachHud { container-type: inline-size; }
-  .hpPlateWrap { position: absolute; z-index: 5; left: 50%;
-    top: 91.68%; width: 42.19%; aspect-ratio: 216 / 86;
-    transform: translate(-50%, -50%); pointer-events: none;
-    filter: drop-shadow(0 2px 3px rgba(0,0,0,.45));
-    animation: plateBob 3.2s ease-in-out infinite; }
-  /* Fondo opaco dentro la sagoma della targhetta: niente
-     anello che traspare da angoli e intagli trasparenti. */
-  .hpPlateWrap::before { content: ""; position: absolute;
-    inset: 7% 2.5%; background: #f1dfba; border-radius: 7px; }
-  .hpPlateImg { position: absolute; inset: 0; width: 100%;
-    height: 100%; display: block; pointer-events: none; }
-  .hpPlate { position: absolute; inset: 0; width: 100%;
-    height: 100%; display: flex; align-items: center;
-    justify-content: center;
-    --digit-h: 13.6cqw; pointer-events: none; }
-  /* Il contenitore segue lo stesso dondolio del medaglione
-     (medalBob), cosi resta incastonato. */
-  @keyframes plateBob {
-    0%,100% { transform: translate(-50%, -50%)
-      translateY(0) rotate(-.4deg); }
-    50% { transform: translate(-50%, -50%)
-      translateY(-1.6px) rotate(.4deg); } }
-  @media (prefers-reduced-motion: reduce) {
-    .hpPlateWrap { animation: none; } }
-  .spark { position: absolute; width: 7px; height: 7px; border-radius: 50%;
-    background: radial-gradient(circle, #eaffff 0%, #7fe7ff 38%, rgba(64,180,255,0) 72%);
-    pointer-events: none; mix-blend-mode: screen;
-    animation: sparkPulse 1.15s ease-in-out infinite; }
-  .spark1 { left: 26.5%; top: 27.5%; }
-  .spark2 { left: 48.5%; top: 24.5%; animation-delay: .55s; }
-  @keyframes sparkPulse { 0%,100% { opacity: .25; transform: scale(.7); }
-    45% { opacity: 1; transform: scale(1.5); } }
-  /* Versione ferita fornita da Salvatore: solo l'espressione
-     centrale (maschera circolare nell'asset, anello e targhetta
-     restano quelli dinamici). Affiora solo mentre subisce danno
-     (classe .hurt, rinnovata a ogni colpo), poi torna normale. */
-  .medalWounded { position: absolute; inset: 0; opacity: 0;
-    transition: opacity .14s ease; pointer-events: none; }
-  .hurt .medalWounded { opacity: 1; }
   /* Popup cura: targhetta di Salvatore ripulita dal +30
      disegnato, numero vero in cifre in ottone, subito
      sotto il badge «Ondata • Barile» in alto a sinistra e
@@ -1302,7 +1199,7 @@
     100% { opacity: 0; transform: translateY(-26px) scale(.96); } }
   @media (prefers-reduced-motion: reduce) {
     #healPopup.show { animation-duration: .01s; }
-    .medalWounded { transition: none; } }
+    .char-wounded { transition: none; } }
   /* Minimappa tenuta premuta: si espande al massimo, centrata,
      icone grandi e leggibili; al rilascio torna piccola. */
   #minimap.expanded {
@@ -1312,13 +1209,13 @@
   }
   @media (prefers-reduced-motion: reduce) {
     #minimap { transition: none; } }
-  .hurt .medalImg { animation: medalShake .32s ease-in-out;
+  .hurt .char-medal { animation: medalShake .32s ease-in-out;
     filter: drop-shadow(0 0 7px rgba(255,60,40,.75)) saturate(1.25); }
   @keyframes medalShake { 0%,100% { transform: translateX(0); }
     25% { transform: translateX(-2.5px) rotate(-1.6deg); }
     60% { transform: translateX(2.5px) rotate(1.6deg); } }
   @media (prefers-reduced-motion: reduce) {
-    .medalImg, .spark, .hurt .medalImg { animation: none; } }
+    .hurt .char-medal { animation: none; } }
   #roachHud.hp-low { animation: hudPulse .8s ease-in-out infinite alternate; }
   @media (prefers-reduced-motion: reduce) {
     #roachHud { transition: none; }
@@ -1332,11 +1229,11 @@
   }
   /* Intro cinematografica: niente HUD, solo la scena e il
      suggerimento per saltarla; gli HUD affiorano alla fine. */
-  #hud, #minimap, #stats, #toast, #banner, #hudLeft {
+  #hud, #minimap, #toast, #banner, #hudStats {
     transition: opacity .55s ease;
   }
-  body.intro #hud, body.intro #minimap, body.intro #stats,
-  body.intro #hudLeft,
+  body.intro #hud, body.intro #minimap,
+  body.intro #hudStats,
   body.intro #roachHud,
   body.intro #toast, body.intro #banner, body.intro #waveAnnounce,
   body.intro #healPopup {
@@ -1357,7 +1254,7 @@
     --cd-h: min(196px, 32dvh, 42vw);
     position: fixed; z-index: 7; pointer-events: none;
     left: 50%; top: 38%;
-    width: calc(var(--cd-h) * 2.036); height: var(--cd-h);
+    width: calc(var(--cd-h) * 1.88); height: var(--cd-h);
     display: flex; align-items: flex-end; justify-content: center;
     transform: translate(-50%, -50%);
     opacity: 0;
@@ -1367,6 +1264,9 @@
     display: block; width: auto; height: 100%;
     max-width: 100%; object-fit: contain;
   }
+  /* VIA! nuovo: lettere alte come le cifre 3-2-1 (l'immagine
+     include le colate sotto la base, compensate in altezza) */
+  #countdown.go img { height: 106.7%; max-width: none; }
   /* Stesso pop e stessa dissolvenza per i quattro passi;
      cambiano solo i tempi, invariati (1s le cifre, .75s il
      VIA!). */
@@ -1381,63 +1281,115 @@
   @media (prefers-reduced-motion: reduce) {
     #countdown.pop, #countdown.go { animation: none; opacity: 1; }
   }
-  /* HUD in alto a sinistra (tavola Gemini approvata da
-     Salvatore, chroma key magenta rimosso): targa uccisioni
-     piccola permanente (medaglione formica stordita +
-     pannello vuoto col numero) e sotto una riga compatta
-     ondata/formiche rimaste. La distanza dal barile sta solo
-     sull'indicatore direzionale ai bordi, quando compare.
-     Ogni numero e composto con le cifre in ottone di
-     Salvatore, dimensionate per il suo pannello. Posizione
-     misurata sull'artwork: pannello uccisioni centro
-     69%/47%. */
-  #hudLeft {
-    position: fixed; z-index: 6; pointer-events: none;
-    top: calc(env(safe-area-inset-top, 0px) + 12px);
-    left: calc(env(safe-area-inset-left, 0px) + 12px);
-    display: flex; flex-direction: column; align-items: flex-start;
-    gap: 6px;
+  /* Scelta mutazione: pausa vera a fine ondata pari, tre
+     carte-targa in ottone, tocco per scegliere, niente timer. */
+  #mutation {
+    position: fixed; inset: 0; z-index: 12; display: none;
+    align-items: center; justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px
+      calc(max(env(safe-area-inset-bottom, 0px),
+        var(--bottom-padding, 0px)) + 14px);
+    background: radial-gradient(ellipse at 50% 42%,
+      rgba(4,10,8,.38) 0%, rgba(2,6,5,.78) 100%);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
   }
-  #killsPlaque {
-    position: relative; width: min(136px, 36vw);
-    container-type: inline-size;
-    filter: drop-shadow(0 5px 12px rgba(0,0,0,.5));
+  #mutation.show { display: flex; }
+  .mutation-inner { width: min(94vw, 430px); text-align: center; }
+  .mutation-title {
+    margin: 0 0 2px; color: #f6e8c4;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 30px; font-weight: 900; letter-spacing: .06em;
+    text-shadow: 2px 2px 0 rgba(178,44,32,.55), 0 4px 14px rgba(0,0,0,.6);
   }
-  #killsPlaque > img, #waveAnnounce > img {
-    display: block; width: 100%; height: auto; }
-  .hud-num {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    line-height: 1; color: #65261c; white-space: nowrap;
+  .mutation-sub {
+    margin: 0 0 14px; color: #e9d3a6;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px; font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0,0,0,.7);
   }
-  #killsNum { left: 69%; top: 47%; --digit-h: 21cqw; }
-  #killsPlaque.pop { animation: killsPop .38s ease-out; }
-  @keyframes killsPop {
-    0% { transform: scale(1); }
-    35% { transform: scale(1.09) rotate(-1.2deg); }
-    100% { transform: scale(1); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #killsPlaque.pop { animation: none; } }
-  /* Riga compatta sotto la targa: ondata e formiche rimaste,
-     targhetta crema con bordo ottone come le altre. */
-  #stats {
-    position: relative; top: auto; left: auto; transform: none;
-    display: flex; align-items: center; gap: .38em;
-    padding: 3px 12px 4px; border-radius: 999px;
-    background: linear-gradient(180deg, #f6e8c4, #e9d3a6 58%, #dec08a);
-    border: 2px solid #8a6428;
+  .mutation-cards { display: flex; flex-direction: column; gap: 10px; }
+  .mutation-card {
+    display: flex; align-items: center; gap: 13px; width: 100%;
+    text-align: left; cursor: pointer;
+    padding: 13px 16px; border-radius: 16px;
+    background: linear-gradient(180deg, #f6e8c4, #ecd7ab 60%, #e2c78f);
+    border: 3px solid #8a6428; color: #3a2415;
     box-shadow: inset 0 1px 0 #fff8e0,
-      inset 0 -2px 4px rgba(120,84,30,.38),
-      0 4px 12px rgba(0,0,0,.45);
-    color: #65261c;
-    font-family: "Arial Narrow", "Liberation Sans Narrow",
-      Arial, sans-serif;
-    font-size: 12.5px; font-weight: 800; letter-spacing: .05em;
-    text-transform: none; white-space: nowrap;
-    text-shadow: none;
+      inset 0 -4px 10px rgba(120,84,30,.35),
+      0 12px 30px rgba(0,0,0,.5);
+    font-family: Georgia, 'Times New Roman', serif;
+    -webkit-tap-highlight-color: transparent;
   }
-  #stats .brass-num { --digit-h: 15px; }
+  .mutation-card:active { transform: scale(.98); }
+  .mutation-ico {
+    flex: 0 0 52px; width: 52px; height: 52px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #4a655c, #24342f 72%);
+    border: 3px solid #a87c34; color: #ffe9a8;
+    font-size: 25px; font-weight: 900;
+    text-shadow: 0 2px 3px rgba(0,0,0,.6);
+    box-shadow: inset 0 2px 5px rgba(255,255,255,.25),
+      0 4px 10px rgba(0,0,0,.4);
+  }
+  .mutation-txt { flex: 1 1 auto; min-width: 0; }
+  .mutation-name { display: block; font-size: 19px; font-weight: 900;
+    letter-spacing: .02em; color: #65261c; }
+  .mutation-desc { display: block; margin-top: 2px; font-size: 13.5px;
+    line-height: 1.35; font-weight: 700; color: #5a3d22; }
+  .mutation-lvl { flex: 0 0 auto; text-align: center; color: #65261c;
+    font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+  .mutation-lvl .brass-num { --digit-h: 24px; display: flex;
+    justify-content: center; margin-top: 2px; }
+  /* Fine partita a targhe ottone: punteggio grande,
+     statistiche complete in righe-targhetta, RIGIOCA grande
+     e MENU sotto. Numeri sempre in cifre in ottone. */
+  #over .card { width: min(92vw, 380px); max-height: 94dvh;
+    overflow-y: auto; padding: 18px 20px 20px; }
+  .over-score-plaque {
+    margin: 8px auto 12px; padding: 8px 18px 12px;
+    width: fit-content; min-width: 62%;
+    background: linear-gradient(180deg, #fff6dc, #f1dfba 60%, #e6cb96);
+    border: 3px solid #8a6428; border-radius: 16px;
+    box-shadow: inset 0 1px 0 #fffdf0,
+      inset 0 -4px 10px rgba(120,84,30,.35),
+      0 8px 20px rgba(0,0,0,.35);
+  }
+  .over-score-label { display: block; color: #65261c;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 13px; font-weight: 900; letter-spacing: .22em; }
+  .over-score-num { display: flex; justify-content: center;
+    margin-top: 4px; }
+  .over-score-num .brass-num { --digit-h: 46px; }
+  .over-stats { display: flex; flex-direction: column; gap: 6px;
+    margin: 0 0 12px; }
+  .over-stat {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 6px 14px; border-radius: 999px;
+    background: linear-gradient(180deg, #f8eed2, #ecd7ab 60%, #e2c78f);
+    border: 2px solid #a87c34;
+    box-shadow: inset 0 1px 0 #fff8e0,
+      0 3px 8px rgba(0,0,0,.22);
+    color: #65261c; font-family: Georgia, 'Times New Roman', serif;
+    font-size: 14.5px; font-weight: 800; text-align: left;
+  }
+  .over-stat .brass-num { --digit-h: 20px; }
+  .over-stat .combo-x { height: 12px; width: auto; }
+  .over-stat-val { display: flex; align-items: center; gap: 2px;
+    color: #3a2415; font-size: 16px; }
+  .over-mutations { display: flex; flex-direction: column;
+    align-items: flex-end; gap: 2px; }
+  .over-mutation { display: flex; align-items: center; gap: 6px;
+    font-size: 13.5px; }
+  .over-mutation .brass-num { --digit-h: 16px; }
+  #over .over-btns { flex-direction: column; align-items: center;
+    gap: 10px; }
+  #over #again { width: 100%; font-size: 23px; padding: 15px 20px;
+    border-radius: 16px; letter-spacing: .06em; }
+  #over #menuBtn { width: 62%; font-size: 16px; padding: 10px 20px;
+    border-radius: 14px; }
+  @media (prefers-reduced-motion: reduce) {
+    .mutation-card:active { transform: none; }
+  }
   /* Annuncio inizio ondata: targa lunga «formiche - Ondata»
      grande al centro per pochi secondi, poi dissolvenza.
      Mai permanente. Numeri negli spazi vuoti misurati
@@ -1578,8 +1530,6 @@
     filter: drop-shadow(0 14px 28px rgba(0,0,0,.6));
   }
   .menu-medal img { display: block; width: 100%; height: auto; }
-  .menu-medal .spark1 { left: 18%; top: 19%; }
-  .menu-medal .spark2 { left: 48%; top: 15%; }
   .menu-title {
     margin: 10px 0 0; font-family: Georgia, 'Times New Roman', serif;
     font-size: clamp(40px, 11vw, 58px); font-weight: 800;
@@ -1811,7 +1761,7 @@
     #hud, #roachHud {
       top: calc(env(safe-area-inset-top, 0px) + 34px);
     }
-    #hudLeft {
+    #hudStats {
       top: calc(env(safe-area-inset-top, 0px) + 36px);
     }
     #healPopup {
@@ -1825,31 +1775,12 @@
   .menu-medal { width: min(86px, 24vw, 13dvh); }
   .menu-title { margin-top: 4px; font-size: clamp(34px, 9.5vw, 46px); }
   .menu-title .menu-subtitle { font-size: .5em; margin-top: 0; }
-  .menu-logo { width: min(384px, 92vw);
+  .menu-logo { width: min(400px, 94vw);
     filter: drop-shadow(0 14px 30px rgba(0,0,0,.65)); }
   .menu-logo img { display: block; width: 100%; height: auto; }
   .menu-targa { width: min(262px, 72vw); margin-top: 8px;
     filter: drop-shadow(0 8px 18px rgba(0,0,0,.55)); }
   .menu-targa img, .plaque img { display: block; width: 100%; height: auto; }
-  /* Targa record di Salvatore (RECORD + formica stordita +
-     spazio + formiche - Ondata + spazio): i numeri del
-     record stanno negli spazi vuoti della targa, in cifre
-     in ottone dimensionate per due/tre cifre. Posizioni
-     misurate sull'artwork: uccisioni al 38,8%, ondata
-     all'87,7%. */
-  .record-plaque {
-    position: relative; width: min(372px, 94vw); margin-top: 16px;
-    container-type: inline-size;
-    filter: drop-shadow(0 8px 18px rgba(0,0,0,.55));
-  }
-  .record-plaque > img { display: block; width: 100%; height: auto; }
-  .record-num {
-    position: absolute; top: 49.5%;
-    transform: translate(-50%, -50%);
-    --digit-h: 5.3cqw; line-height: 1;
-  }
-  .record-num.kills { left: 38.8%; }
-  .record-num.waves { left: 87.7%; }
   #loadBox { margin-top: 10px; }
   .plaque {
     background: none; border: 0; padding: 0; cursor: pointer;
@@ -1871,7 +1802,7 @@
      renderizzata (targhe 274x106 contro 491x203, padding
      azzerato: quello vecchio del pulsante testuale
      schiacciava l'immagine): piu piccoli, ma non troppo. */
-  #playBtn { margin-top: 26px; width: min(240px, 64vw);
+  #playBtn { margin-top: 20px; width: min(208px, 56vw);
     padding: 0; }
   /* Prima schermata: pagina vuota scura, solo l'artwork
      CARICAMENTO IN CORSO centrata finche il precaricamento
@@ -1913,7 +1844,7 @@
     #bootScreen img { animation: none; }
     #bootScreen { transition: none; } }
   .menu-grid {
-    margin-top: 20px; width: 100%;
+    margin-top: 14px; width: 74%;
     display: grid; grid-template-columns: 1fr 1fr;
     gap: 10px 12px; align-items: center; justify-items: center;
   }
@@ -1943,7 +1874,7 @@
      decorative sciolte ai lati del titolo. */
   .panel-head { display: flex; align-items: center;
     justify-content: center; margin: 0 0 16px; }
-  .panel-head .head-targa { width: min(256px, 66vw);
+  .panel-head .head-targa { width: min(234px, 62vw);
     filter: drop-shadow(0 6px 14px rgba(60,40,12,.45)); }
   .panel-head .head-targa img { display: block; width: 100%; height: auto; }
   .panel-close {
@@ -1961,7 +1892,7 @@
     text-align: left; }
   .opt-head { display: flex; align-items: center;
     justify-content: space-between; gap: 12px; }
-  .opt-label { height: 24px; width: auto; display: block;
+  .opt-label { height: 26px; width: auto; display: block;
     filter: drop-shadow(0 2px 3px rgba(60,40,12,.35)); }
   .opt-toggle { flex: 0 0 auto; width: 92px; padding: 0;
     background: none; border: 0; cursor: pointer;
@@ -2020,9 +1951,9 @@
     letter-spacing: .03em; text-shadow: 1px 1px 0 rgba(178,44,32,.35); }
   .char-row p { margin: 0; font-size: 14px; line-height: 1.4;
     font-weight: 700; color: #5a4632; }
-  .panel .credits-btn { width: min(224px, 66vw); margin: 2px auto 0;
+  .panel .credits-btn { width: min(216px, 64vw); margin: 2px auto 0;
     display: block; }
-  .panel .extra-btn { width: min(224px, 66vw); margin: 0 auto 12px;
+  .panel .extra-btn { width: min(216px, 64vw); margin: 0 auto 12px;
     display: block; }
   .credits-list { display: none; margin: 14px 2px 0; text-align: left;
     font-size: 13px; line-height: 1.55; font-weight: 700; color: #5a4632; }
@@ -2036,7 +1967,7 @@
     display: flex; flex-direction: column; align-items: center;
     gap: 20px; width: min(94vw, 400px);
   }
-  #pauseResume { width: min(320px, 82vw); padding: 0; }
+  #pauseResume { width: min(308px, 80vw); padding: 0; }
   #pause .pause-row {
     width: 100%; display: grid; grid-template-columns: 1fr 1fr;
     gap: 10px 12px; align-items: center; justify-items: center;
@@ -2045,184 +1976,357 @@
   @media (max-height: 820px) {
     .menu-medal { width: min(58px, 9dvh); }
     .menu-title { font-size: 30px; }
-    .menu-logo { width: min(330px, 88vw); }
+    .menu-logo { width: min(344px, 90vw); }
     .menu-targa { width: min(208px, 60vw); margin-top: 5px; }
-    .record-plaque { width: min(340px, 92vw); margin-top: 10px; }
     #loadBox { margin-top: 7px; }
     #loadLabel { font-size: 13px; }
     .load-track { height: 11px; margin-top: 5px; }
     #loadDetail { font-size: 11px; margin-top: 4px; }
-    #playBtn { width: min(228px, 60vw); margin-top: 16px; }
+    #playBtn { width: min(240px, 64vw); margin-top: 16px; }
     .menu-grid { margin-top: 14px; gap: 8px 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .plaque { transition: none; }
     .plaque:active { transform: none; }
   }
+
+  /* ===== Set nuovo bava verde ovunque (regola di Salvatore:
+     via il vecchio artwork che contrasta). Parole composte
+     con le sue lettere in ottone, pannelli verde scuro con
+     bordo ottone, niente piu carte/targhe crema del set
+     vecchio e nessuna decorazione inventata. I testi
+     lunghi (descrizioni, crediti, avvisi) restano testo
+     leggibile nella stessa palette. */
+  .word-imgs {
+    --word-h: 16px;
+    display: inline-flex; align-items: flex-end; gap: 1px;
+    line-height: 0; vertical-align: middle; white-space: nowrap;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.7));
+  }
+  .word-imgs > img { display: block; height: var(--word-h);
+    width: auto; flex: 0 0 auto; user-select: none;
+    -webkit-user-drag: none; }
+  .word-imgs .word-space { flex: 0 0 calc(var(--word-h) * .42); }
+  .sign-img { display: block; height: var(--word-h, 16px);
+    width: auto; }
+  /* Record menu: come in partita, nessun contenitore */
+  .menu-record {
+    margin-top: 14px; display: flex; flex-direction: column;
+    align-items: flex-start; gap: 7px;
+    filter: drop-shadow(0 5px 12px rgba(0,0,0,.55));
+  }
+  .menu-record-row { display: flex; align-items: center; gap: 8px; }
+  .menu-record-row .word-imgs { --word-h: 17px;
+    flex: 0 0 128px; }
+  .menu-record-row .brass-num { --digit-h: 23px; }
+  /* Annuncio ondata composto a lettere, niente targa */
+  #waveAnnounce { width: auto; text-align: center; }
+  .wave-row { display: flex; align-items: center;
+    justify-content: center; gap: 10px; }
+  .wave-main .word-imgs { --word-h: 36px; }
+  .wave-main .brass-num { --digit-h: 48px; }
+  .wave-sub { margin-top: 8px; }
+  .wave-sub .word-imgs { --word-h: 19px; }
+  .wave-sub .brass-num { --digit-h: 26px; }
+  #waveAntsNum, #waveNum { position: static; transform: none; }
+  /* Pannelli e carte: verde scuro, ottone, bava */
+  .sheet .card, #over .card {
+    position: relative;
+    background:
+      linear-gradient(180deg, #2c4a3e, #1d332a 58%, #14241d);
+    border: 3px solid #a87c34; color: #f6ecd2;
+    box-shadow: inset 0 1px 0 rgba(240,212,140,.5),
+      inset 0 -6px 14px rgba(0,0,0,.45),
+      0 18px 50px rgba(0,0,0,.6);
+  }
+  .char-row p, .credits-list { color: #e6d9b8; }
+  .char-row h3 .word-imgs { --word-h: 19px; }
+  .credits-list b { color: #b8f07a; }
+  /* Game over */
+  .over-title { display: flex; flex-direction: column;
+    align-items: center; gap: 5px; margin: 2px 0 10px; }
+  .over-title .word-imgs { --word-h: 25px; }
+  #overNewRecord { background: linear-gradient(180deg,
+      #57d93a, #2f9e1d 60%, #1d6e12); padding: 7px 18px 9px; }
+  #overNewRecord .word-imgs { --word-h: 15px; }
+  .over-score-plaque {
+    background: linear-gradient(180deg,
+      rgba(10,20,15,.72), rgba(16,30,22,.78));
+    border: 2px solid #a87c34;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,.55),
+      0 6px 16px rgba(0,0,0,.35);
+  }
+  .over-score-label .word-imgs { --word-h: 15px; }
+  .over-stat {
+    background: linear-gradient(180deg,
+      rgba(52,82,70,.88), rgba(28,48,40,.92));
+    border: 2px solid #a87c34; color: #f6ecd2;
+    box-shadow: inset 0 1px 0 rgba(240,212,140,.4),
+      0 3px 8px rgba(0,0,0,.3);
+  }
+  .over-stat-label .word-imgs { --word-h: 13px; }
+  .over-stat-val { color: #f6ecd2; }
+  .over-stat-val .sign-img { --word-h: 16px; }
+  .over-mutation .word-imgs { --word-h: 12px; }
+  #overRecord { display: flex; flex-direction: column;
+    align-items: center; gap: 5px; }
+  .over-record-row { display: flex; align-items: center; gap: 8px; }
+  .over-record-row .word-imgs { --word-h: 14px; flex: 0 0 108px;
+    justify-content: flex-start; }
+  #overRecord .brass-num { --digit-h: 20px; margin: 0; }
+  #overRecord > .word-imgs { --word-h: 14px; }
+  /* Pulsanti RIGIOCA/MENU: targhe scure con bava, lettere sue */
+  #again, #menuBtn {
+    display: flex; align-items: center; justify-content: center;
+    background:
+      linear-gradient(180deg, #7a4a1e, #5d3714 55%, #452809);
+    border: 3px solid #c9973f; border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,240,200,.55),
+      inset 0 -5px 9px rgba(0,0,0,.45),
+      0 8px 20px rgba(0,0,0,.5);
+  }
+  #again .word-imgs { --word-h: 26px; }
+  #menuBtn .word-imgs { --word-h: 18px; }
+  /* Mutazioni */
+  .mutation-title .word-imgs { --word-h: 34px; }
+  .mutation-sub .word-imgs { --word-h: 13px; }
+  .mutation-card {
+    background:
+      linear-gradient(180deg, #2c4a3e, #1d332a 60%, #14241d);
+    border: 3px solid #a87c34; color: #f6ecd2;
+    box-shadow: inset 0 1px 0 rgba(240,212,140,.45),
+      inset 0 -5px 10px rgba(0,0,0,.45),
+      0 12px 30px rgba(0,0,0,.55);
+  }
+  .mutation-ico { background: radial-gradient(circle at 35% 30%,
+      #3d5c4e, #1a2e26 72%); }
+  .mutation-ico .word-imgs { --word-h: 26px; }
+  .mutation-ico .brass-num { --digit-h: 28px; }
+  .mutation-name .word-imgs { --word-h: 16px; }
+  .mutation-desc { color: #e6d9b8; }
+  .mutation-lvl .word-imgs { --word-h: 10px; }
+  /* Banner a lettere */
+  #banner .banner-main .word-imgs { --word-h: clamp(24px, 7vw, 38px); }
+  #banner small {
+    background: linear-gradient(180deg,
+      rgba(52,82,70,.95), rgba(28,48,40,.97));
+    color: #f6ecd2; border: 2px solid #a87c34;
+    text-shadow: 1px 1px 0 rgba(0,0,0,.55);
+  }
+  /* Segni HUD */
+  #objectiveDistWrap .objectiveUnit { height: 12px; width: auto;
+    display: block; padding: 0; }
+  #healPopup .heal-plus { height: 20cqw; width: auto;
+    display: block; }
+  .combo-x { height: 14px; }
+  .over-stat .combo-x { height: 15px; width: auto; }
+
+  /* HUD personaggio: medaglioni di Salvatore usati cosi
+     come forniti (sfondo trasparente, bordi puliti).
+     Le due barre sono le piste disegnate intorno al
+     ritratto: a sinistra il tubo continuo (carica/calor
+     laser), in alto e a destra la pista a segmenti
+     (vita). Il riempimento e ritagliato sulla maschera
+     reale dell'interno delle piste (hud-mask-*.webp,
+     ricavata dai pixel del disegno): segue forma,
+     segmenti, divisori ed estremita non lineari sotto
+     morsetto e targhetta, e non esce mai dal disegno a
+     nessun livello. Numero vita nella targhetta vuota
+     in basso, cifre nuove centrate. Nessun elemento
+     aggiunto fuori dal disegno. */
+  #hud, #roachHud { width: 100px; text-align: center; }
+  .char-medal { position: relative; width: 100px;
+    aspect-ratio: 858 / 871; margin: 0 auto; }
+  .char-art { position: absolute; inset: 0; width: 100%;
+    height: 100%; display: block; }
+  .char-wounded { opacity: 0; transition: opacity .14s ease;
+    pointer-events: none; }
+  .hurt .char-wounded { opacity: 1; }
+  .char-fill { position: absolute; inset: 0; width: 100%;
+    height: 100%; display: block; pointer-events: none; }
+  .char-num { position: absolute; left: 50%; top: 89.3%;
+    transform: translate(-50%, -50%); --digit-h: 13.5px;
+    justify-content: center; z-index: 2; }
+  @media (prefers-reduced-motion: reduce) {
+    .char-wounded { transition: none; } }
+
+  .menu-record-row .word-imgs { flex: 0 0 auto; }
+  .over-record-row .word-imgs { flex: 0 0 auto; }
+  /* Frasi a lettere: parole a capo, sempre dentro lo schermo */
+  .phrase-imgs {
+    display: inline-flex; flex-wrap: wrap; align-items: center;
+    justify-content: center; gap: 4px calc(var(--word-h) * .42);
+    max-width: 94vw; line-height: 0;
+  }
+  .phrase-imgs .word-imgs { --word-h: inherit; }
+  .char-row .phrase-imgs { justify-content: flex-start; }
+  /* Avvisi in partita: solo lettere, nessun contenitore */
+  #toast {
+    background: none; border: 0; box-shadow: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    padding: 0; width: 96vw;
+  }
+  #banner small { background: none; border: 0; box-shadow: none;
+    padding: 0; }
+  /* Cura: solo cuore nuovo e +30 in cifre, nessun riquadro */
+  #healPopup { width: auto; max-width: 60vw; display: flex;
+    align-items: center; gap: 6px; container-type: normal; }
+  #healPopup .heal-heart { width: 44px; height: auto;
+    display: block; }
+  #healPopup .healNum { position: static; transform: none;
+    display: flex; align-items: center; gap: 3px; }
+  #healPopup .heal-plus { height: 24px; width: auto; }
+  #healPopup .healNum .brass-num { --digit-h: 30px; }
+  /* Record menu: blocco unico allineato a sinistra */
+  .menu-inner { align-items: center; }
+  .menu-record { align-self: center; align-items: center; }
+  .plaque { overflow: visible; }
+  .plaque img { object-fit: contain; }
+  /* Spazi e proporzioni: niente schiacciamenti flex */
+  .word-imgs img, .wave-row > *,
+  .brass-num img, .phrase-imgs .word-imgs { flex: none; }
+  .wave-main .word-imgs { --word-h: 30px; }
+  .wave-main .brass-num { --digit-h: 40px; }
+  .wave-sub .word-imgs { --word-h: 17px; }
+  .wave-sub .brass-num { --digit-h: 23px; }
+  #toast { bottom: auto; top: 19%; }
+  /* HUD statistiche in alto a sinistra, rifatto da capo
+     (2026-12-16): cinque righe libere, nessun contenitore,
+     nessun flex. Ogni riga e una sequenza di immagini
+     inline a altezza fissa: le lettere e i due punti
+     misurano 15px in tutte le righe, le cifre 20px, lo
+     spazio dopo i due punti e 8px ovunque. Niente puo
+     schiacciarsi o sparire: le immagini inline non si
+     comprimono e la larghezza segue il contenuto. */
+  #hudStats {
+    position: fixed; z-index: 6; pointer-events: none;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    left: calc(env(safe-area-inset-left, 0px) + 12px);
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.75));
+  }
+  .stat-line {
+    display: block; white-space: nowrap; line-height: 0;
+    text-align: left;
+  }
+  .stat-line + .stat-line { margin-top: 8px; }
+  .stat-line img {
+    display: inline-block; vertical-align: middle;
+    user-select: none; -webkit-user-drag: none;
+  }
+  .stat-letter { height: 15px; width: auto; margin-right: 1px; }
+  .stat-space { display: inline-block; width: 7px; }
+  .stat-colon { height: 15px; width: auto; margin: 0 8px 0 5px; }
+  .stat-x { height: 15px; width: auto; margin-right: 5px; }
+  .stat-value { --digit-h: 20px; vertical-align: middle; }
+  #hudStats.pop { animation: hudStatsPop .38s ease-out;
+    transform-origin: left top; }
+  @keyframes hudStatsPop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.06) rotate(-.8deg); }
+    100% { transform: scale(1); }
+  }
+  #hudStats.boost {
+    filter: drop-shadow(0 0 9px rgba(84,255,60,.8))
+      drop-shadow(0 2px 3px rgba(0,0,0,.75));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #hudStats.pop { animation: none; } }
+  /* Annuncio ondata: niente container-type (con width auto
+     collassava e i numeri in cqw sparivano). Larghezza sul
+     contenuto, centrato, numeri in px con le cifre nuove:
+     ONDATA: numero / NEMICI: numero. */
+  #waveAnnounce { container-type: normal; width: max-content;
+    max-width: 94vw; left: 50%; }
+  .wave-row { gap: 10px; justify-content: center; }
+  #waveNum { --digit-h: 40px; }
+  #waveAntsNum { --digit-h: 23px; }
+
+  /* Notifiche e annunci in partita (2026-12-16): TUTTI
+     centrati orizzontalmente nella parte alta-centrale,
+     sotto le cinque righe HUD (che finiscono a ~144px,
+     ~168px in verticale) e sotto il medaglione. Mai a
+     sinistra come sesta riga, mai sopra la minimappa.
+     Il centramento e strutturale: contenitore a tutta
+     larghezza (left/right 0) con contenuto centrato in
+     flex, nessuna traslazione X da perdere. Prima il
+     toast era una scatola centrata ma con le lettere
+     allineate a sinistra dentro, e la cura si ancorava
+     sotto il badge HUD a sinistra. */
+  :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 156px); }
+  @media (orientation: portrait) {
+    :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 182px); }
+  }
+  #toast {
+    left: 0; right: 0; width: auto; bottom: auto;
+    top: var(--announce-top);
+    display: flex; justify-content: center; text-align: center;
+    padding: 0 3vw; box-sizing: border-box;
+    transform: translateY(6px);
+  }
+  #toast.show { transform: translateY(0); }
+  #toast .phrase-imgs { justify-content: center; }
+  #banner {
+    left: 0; right: 0; width: auto; top: var(--announce-top);
+    padding: 0 3vw; box-sizing: border-box;
+    transform: scale(.92);
+  }
+  #banner.show { transform: scale(1); }
+  #waveAnnounce {
+    left: 0; right: 0; width: auto; max-width: none;
+    top: var(--announce-top);
+    padding: 0 3vw; box-sizing: border-box;
+    transform: scale(.92);
+  }
+  #waveAnnounce.show { transform: scale(1); }
+  #healPopup {
+    left: 0; right: 0; width: auto; max-width: none;
+    top: var(--announce-top);
+    justify-content: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #banner, #banner.show,
+    #waveAnnounce, #waveAnnounce.show { transform: none; }
+  }
 </style>
 </head>
 <body class="intro menu">
 <canvas id="scene"></canvas>
-<canvas id="minimap" width="768" height="768" aria-label="Minimappa: barile obiettivo, cure, scarafaggio e formiche intorno a te. Tieni premuta per ingrandire"></canvas>
-<div id="hudLeft">
-  <div id="killsPlaque" role="img" aria-label="0 formiche eliminate">
-    <img src="assets/asset64.webp" alt="" draggable="false">
-    <span class="hud-num brass-num" id="killsNum" aria-hidden="true" data-brass-value="0"><img src="assets/asset52.webp" alt="" draggable="false"></span>
-  </div>
-  <div id="stats" role="img" aria-label="Ondata 1, 0 formiche"><span>Ondata</span><span class="brass-num" id="statsWave" aria-hidden="true" data-brass-value="1"><img src="assets/asset53.webp" alt="" draggable="false"></span><span aria-hidden="true">·</span><span class="brass-num" id="statsAnts" aria-hidden="true" data-brass-value="0"><img src="assets/asset52.webp" alt="" draggable="false"></span><span>formiche</span></div>
+<canvas id="minimap" width="768" height="768" aria-label="Minimappa: barile obiettivo, cure, scarafaggio, formiche e vespe intorno a te. Tieni premuta per ingrandire"></canvas>
+<div id="hudStats" role="img" aria-label="Punteggio 0, combo per 1, ondata 1, 0 nemici in campo, 0 nemici sconfitti">
+  <div class="stat-line" aria-hidden="true"><img class="stat-letter" src="assets/asset74.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset76.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset72.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset75.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset68.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset69.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset69.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset70.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset73.webp" alt="" draggable="false"><img class="stat-colon" src="assets/asset77.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statScore" aria-hidden="true" data-brass-value="0"><img src="assets/asset49.webp" alt="" draggable="false"></span></div>
+  <div class="stat-line" aria-hidden="true"><img class="stat-letter" src="assets/asset66.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset73.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset71.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset65.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset73.webp" alt="" draggable="false"><img class="stat-colon" src="assets/asset77.webp" alt="" draggable="false"><img class="stat-x" src="assets/asset59.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statCombo" aria-hidden="true" data-brass-value="1"><img src="assets/asset50.webp" alt="" draggable="false"></span></div>
+  <div class="stat-line" aria-hidden="true"><img class="stat-letter" src="assets/asset73.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset72.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset67.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset64.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset75.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset64.webp" alt="" draggable="false"><img class="stat-colon" src="assets/asset77.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statWave" aria-hidden="true" data-brass-value="1"><img src="assets/asset50.webp" alt="" draggable="false"></span></div>
+  <div class="stat-line" aria-hidden="true"><img class="stat-letter" src="assets/asset72.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset68.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset71.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset70.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset66.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset70.webp" alt="" draggable="false"><span class="stat-space"></span><img class="stat-letter" src="assets/asset70.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset72.webp" alt="" draggable="false"><span class="stat-space"></span><img class="stat-letter" src="assets/asset66.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset64.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset71.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset74.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset73.webp" alt="" draggable="false"><img class="stat-colon" src="assets/asset77.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statEnemies" aria-hidden="true" data-brass-value="0"><img src="assets/asset49.webp" alt="" draggable="false"></span></div>
+  <div class="stat-line" aria-hidden="true"><img class="stat-letter" src="assets/asset72.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset68.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset71.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset70.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset66.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset70.webp" alt="" draggable="false"><span class="stat-space"></span><img class="stat-letter" src="assets/asset83.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset66.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset73.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset72.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset78.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset70.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset75.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset75.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset70.webp" alt="" draggable="false"><img class="stat-colon" src="assets/asset77.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statDefeated" aria-hidden="true" data-brass-value="0"><img src="assets/asset49.webp" alt="" draggable="false"></span></div>
 </div>
 <div id="waveAnnounce" aria-hidden="true">
-  <img src="assets/asset65.webp" alt="" draggable="false">
-  <span class="hud-num brass-num" id="waveAntsNum" data-brass-value="0"><img src="assets/asset52.webp" alt="" draggable="false"></span>
-  <span class="hud-num brass-num" id="waveNum" data-brass-value="1"><img src="assets/asset53.webp" alt="" draggable="false"></span>
+  <div class="wave-row wave-main"><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span><span class="brass-num" id="waveNum" data-brass-value="1"><img src="assets/asset50.webp" alt="" draggable="false"></span></div>
+  <div class="wave-row wave-sub"><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span><span class="brass-num" id="waveAntsNum" data-brass-value="0"><img src="assets/asset49.webp" alt="" draggable="false"></span></div>
 </div>
 <div id="enemyEdges" aria-hidden="true"></div>
-<div id="objectiveMarker" aria-hidden="true"><img class="objectiveIcon" src="assets/asset34.webp" alt="" draggable="false"><span id="objectiveDistWrap"><span class="brass-num" id="objectiveDistNum" data-brass-value="0"><img src="assets/asset52.webp" alt="" draggable="false"></span><span class="objectiveUnit">m</span></span></div>
-<div id="roachMarker" aria-hidden="true"><img src="assets/asset35.webp" alt="" draggable="false"></div>
+<div id="objectiveMarker" aria-hidden="true"><img class="objectiveIcon" src="assets/asset32.webp" alt="" draggable="false"><span id="objectiveDistWrap"><span class="brass-num" id="objectiveDistNum" data-brass-value="0"><img src="assets/asset49.webp" alt="" draggable="false"></span><img class="objectiveUnit" src="assets/asset71.webp" alt="" draggable="false" aria-hidden="true"></span></div>
+<div id="roachMarker" aria-hidden="true"><img src="assets/asset33.webp" alt="" draggable="false"></div>
 <div id="healMarker" aria-hidden="true"><img src="assets/asset39.webp" alt="" draggable="false"></div>
+<div id="waspMarker" aria-hidden="true"><img src="assets/asset37.webp" alt="" draggable="false"></div>
 <div id="toast" aria-live="polite"></div>
-<div id="healPopup" aria-hidden="true"><img src="assets/asset32.webp" alt="" draggable="false"><span class="healNum" id="healNum"><span aria-hidden="true">+</span><span class="brass-num" id="healAmount" data-brass-value="30"><img src="assets/asset55.webp" alt="" draggable="false"><img src="assets/asset52.webp" alt="" draggable="false"></span></span></div>
+<div id="healPopup" aria-hidden="true"><img class="heal-heart" src="assets/asset39.webp" alt="" draggable="false"><span class="healNum" id="healNum"><img class="heal-plus" src="assets/asset86.webp" alt="" draggable="false"><span class="brass-num" id="healAmount" data-brass-value="30"><img src="assets/asset52.webp" alt="" draggable="false"><img src="assets/asset49.webp" alt="" draggable="false"></span></span></div>
 <div id="hud" class="hp-ok" aria-label="Vita. Tocca per pausa e impostazioni">
-  <img class="medalImg" src="assets/asset27.webp" alt="" draggable="false">
-  <img class="medalImg medalWounded" src="assets/asset28.webp" alt="" draggable="false">
-  <svg class="ringOverlay" viewBox="0 0 512 517" aria-hidden="true">
-    <defs>
-      <radialGradient id="hpGrad" gradientUnits="userSpaceOnUse"
-          cx="256" cy="256" r="242">
-        <stop offset="0.85" stop-color="#24342f"/>
-        <stop offset="0.895" stop-color="#4a655c"/>
-        <stop offset="0.93" stop-color="#33483f"/>
-        <stop offset="0.985" stop-color="#202e29"/>
-      </radialGradient>
-      <mask id="hpMask" maskUnits="userSpaceOnUse"
-          x="0" y="0" width="512" height="517">
-        <path id="hpring" d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="#fff"
-              stroke-width="38" stroke-dasharray="0 735.0 0 735.0"/>
-      </mask>
-      <radialGradient id="hpFillGrad" gradientUnits="userSpaceOnUse"
-          cx="256" cy="256" r="242">
-        <stop class="fillStop hpF0" offset="0.85" stop-color="#14532a"/>
-        <stop class="fillStop hpF1" offset="0.895" stop-color="#4ade80"/>
-        <stop class="fillStop hpF2" offset="0.93" stop-color="#22c55e"/>
-        <stop class="fillStop hpF3" offset="0.985" stop-color="#166534"/>
-      </radialGradient>
-      <mask id="hpMaskFull" maskUnits="userSpaceOnUse"
-          x="0" y="0" width="512" height="517">
-        <path id="hpringFull" d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="#fff"
-              stroke-width="38" stroke-dasharray="735.2 1470.4"/>
-      </mask>
-      <radialGradient id="hpChargeGrad" gradientUnits="userSpaceOnUse"
-          cx="256" cy="256" r="242">
-        <stop offset="0.85" stop-color="#4d0a06"/>
-        <stop offset="0.895" stop-color="#ff8a66"/>
-        <stop offset="0.93" stop-color="#f52a16"/>
-        <stop offset="0.985" stop-color="#6d0f08"/>
-      </radialGradient>
-      <mask id="hpChargeMask" maskUnits="userSpaceOnUse"
-          x="0" y="0" width="512" height="517">
-        <path id="hpcharge" d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="#fff"
-              stroke-width="38" stroke-dasharray="672.2 1344.4"/>
-      </mask>
-    </defs>
-    <g mask="url(#hpMask)">
-      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="url(#hpGrad)" stroke-width="36"/>
-      <path d="M118.8 73.9 A228 228 0 1 1 366.5 455.4" fill="none" stroke="rgba(196,226,210,0.20)" stroke-width="9"/>
-      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="rgba(18,26,23,0.55)"
-            stroke-width="36" stroke-dasharray="3 58.25"/>
-      <path d="M131.7 91.1 A206.5 206.5 0 1 1 356.1 436.6" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
-      <path d="M110.7 63.1 A241.5 241.5 0 1 1 373.1 467.2" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
-    </g>
-    <g mask="url(#hpMaskFull)">
-      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="url(#hpFillGrad)" stroke-width="36"/>
-      <path d="M118.8 73.9 A228 228 0 1 1 366.5 455.4" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="9"/>
-      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="rgba(30,20,10,0.55)"
-            stroke-width="36" stroke-dasharray="3 58.25"/>
-      <path d="M131.7 91.1 A206.5 206.5 0 1 1 356.1 436.6" fill="none" stroke="rgba(30,20,10,0.65)" stroke-width="2.5"/>
-      <path d="M110.7 63.1 A241.5 241.5 0 1 1 373.1 467.2" fill="none" stroke="rgba(30,20,10,0.65)" stroke-width="2.5"/>
-    </g>
-    <g class="chargeFill" mask="url(#hpChargeMask)">
-      <path d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="url(#hpChargeGrad)" stroke-width="36"/>
-      <path d="M118.8 73.9 A228 228 0 0 0 366.5 455.4" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="9"/>
-      <path d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="rgba(40,8,4,0.55)"
-            stroke-width="36" stroke-dasharray="3 58.25"/>
-      <path d="M131.7 91.1 A206.5 206.5 0 0 0 356.1 436.6" fill="none" stroke="rgba(40,10,5,0.65)" stroke-width="2.5"/>
-      <path d="M110.7 63.1 A241.5 241.5 0 0 0 373.1 467.2" fill="none" stroke="rgba(40,10,5,0.65)" stroke-width="2.5"/>
-    </g>
-  </svg>
-  <span class="spark spark1" aria-hidden="true"></span>
-  <span class="spark spark2" aria-hidden="true"></span>
-  <div class="hpPlateWrap" aria-hidden="true"><img class="hpPlateImg" src="assets/asset30.webp" width="216" height="86" alt="" draggable="false"><div class="hpPlate brass-num" id="hpnum" data-brass-value="100"><img src="assets/asset53.webp" width="134" height="257" alt="" draggable="false"><img src="assets/asset52.webp" width="191" height="260" alt="" draggable="false"><img src="assets/asset52.webp" width="191" height="260" alt="" draggable="false"></div></div>
+  <div class="char-medal">
+    <img class="char-art" src="assets/asset25.webp" alt="" draggable="false">
+    <img class="char-art char-wounded" src="assets/asset26.webp" alt="" draggable="false">
+    <canvas class="char-fill" id="hudFill" width="429" height="436" aria-hidden="true"></canvas>
+    <div class="char-num brass-num" id="hpnum" aria-hidden="true" data-brass-value="100"><img src="assets/asset50.webp" alt="" draggable="false"><img src="assets/asset49.webp" alt="" draggable="false"><img src="assets/asset49.webp" alt="" draggable="false"></div>
+  </div>
 </div>
 <div id="roachHud" class="hp-ok" aria-label="Vita dello scarafaggio. Tocca per pausa e impostazioni" aria-hidden="true">
-  <img class="medalImg" src="assets/asset29.webp" alt="" draggable="false">
-  <img class="medalImg medalWounded" src="assets/asset31.webp" alt="" draggable="false">
-  <svg class="ringOverlay" viewBox="0 0 512 517" aria-hidden="true">
-    <defs>
-      <radialGradient id="roachGrad" gradientUnits="userSpaceOnUse"
-          cx="256" cy="256" r="242">
-        <stop offset="0.85" stop-color="#24342f"/>
-        <stop offset="0.895" stop-color="#4a655c"/>
-        <stop offset="0.93" stop-color="#33483f"/>
-        <stop offset="0.985" stop-color="#202e29"/>
-      </radialGradient>
-      <mask id="roachMask" maskUnits="userSpaceOnUse"
-          x="0" y="0" width="512" height="517">
-        <path id="roachring" d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="#fff"
-              stroke-width="38" stroke-dasharray="0 735.0 0 735.0"/>
-      </mask>
-      <radialGradient id="roachFillGrad" gradientUnits="userSpaceOnUse"
-          cx="256" cy="256" r="242">
-        <stop class="fillStop roachF0" offset="0.85" stop-color="#14532a"/>
-        <stop class="fillStop roachF1" offset="0.895" stop-color="#4ade80"/>
-        <stop class="fillStop roachF2" offset="0.93" stop-color="#22c55e"/>
-        <stop class="fillStop roachF3" offset="0.985" stop-color="#166534"/>
-      </radialGradient>
-      <mask id="roachMaskFull" maskUnits="userSpaceOnUse"
-          x="0" y="0" width="512" height="517">
-        <path id="roachringFull" d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="#fff"
-              stroke-width="38" stroke-dasharray="735.2 1470.4"/>
-      </mask>
-      <radialGradient id="roachChargeGrad" gradientUnits="userSpaceOnUse"
-          cx="256" cy="256" r="242">
-        <stop offset="0.85" stop-color="#4d0a06"/>
-        <stop offset="0.895" stop-color="#ff8a66"/>
-        <stop offset="0.93" stop-color="#f52a16"/>
-        <stop offset="0.985" stop-color="#6d0f08"/>
-      </radialGradient>
-      <mask id="roachChargeMask" maskUnits="userSpaceOnUse"
-          x="0" y="0" width="512" height="517">
-        <path id="roachcharge" d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="#fff"
-              stroke-width="38" stroke-dasharray="672.2 1344.4"/>
-      </mask>
-    </defs>
-    <g mask="url(#roachMask)">
-      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="url(#roachGrad)" stroke-width="36"/>
-      <path d="M118.8 73.9 A228 228 0 1 1 366.5 455.4" fill="none" stroke="rgba(196,226,210,0.20)" stroke-width="9"/>
-      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="rgba(18,26,23,0.55)"
-            stroke-width="36" stroke-dasharray="3 58.25"/>
-      <path d="M131.7 91.1 A206.5 206.5 0 1 1 356.1 436.6" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
-      <path d="M110.7 63.1 A241.5 241.5 0 1 1 373.1 467.2" fill="none" stroke="rgba(20,28,26,0.65)" stroke-width="2.5"/>
-    </g>
-    <g mask="url(#roachMaskFull)">
-      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="url(#roachFillGrad)" stroke-width="36"/>
-      <path d="M118.8 73.9 A228 228 0 1 1 366.5 455.4" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="9"/>
-      <path d="M121.2 77.1 A224 224 0 1 1 364.6 451.9" fill="none" stroke="rgba(30,20,10,0.55)"
-            stroke-width="36" stroke-dasharray="3 58.25"/>
-      <path d="M131.7 91.1 A206.5 206.5 0 1 1 356.1 436.6" fill="none" stroke="rgba(30,20,10,0.65)" stroke-width="2.5"/>
-      <path d="M110.7 63.1 A241.5 241.5 0 1 1 373.1 467.2" fill="none" stroke="rgba(30,20,10,0.65)" stroke-width="2.5"/>
-    </g>
-    <g class="chargeFill" mask="url(#roachChargeMask)">
-      <path d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="url(#roachChargeGrad)" stroke-width="36"/>
-      <path d="M118.8 73.9 A228 228 0 0 0 366.5 455.4" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="9"/>
-      <path d="M121.2 77.1 A224 224 0 0 0 364.6 451.9" fill="none" stroke="rgba(40,8,4,0.55)"
-            stroke-width="36" stroke-dasharray="3 58.25"/>
-      <path d="M131.7 91.1 A206.5 206.5 0 0 0 356.1 436.6" fill="none" stroke="rgba(40,10,5,0.65)" stroke-width="2.5"/>
-      <path d="M110.7 63.1 A241.5 241.5 0 0 0 373.1 467.2" fill="none" stroke="rgba(40,10,5,0.65)" stroke-width="2.5"/>
-    </g>
-  </svg>
-  <div class="hpPlateWrap" aria-hidden="true"><img class="hpPlateImg" src="assets/asset30.webp" width="216" height="86" alt="" draggable="false"><div class="hpPlate brass-num" id="roachnum" data-brass-value="100"><img src="assets/asset53.webp" width="134" height="257" alt="" draggable="false"><img src="assets/asset52.webp" width="191" height="260" alt="" draggable="false"><img src="assets/asset52.webp" width="191" height="260" alt="" draggable="false"></div></div>
+  <div class="char-medal">
+    <img class="char-art" src="assets/asset27.webp" alt="" draggable="false">
+    <img class="char-art char-wounded" src="assets/asset28.webp" alt="" draggable="false">
+    <canvas class="char-fill" id="roachFill" width="429" height="436" aria-hidden="true"></canvas>
+    <div class="char-num brass-num" id="roachnum" aria-hidden="true" data-brass-value="100"><img src="assets/asset50.webp" alt="" draggable="false"><img src="assets/asset49.webp" alt="" draggable="false"><img src="assets/asset49.webp" alt="" draggable="false"></div>
+  </div>
 </div>
-<div id="countdown" aria-hidden="true"><img id="countdownImg" src="assets/asset55.webp" width="175" height="258" decoding="sync" alt="" draggable="false"></div>
+<div id="countdown" aria-hidden="true"><img id="countdownImg" src="assets/asset61.webp" width="445" height="640" decoding="sync" alt="" draggable="false"></div>
 <div id="banner"></div>
 <div id="photoVignette"></div>
 <div id="grain"></div>
@@ -2231,85 +2335,103 @@
 <div id="menu" role="dialog" aria-label="Menu principale">
   <div class="menu-inner">
     <h1 class="sr-only">Laser Snail Survival</h1>
-    <div class="menu-logo" aria-hidden="true"><img src="assets/asset49.webp" alt="" draggable="false"></div>
-    <div class="record-plaque" id="menuRecord" role="img" aria-label="Record da stabilire">
-      <img src="assets/asset51.webp" alt="" draggable="false">
-      <span class="record-num kills brass-num" id="menuRecordKills" aria-hidden="true" data-brass-value="0"><img src="assets/asset52.webp" alt="" draggable="false"></span>
-      <span class="record-num waves brass-num" id="menuRecordWaves" aria-hidden="true" data-brass-value="0"><img src="assets/asset52.webp" alt="" draggable="false"></span>
+    <div class="menu-logo" aria-hidden="true"><img src="assets/asset47.webp" alt="" draggable="false"></div>
+    <div class="menu-record" id="menuRecord" role="img" aria-label="Record da stabilire">
+      <div class="menu-record-row"><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span><span class="brass-num" id="menuRecordKills" aria-hidden="true" data-brass-value="0"><img src="assets/asset49.webp" alt="" draggable="false"></span></div>
+      <div class="menu-record-row"><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span><span class="brass-num" id="menuRecordWaves" aria-hidden="true" data-brass-value="0"><img src="assets/asset49.webp" alt="" draggable="false"></span></div>
     </div>
-    <button id="playBtn" class="plaque" disabled aria-label="Gioca (download in corso)"><img src="assets/asset41.webp" alt="" draggable="false"></button>
+    <button id="playBtn" class="plaque" disabled aria-label="Gioca (download in corso)"><img src="assets/asset40.webp" alt="" draggable="false"></button>
     <div class="menu-grid">
-      <button class="plaque js-open-options" aria-label="Opzioni"><img src="assets/asset43.webp" alt="" draggable="false"></button>
-      <button class="plaque" id="openExtra" aria-label="Extra"><img src="assets/asset45.webp" alt="" draggable="false"></button>
+      <button class="plaque js-open-options" aria-label="Opzioni"><img src="assets/asset42.webp" alt="" draggable="false"></button>
+      <button class="plaque" id="openExtra" aria-label="Extra"><img src="assets/asset44.webp" alt="" draggable="false"></button>
     </div>
   </div>
 </div>
 <div id="bootScreen" role="progressbar" aria-label="Caricamento in corso"
   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-  <img src="assets/asset50.webp" alt="Caricamento in corso" draggable="false">
-  <div id="bootRetry">Download non riuscito · tocca per riprovare</div>
+  <img src="assets/asset48.webp" alt="Caricamento in corso" draggable="false">
+  <div id="bootRetry" aria-label="Scaricamento non riuscito, tocca per riprovare"><span class="phrase-imgs" style="--word-h:13px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span></span></div>
 </div>
 <div id="err"></div>
 <div id="over"><div class="card">
-  <div class="over-medal" aria-hidden="true"><img class="medalImg" src="assets/asset28.webp" alt="" draggable="false"></div>
-  <h1>Le formiche hanno vinto</h1>
-  <div id="overNewRecord">NUOVO RECORD!</div>
-  <p id="overstats"></p>
+  <div class="over-medal" aria-hidden="true"><img src="assets/asset26.webp" alt="" draggable="false"></div>
+  <h1 class="over-title" aria-label="Gli insetti hanno vinto"><span class="word-imgs" aria-hidden="true"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span></h1>
+  <div id="overNewRecord" aria-label="Nuovo record"><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"></span></div>
+  <div class="over-score-plaque" id="overScore" role="img" aria-label="Punteggio 0 punti">
+    <span class="over-score-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span></span>
+    <span class="over-score-num" id="overScoreNum" aria-hidden="true"></span>
+  </div>
+  <div class="over-stats">
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overKills"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overAnts"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overWasps"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overWave"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset65.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overCombo"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overTime"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset77.webp" alt="" draggable="false"></span></span><span class="over-stat-val over-mutations" id="overMutations"></span></div>
+  </div>
   <p id="overRecord"></p>
   <div class="over-btns">
-    <button id="again" class="btn-main">RIGIOCA</button>
-    <button id="menuBtn" class="btn-alt">MENU</button>
+    <button id="again" class="btn-main" aria-label="Rigioca"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></button>
+    <button id="menuBtn" class="btn-alt" aria-label="Menu"><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span></button>
   </div>
 </div></div>
+<div id="mutation" role="dialog" aria-modal="true" aria-label="Scegli una mutazione">
+  <div class="mutation-inner">
+    <h2 class="mutation-title" aria-label="Mutazione"><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span></h2>
+    <p class="mutation-sub" aria-label="Scegli un potenziamento"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span></p>
+    <div class="mutation-cards" id="mutationCards"></div>
+  </div>
+</div>
 <div id="pause" role="dialog" aria-modal="true" aria-label="Pausa">
   <div class="pause-plaques">
-    <button id="pauseResume" class="plaque" aria-label="Continua"><img src="assets/asset42.webp" alt="" draggable="false"></button>
+    <button id="pauseResume" class="plaque" aria-label="Continua"><img src="assets/asset41.webp" alt="" draggable="false"></button>
     <div class="pause-row">
-      <button id="pauseOptions" class="plaque js-open-options" aria-label="Opzioni"><img src="assets/asset43.webp" alt="" draggable="false"></button>
-      <button id="pauseMenu" class="plaque" aria-label="Esci al menu principale"><img src="assets/asset47.webp" alt="" draggable="false"></button>
+      <button id="pauseOptions" class="plaque js-open-options" aria-label="Opzioni"><img src="assets/asset42.webp" alt="" draggable="false"></button>
+      <button id="pauseMenu" class="plaque" aria-label="Esci al menu principale"><img src="assets/asset46.webp" alt="" draggable="false"></button>
     </div>
   </div>
 </div>
 <div class="panel sheet" id="panelOptions" role="dialog" aria-modal="true" aria-label="Opzioni">
   <div class="card">
     <div class="panel-head">
-      <div class="head-targa" aria-hidden="true"><img src="assets/asset43.webp" alt="" draggable="false"></div>
+      <div class="head-targa" aria-hidden="true"><img src="assets/asset42.webp" alt="" draggable="false"></div>
     </div>
     <h2 class="sr-only">Opzioni</h2>
     <div class="opt-group" id="optMusic">
       <div class="opt-head">
-        <img class="opt-label" src="assets/asset74.webp" alt="Musica" draggable="false">
-        <button type="button" class="opt-toggle js-channel-toggle" data-channel="music" aria-label="Musica attiva. Tocca per disattivare" aria-pressed="true"><img class="js-toggle-img" src="assets/asset69.webp" alt="" draggable="false"></button>
+        <img class="opt-label" src="assets/asset96.webp" alt="Musica" draggable="false">
+        <button type="button" class="opt-toggle js-channel-toggle" data-channel="music" aria-label="Musica attiva. Tocca per disattivare" aria-pressed="true"><img class="js-toggle-img" src="assets/asset91.webp" alt="" draggable="false"></button>
       </div>
       <div class="opt-slider-row">
         <div class="brass-slider">
-          <img class="slider-track" src="assets/asset77.webp" alt="" draggable="false" aria-hidden="true">
-          <img class="slider-knob" id="knobMusic" src="assets/asset78.webp" alt="" draggable="false" aria-hidden="true">
+          <img class="slider-track" src="assets/asset99.webp" alt="" draggable="false" aria-hidden="true">
+          <img class="slider-knob" id="knobMusic" src="assets/asset101.webp" alt="" draggable="false" aria-hidden="true">
           <input id="volMusic" type="range" min="0" max="100" step="1" value="85" aria-label="Volume musica">
         </div>
-        <output id="volMusicOut" aria-label="85"><span class="brass-num" id="volMusicNum" aria-hidden="true" data-brass-value="85"><img src="assets/asset60.webp" alt="" draggable="false"><img src="assets/asset57.webp" alt="" draggable="false"></span></output>
+        <output id="volMusicOut" aria-label="85"><span class="brass-num" id="volMusicNum" aria-hidden="true" data-brass-value="85"><img src="assets/asset57.webp" alt="" draggable="false"><img src="assets/asset54.webp" alt="" draggable="false"></span></output>
       </div>
     </div>
     <div class="opt-group" id="optSfx">
       <div class="opt-head">
-        <img class="opt-label" src="assets/asset75.webp" alt="Effetti" draggable="false">
-        <button type="button" class="opt-toggle js-channel-toggle" data-channel="sfx" aria-label="Effetti attivi. Tocca per disattivare" aria-pressed="true"><img class="js-toggle-img" src="assets/asset71.webp" alt="" draggable="false"></button>
+        <img class="opt-label" src="assets/asset97.webp" alt="Effetti" draggable="false">
+        <button type="button" class="opt-toggle js-channel-toggle" data-channel="sfx" aria-label="Effetti attivi. Tocca per disattivare" aria-pressed="true"><img class="js-toggle-img" src="assets/asset93.webp" alt="" draggable="false"></button>
       </div>
       <div class="opt-slider-row">
         <div class="brass-slider">
-          <img class="slider-track" src="assets/asset77.webp" alt="" draggable="false" aria-hidden="true">
-          <img class="slider-knob" id="knobSfx" src="assets/asset78.webp" alt="" draggable="false" aria-hidden="true">
+          <img class="slider-track" src="assets/asset100.webp" alt="" draggable="false" aria-hidden="true">
+          <img class="slider-knob" id="knobSfx" src="assets/asset101.webp" alt="" draggable="false" aria-hidden="true">
           <input id="volSfx" type="range" min="0" max="100" step="1" value="100" aria-label="Volume effetti">
         </div>
-        <output id="volSfxOut" aria-label="100"><span class="brass-num" id="volSfxNum" aria-hidden="true" data-brass-value="100"><img src="assets/asset53.webp" alt="" draggable="false"><img src="assets/asset52.webp" alt="" draggable="false"><img src="assets/asset52.webp" alt="" draggable="false"></span></output>
+        <output id="volSfxOut" aria-label="100"><span class="brass-num" id="volSfxNum" aria-hidden="true" data-brass-value="100"><img src="assets/asset50.webp" alt="" draggable="false"><img src="assets/asset49.webp" alt="" draggable="false"><img src="assets/asset49.webp" alt="" draggable="false"></span></output>
       </div>
     </div>
     <div class="opt-group">
       <div class="opt-head">
-        <img class="opt-label" src="assets/asset76.webp" alt="Grafica" draggable="false">
+        <img class="opt-label" src="assets/asset98.webp" alt="Grafica" draggable="false">
       </div>
       <div class="grafica-seg seg" role="group" aria-label="Qualità grafica">
-        <img id="graficaImg" src="assets/asset81.webp" alt="" draggable="false" aria-hidden="true">
+        <img id="graficaImg" src="assets/asset104.webp" alt="" draggable="false" aria-hidden="true">
         <div class="seg-btns">
           <button type="button" data-q="bassa" aria-pressed="false" aria-label="Grafica bassa"></button>
           <button type="button" data-q="media" aria-pressed="false" aria-label="Grafica media"></button>
@@ -2317,49 +2439,54 @@
         </div>
       </div>
     </div>
-    <button class="plaque panel-close" data-close aria-label="Chiudi opzioni"><img src="assets/asset73.webp" alt="" draggable="false"></button>
+    <button class="plaque panel-close" data-close aria-label="Chiudi opzioni"><img src="assets/asset95.webp" alt="" draggable="false"></button>
   </div>
 </div>
 <div class="panel sheet" id="panelCharacters" role="dialog" aria-modal="true" aria-label="Personaggi">
   <div class="card">
     <div class="panel-head">
-      <div class="head-targa" aria-hidden="true"><img src="assets/asset44.webp" alt="" draggable="false"></div>
+      <div class="head-targa" aria-hidden="true"><img src="assets/asset43.webp" alt="" draggable="false"></div>
     </div>
     <h2 class="sr-only">Personaggi</h2>
     <div class="char-row">
-      <img class="char-img" src="assets/asset66.webp" alt="Lumaca" draggable="false">
-      <div><h3>Lumaca</h3><p>La protagonista: laser dagli occhi, raggiungi i barili radioattivi e sopravvivi alle ondate.</p></div>
+      <img class="char-img" src="assets/asset87.webp" alt="Lumaca" draggable="false">
+      <div><h3 aria-label="Lumaca"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></h3><p aria-label="La protagonista: laser dagli occhi, sopravvivi alle ondate, scegli le mutazioni e usa i barili di ricarica."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset65.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     <div class="char-row">
-      <img class="char-img" src="assets/asset67.webp" alt="Formica" draggable="false">
-      <div><h3>Formica</h3><p>La nemica: arriva in ondate sempre più fitte e morde da vicino.</p></div>
+      <img class="char-img" src="assets/asset88.webp" alt="Formica" draggable="false">
+      <div><h3 aria-label="Formica"><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></h3><p aria-label="La nemica: arriva in ondate sempre più fitte e morde da vicino."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     <div class="char-row">
-      <img class="char-img" src="assets/asset68.webp" alt="Scarafaggio" draggable="false">
-      <div><h3>Scarafaggio</h3><p>La cavalcatura: salici da dietro e guidalo, ma quando muore esplode.</p></div>
+      <img class="char-img" src="assets/asset90.webp" alt="Vespa" draggable="false">
+      <div><h3 aria-label="Vespa"><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></h3><p aria-label="La nemica volante: dalla terza ondata gira sopra di te e si tuffa per pungere. Tre colpi di laser per abbatterla."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset65.webp" alt="" draggable="false"><img src="assets/asset65.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></span></p></div>
     </div>
-    <button class="plaque panel-close" data-close aria-label="Torna a Extra"><img src="assets/asset73.webp" alt="" draggable="false"></button>
+    <div class="char-row">
+      <img class="char-img" src="assets/asset89.webp" alt="Scarafaggio" draggable="false">
+      <div><h3 aria-label="Scarafaggio"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span></h3><p aria-label="La cavalcatura: salici da dietro e guidalo, quando muore esplode."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span></span></p></div>
+    </div>
+    <button class="plaque panel-close" data-close aria-label="Torna a Extra"><img src="assets/asset95.webp" alt="" draggable="false"></button>
   </div>
 </div>
 <div class="panel sheet" id="panelExtra" role="dialog" aria-modal="true" aria-label="Extra">
   <div class="card">
     <div class="panel-head">
-      <div class="head-targa" aria-hidden="true"><img src="assets/asset45.webp" alt="" draggable="false"></div>
+      <div class="head-targa" aria-hidden="true"><img src="assets/asset44.webp" alt="" draggable="false"></div>
     </div>
     <h2 class="sr-only">Extra</h2>
-    <button class="plaque extra-btn" id="openCharacters" aria-label="Personaggi"><img src="assets/asset44.webp" alt="" draggable="false"></button>
-    <button class="plaque credits-btn" id="toggleCredits" aria-label="Riconoscimenti" aria-expanded="false"><img src="assets/asset46.webp" alt="" draggable="false"></button>
+    <button class="plaque extra-btn" id="openCharacters" aria-label="Personaggi"><img src="assets/asset43.webp" alt="" draggable="false"></button>
+    <button class="plaque credits-btn" id="toggleCredits" aria-label="Riconoscimenti" aria-expanded="false"><img src="assets/asset45.webp" alt="" draggable="false"></button>
     <div class="credits-list" id="creditsList">
       <p><b>Musica</b> — Fight for Better Future e Boss Battle #6–#9 Metal di nene (OpenGameArt) · CC0</p>
-      <p><b>Texture e modelli</b> — Poly Haven · CC0; tarassaco «Dandelion 01» Poly Haven · CC0; decal ambientCG «Leaking 001» · CC0</p>
+      <p><b>Texture e modelli</b> — Poly Haven · CC0; fragola «Strawberries» di vinish.dev · CC BY 4.0; decal ambientCG «Leaking 001» · CC0</p>
+      <p><b>Modello vespa</b> — «Hornet» di absol (Sketchfab) · CC BY 4.0</p>
       <p><b>Grafica menu e HUD</b> — tavole e medaglioni di Salvatore</p>
     </div>
-    <button class="plaque panel-close" data-close aria-label="Chiudi extra"><img src="assets/asset73.webp" alt="" draggable="false"></button>
+    <button class="plaque panel-close" data-close aria-label="Chiudi extra"><img src="assets/asset95.webp" alt="" draggable="false"></button>
   </div>
 </div>
 
 
 
-<script>(function(){var seq=["assets/asset6.js", "assets/asset7.js", "assets/asset88.js"];function next(i){if(i>=seq.length)return;fetch(seq[i]).then(function(r){return r.text()}).then(function(t){(0,eval)(t);next(i+1)}).catch(function(e){console.error("boot",seq[i],e);next(i+1)})}next(0)})();</script>
+<script>(function(){var seq=["assets/asset6.js", "assets/asset7.js", "assets/asset116.js"];function next(i){if(i>=seq.length)return;fetch(seq[i]).then(function(r){return r.text()}).then(function(t){(0,eval)(t);next(i+1)}).catch(function(e){console.error("boot",seq[i],e);next(i+1)})}next(0)})();</script>
 </body>
 </html>
