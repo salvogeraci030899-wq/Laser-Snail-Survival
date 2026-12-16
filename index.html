@@ -33,38 +33,45 @@
    in sequenza e in loop, uguale in tutte le versioni
    (space e Pages); finita l'ultima si riparte dalla prima.
    Convertite da WAV a MP3 128k con loudnorm -14 LUFS.
-   MAI un elemento audio per la musica: iOS lo registra
-   come riproduzione di sistema (Now Playing) e attiva il
-   mini player nella Dynamic Island / schermata di blocco.
-   La musica va in WebAudio con AudioBufferSourceNode, lo
-   stesso percorso degli effetti sonori, che il mini player
-   non lo attivano mai. In piu si azzera la MediaSession,
-   cosi nessuna scheda "in riproduzione" resta agganciata.
+   Motore: elemento audio HTML (new Audio), NON WebAudio.
+   La versione WebAudio restava muta su iPhone (scheda
+   Safari e Pages) nonostante sblocco nel gesto, resume e
+   watchdog: su iOS WebAudio viene zittito anche
+   dall'interruttore silenzioso, mentre un elemento audio
+   e riproduzione media di sistema e suona comunque.
+   Priorita alla musica udibile; il mini player iOS si
+   limita azzerando la MediaSession (metadata null,
+   playbackState "none") a ogni avvio e a ogni tocco.
    Caricamento come le texture (in PWA da Pages un src
    diretto prende 404 perche gli asset esistono solo come
    .b64 ricomposti dall'hook su fetch): fetch prima dalla
    cache locale del precaricamento, poi rete con URL pulito,
-   byte verificati esatti, decodeAudioData e via. In memoria
-   resta una sola traccia decodificata alla volta (i byte
-   compressi delle cinque sono ~4,2 MB); la prossima si
-   decodifica a fine traccia, con i byte gia pronti.
-   Browser contro PWA: in PWA iOS lascia partire l'audio
-   da solo, nella scheda Safari no: il contesto nasce
-   sospeso e un resume() nudo non basta a sbloccarlo, e una
-   sorgente avviata mentre il contesto e sospeso puo non
-   suonare mai (musica muta nel browser, ok in PWA). Per
-   questo: se il contesto non gira, la traccia decodificata
-   resta in attesa (pending) senza avviare la sorgente; al
-   primo tocco vero si fa lo sblocco iOS completo in sincrono
-   dentro il gesto (buffer silenzioso da 1 campione +
-   resume) e solo allora la sorgente parte, dall'inizio a
-   volume pieno. Se invece il contesto parte da solo (PWA),
-   lo statechange fa partire la traccia in attesa. I
-   listener del tocco restano sempre armati: se il sistema
-   interrompe l'audio, il tocco successivo (o il ritorno
-   nell'app) lo riavvia, ricreando la sorgente.
-   Il contesto e condiviso con gli effetti del gioco
-   (window.__lsAudioCtx). Stato in window.__lsAutoplay. */
+   byte verificati esatti, e dai byte si crea un blob URL
+   che diventa il src dell'elemento. I blob delle tracce
+   gia caricate restano pronti: al primo tocco vero play()
+   parte in sincrono dentro il gesto, senza attese.
+   Avvio: si prova subito all'apertura (in PWA iOS lo
+   lascia fare, nella scheda Safari puo essere rifiutato);
+   i listener del tocco restano sempre armati e a ogni
+   tocco, finche l'elemento non risulta in riproduzione,
+   si richiama play() in sincrono nel gesto. Un rifiuto
+   non blocca mai per sempre: si riprova al tocco dopo.
+   Fine traccia: evento ended, si passa alla successiva e
+   dopo l'ultima si riparte dalla prima. Una traccia che
+   fallisce (caricamento, byte sbagliati, errore elemento)
+   si salta e si passa alla successiva; se falliscono
+   tutte, riprova da capo dopo pochi secondi e comunque
+   al prossimo tocco.
+   Volume da impostazioni sull'elemento, in tempo reale
+   da slider; volume 0 (toggle spento o slider a zero)
+   mette in pausa l'elemento e riaccendendo si riprende
+   dallo stesso punto. Pausa voluta dal gioco
+   (__lsMusicPause): un tocco generico non la fa
+   ripartire, la ripresa passa solo da __lsMusicKick.
+   Gli effetti sonori restano WebAudio, contesto separato
+   del gioco: i due motori non si interferiscono.
+   Stato in window.__lsAutoplay, elemento in
+   window.__lsMusicEl (diagnosi). */
 (function () {
   try {
     var vol = 0.85;
@@ -88,34 +95,40 @@
     // Misure esatte (come nel precaricamento): byte diversi
     // = file sbagliato, mai accettato in silenzio.
     var SIZES = [1090989, 838701, 758847, 816883, 680493];
-    var CACHE_NAME = "laser-snail-v20261216m";
+    var CACHE_NAME = "laser-snail-v20261216n";
     var trackIdx = 0, trackErrors = 0;
-    var ctx = null, gain = null, source = null;
-    var buffer = null, bufferIdx = -1;
-    var playing = false, starting = false, userPaused = false;
-    var startingSince = 0, retryTimer = null;
-    var pending = false; // decodificata, aspetta lo sblocco
-    var startedAt = 0, offset = 0, gen = 0;
+    var el = null;        // elemento audio della musica
+    var elIdx = -1;       // traccia caricata nell'elemento
+    var blobUrls = TRACKS.map(function () { return null; });
     var bytes = TRACKS.map(function () { return null; });
     var loading = TRACKS.map(function () { return null; });
+    var userPaused = false;      // pausa voluta dal gioco
+    var zeroPaused = vol <= 0;   // toggle spento / volume 0
+    var starting = false, startingSince = 0, pendingIdx = -1;
+    var gen = 0, retryTimer = null;
     window.__lsMusicTracks = TRACKS;
     window.__lsMusicIndex = 0;
     var probe = window.__lsAutoplay =
-      { attempts: [], audible: false, source: "webaudio" };
+      { attempts: [], audible: false, source: "audio-element" };
     var EVENTS = ["pointerdown", "touchstart", "touchend",
       "pointerup", "click", "keydown"];
+    function isPlaying() {
+      return !!(el && elIdx === trackIdx &&
+        !el.paused && !el.ended);
+    }
     function audible() {
-      return !!(playing && ctx && ctx.state === "running");
+      return isPlaying() && window.__lsMusicVol > 0;
     }
     function note(what) {
       probe.attempts.push(what + ":" +
-        (audible() ? "audible" : ctx ? ctx.state : "noctx"));
+        (isPlaying() ? "playing"
+          : el ? (el.paused ? "paused" : "loading") : "noel"));
       if (probe.attempts.length > 40) probe.attempts.shift();
       probe.audible = audible();
     }
     // Niente scheda Now Playing: metadata azzerati e stato
-    // "none", cosi iOS non ha nulla da mostrare nel mini
-    // player anche se qualcosa l'avesse agganciata.
+    // "none", cosi iOS ha il meno possibile da mostrare nel
+    // mini player. La musica udibile viene prima comunque.
     function clearMediaSession() {
       try {
         if (navigator.mediaSession) {
@@ -125,59 +138,37 @@
       } catch (e) { /* niente da azzerare */ }
     }
     clearMediaSession();
-    function ensureCtx() {
-      if (ctx) return ctx;
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      try { ctx = new AC(); } catch (e) { ctx = null; return null; }
-      gain = ctx.createGain();
-      gain.gain.value = window.__lsMusicVol;
-      gain.connect(ctx.destination);
-      // Condiviso col gioco: gli effetti usano lo stesso
-      // contesto, un solo sblocco al primo tocco.
-      window.__lsAudioCtx = ctx;
-      if (ctx.addEventListener)
-        ctx.addEventListener("statechange", function () {
-          note("ctx-" + ctx.state);
-          if (ctx.state === "running") {
-            clearMediaSession();
-            startPending();
-          }
-        });
-      return ctx;
-    }
-    function resumeCtx() {
-      if (!ctx || ctx.state === "running") return;
-      try {
-        var p = ctx.resume();
-        if (p && p.then) p.then(function () {
-            note("resume");
-            startPending();
-          }, function () { note("resume-rejected"); });
-      } catch (e) { note("resume-error"); }
-    }
-    // Sblocco iOS: dentro il gesto vero, oltre al resume si
-    // fa suonare un buffer silenzioso da 1 campione, cosi
-    // Safari attiva davvero l'uscita audio. Senza, nella
-    // scheda browser il contesto puo restare muto anche se
-    // risulta "running" (in PWA non serve, ma non guasta).
-    function unlockCtx() {
-      if (!ctx) return;
-      try {
-        var b = ctx.createBuffer(1, 1, 22050);
-        var src = ctx.createBufferSource();
-        src.buffer = b;
-        src.connect(ctx.destination);
-        src.start(0);
-      } catch (e) { /* il resume resta la via principale */ }
-      resumeCtx();
-    }
-    function startPending() {
-      if (!pending || userPaused || !buffer ||
-          bufferIdx !== trackIdx) return;
-      if (!ctx || ctx.state !== "running") return;
-      playBuffer(trackIdx, buffer, offset, "pending-start",
-        true);
+    function ensureEl() {
+      if (el) return el;
+      el = new Audio();
+      el.preload = "auto";
+      el.playsInline = true;
+      try { el.setAttribute("playsinline", ""); }
+      catch (e) { /* proprieta gia impostata */ }
+      el.loop = false; // la playlist la gestisce "ended"
+      el.volume = window.__lsMusicVol;
+      el.addEventListener("playing", function () {
+        starting = false;
+        playPending = false;
+        trackErrors = 0;
+        clearMediaSession();
+        note("playing");
+        preloadNext();
+      });
+      el.addEventListener("ended", function () {
+        note("ended");
+        if (userPaused || zeroPaused) return;
+        trackErrors = 0;
+        startTrack((trackIdx + 1) % TRACKS.length, "ended");
+      });
+      el.addEventListener("error", function () {
+        if (!el.error || elIdx !== trackIdx) return;
+        failTrack(trackIdx,
+          new Error("audio error " + el.error.code),
+          "el-error");
+      });
+      window.__lsMusicEl = el;
+      return el;
     }
     // --- Caricamento byte tracce via fetch (vedi sopra) ---
     function checkBytes(idx, buf) {
@@ -204,10 +195,8 @@
         return Promise.reject(e);
       }
     }
-    // Timeout su caricamento e decodifica: su iOS, con il
-    // contesto sospeso/interrotto, decodeAudioData puo non
-    // richiamare mai ne successo ne errore. Senza timeout
-    // la musica restava bloccata in starting per sempre.
+    // Timeout sul caricamento: senza, un fetch appeso
+    // teneva la musica bloccata in starting per sempre.
     function withTimeout(promise, ms, label) {
       return new Promise(function (res, rej) {
         var done = false;
@@ -256,88 +245,77 @@
       }
       return loading[idx];
     }
-    function decode(buf) {
-      return withTimeout(new Promise(function (res, rej) {
-        // slice: decodeAudioData stacca (svuota) il buffer
-        // che riceve; la copia lascia i byte pronti per il
-        // prossimo giro di playlist senza riscaricare.
-        try {
-          var p = ctx.decodeAudioData(buf.slice(0), res, rej);
-          if (p && p.then) p.then(res, rej);
-        } catch (e) { rej(e); }
-      }), 10000, "decodifica traccia");
+    function makeBlob(idx, buf) {
+      if (!blobUrls[idx])
+        blobUrls[idx] = URL.createObjectURL(
+          new Blob([buf], { type: "audio/mpeg" }));
+      return blobUrls[idx];
     }
-    function stopSource() {
-      if (source) {
-        var s = source;
-        source = null;
-        s.onended = null;
-        try { s.stop(); } catch (e) { /* gia ferma */ }
-        try { s.disconnect(); } catch (e) { /* gia staccata */ }
-      }
-      playing = false;
+    // Blob della prossima pronto in anticipo: a fine
+    // traccia il cambio e immediato, senza attese di rete.
+    function preloadNext() {
+      var next = (trackIdx + 1) % TRACKS.length;
+      if (blobUrls[next]) return;
+      loadBytes(next).then(function (buf) {
+        makeBlob(next, buf);
+      }).catch(function () { /* riprova al suo turno */ });
     }
-    function playBuffer(idx, decoded, atOffset, name, force) {
-      // Contesto sospeso (scheda Safari prima del primo
-      // tocco): NON avviare la sorgente, resterebbe muta.
-      // La traccia resta in attesa e parte allo sblocco
-      // (tocco vero o statechange in PWA). force = siamo
-      // dentro il gesto di sblocco, si parte subito.
-      if (!force && ctx && ctx.state !== "running") {
-        buffer = decoded;
-        bufferIdx = idx;
-        offset = atOffset || 0;
-        if (offset >= decoded.duration) offset = 0;
-        pending = true;
-        playing = false;
-        starting = false;
-        note("pending");
-        resumeCtx();
+    var playPending = false, playPendingSince = 0;
+    function tryPlay(name) {
+      if (!el || userPaused || zeroPaused) {
+        note(name + "-held");
         return;
       }
-      pending = false;
-      stopSource();
-      buffer = decoded;
-      bufferIdx = idx;
-      var myGen = ++gen;
-      var s = ctx.createBufferSource();
-      s.buffer = decoded;
-      s.connect(gain);
-      source = s;
-      offset = atOffset || 0;
-      if (offset >= decoded.duration) offset = 0;
-      startedAt = ctx.currentTime - offset;
-      s.onended = function () {
-        if (myGen !== gen || source !== s) return;
-        source = null;
-        playing = false;
-        // Libera la traccia finita prima di decodificare la
-        // prossima: una sola decodificata in memoria.
-        buffer = null;
-        bufferIdx = -1;
-        offset = 0;
-        trackErrors = 0;
-        startTrack((trackIdx + 1) % TRACKS.length, 0, "ended");
-      };
-      gain.gain.value = window.__lsMusicVol;
-      s.start(0, offset);
-      playing = true;
-      starting = false;
-      trackErrors = 0;
+      if (!el.paused && !el.ended) { note(name); return; }
+      // Un play() e gia in volo (cambio traccia, watchdog):
+      // un secondo play() sopra puo essere rifiutato e
+      // confondere lo stato. Si aspetta che si risolva; se
+      // resta appeso oltre 3 secondi si riprova comunque.
+      if (playPending &&
+          Date.now() - playPendingSince < 3000) {
+        note(name + "-play-pending");
+        return;
+      }
       clearMediaSession();
-      note(name || "play");
-      // Byte della prossima pronti in anticipo: a fine
-      // traccia resta solo la decodifica, pausa minima.
-      loadBytes((idx + 1) % TRACKS.length)
-        .catch(function () { /* riprova al suo turno */ });
-      resumeCtx(); // autoplay: se iOS rifiuta, primo tocco
+      var p = null;
+      try { p = el.play(); }
+      catch (e) { note(name + "-play-throw"); return; }
+      if (p && p.then) {
+        playPending = true;
+        playPendingSince = Date.now();
+        p.then(function () {
+          playPending = false;
+          clearMediaSession();
+          note(name + "-play-ok");
+        }, function () {
+          playPending = false;
+          // Rifiutato (niente gesto ancora): mai bloccato
+          // per sempre, si riprova al prossimo tocco vero.
+          note(name + "-play-rejected");
+        });
+      } else note(name + "-play");
+    }
+    // Monta la traccia nell'elemento (se non c'e gia) e la
+    // fa partire. Col blob gia pronto tutto avviene in
+    // sincrono: dentro un tocco vero play() e nel gesto.
+    function attachAndPlay(idx, name) {
+      ensureEl();
+      starting = false;
+      if (elIdx !== idx) {
+        elIdx = idx;
+        el.src = blobUrls[idx];
+        try { el.load(); } catch (e) { /* play riprova */ }
+      } else if (el.ended) {
+        try { el.currentTime = 0; } catch (e) { /* via */ }
+      }
+      el.volume = window.__lsMusicVol;
+      tryPlay(name);
     }
     // Una traccia che fallisce (caricamento, byte sbagliati,
-    // decodifica, timeout) non deve mai lasciare silenzio
-    // totale: errore in console, si passa alla successiva;
-    // se falliscono tutte, riprova da capo dopo pochi
-    // secondi e comunque al prossimo tocco (kick azzera gli
-    // errori). starting torna sempre false.
+    // errore elemento, timeout) non deve mai lasciare
+    // silenzio totale: errore in console, si passa alla
+    // successiva; se falliscono tutte, riprova da capo dopo
+    // pochi secondi e comunque al prossimo tocco.
     function failTrack(idx, err, name) {
       starting = false;
       note("load" + idx + "-failed");
@@ -346,101 +324,119 @@
           " non avviata (" + TRACKS[idx] + "):",
           err && err.message ? err.message : err);
       } catch (e) { /* console non disponibile */ }
+      if (blobUrls[idx]) {
+        try { URL.revokeObjectURL(blobUrls[idx]); }
+        catch (e) { /* gia revocato */ }
+        blobUrls[idx] = null;
+      }
       bytes[idx] = null;
-      if (userPaused) return;
+      if (elIdx === idx) elIdx = -1;
+      if (userPaused || zeroPaused) return;
       if (++trackErrors < TRACKS.length) {
-        startTrack((idx + 1) % TRACKS.length, 0, name);
+        startTrack((idx + 1) % TRACKS.length, name);
       } else {
         trackErrors = 0;
         clearTimeout(retryTimer);
         retryTimer = setTimeout(function () {
-          if (!userPaused && !playing && !starting)
-            startTrack(trackIdx, offset, "retry");
+          if (!userPaused && !zeroPaused && !isPlaying() &&
+              !starting)
+            startTrack(trackIdx, "retry");
         }, 4000);
       }
     }
-    function startTrack(idx, atOffset, name) {
-      if (starting && idx === trackIdx) return;
-      ensureCtx();
-      if (!ctx) return;
-      starting = true;
-      startingSince = Date.now();
-      userPaused = false;
+    function startTrack(idx, name) {
+      ensureEl();
       trackIdx = idx;
       window.__lsMusicIndex = idx;
+      if (blobUrls[idx]) {
+        // Pronta: monta e suona subito, in sincrono se
+        // siamo dentro un gesto. In pausa voluta o volume
+        // zero si monta soltanto, pronta alla ripresa.
+        if (userPaused || zeroPaused) {
+          if (elIdx !== idx) {
+            elIdx = idx;
+            el.src = blobUrls[idx];
+            try { el.load(); } catch (e) { /* via */ }
+          }
+          el.volume = window.__lsMusicVol;
+          note(name + "-held");
+        } else attachAndPlay(idx, name);
+        return;
+      }
+      if (starting && pendingIdx === idx) return;
+      starting = true;
+      startingSince = Date.now();
+      pendingIdx = idx;
       var myGen = ++gen;
       try {
         loadBytes(idx).then(function (buf) {
-          if (myGen !== gen) return null;
-          return decode(buf);
-        }).then(function (decoded) {
-          if (!decoded || myGen !== gen) return;
-          playBuffer(idx, decoded, atOffset, name);
+          if (myGen !== gen) return;
+          makeBlob(idx, buf);
+          starting = false;
+          if (trackIdx !== idx) return;
+          if (userPaused || zeroPaused) {
+            if (elIdx !== idx) {
+              elIdx = idx;
+              el.src = blobUrls[idx];
+              try { el.load(); } catch (e) { /* via */ }
+            }
+            el.volume = window.__lsMusicVol;
+            note(name + "-held");
+          } else attachAndPlay(idx, name);
         }).catch(function (err) {
           if (myGen !== gen) return;
+          starting = false;
           failTrack(idx, err, name);
         });
       } catch (err) {
-        if (myGen === gen) failTrack(idx, err, name);
+        if (myGen === gen) {
+          starting = false;
+          failTrack(idx, err, name);
+        }
       }
     }
     function kick(e) {
-      // Tocco vero (fidato) o chiamata del gioco: resume in
-      // sincrono dentro il gesto. Se la traccia sta ancora
-      // caricando/decodificando, parte appena pronta e il
-      // contesto ormai sbloccato la fa suonare subito.
-      ensureCtx();
-      if (!ctx) return;
+      ensureEl();
       clearMediaSession();
-      // Gesto vero: sblocco completo in sincrono. Chiamata
-      // del gioco senza gesto: solo resume (in PWA basta).
-      if (e && e.isTrusted) unlockCtx(); else resumeCtx();
-      var name = e && e.isTrusted ? "gesture" : "kick";
-      // Pausa voluta dal gioco: un tocco generico sblocca
-      // l'audio (effetti) ma NON fa ripartire la musica;
-      // la ripresa passa solo da __lsMusicKick (startMusic).
+      var trusted = !!(e && e.isTrusted);
+      var name = trusted ? "gesture" : "kick";
+      // Pausa voluta dal gioco: un tocco generico non fa
+      // ripartire la musica; la ripresa passa solo da
+      // __lsMusicKick (startMusic del gioco).
       if (e && userPaused) { note("gesture-paused"); return; }
+      if (!e) userPaused = false;
+      if (zeroPaused) { note(name + "-zero"); return; }
+      if (isPlaying()) { note(name); return; }
+      // Blob pronto: play() sincrono dentro il gesto vero
+      // (menu, GIOCA, OPZIONI, EXTRA, qualunque tocco).
+      if (blobUrls[trackIdx]) {
+        attachAndPlay(trackIdx, name);
+        return;
+      }
       if (starting) {
-        // Avvio bloccato da troppo (decodifica mai tornata
-        // col contesto sospeso, caricamento appeso): col
-        // gesto vero e il contesto ormai sbloccato si
-        // ricomincia da capo, invece di ignorare il tocco.
+        // Caricamento appeso da troppo: col gesto vero si
+        // ricomincia da capo invece di ignorare il tocco.
         var stuckMs = Date.now() - startingSince;
-        if (stuckMs > 12000 ||
-            (e && e.isTrusted && stuckMs > 3000)) {
+        if (stuckMs > 12000 || (trusted && stuckMs > 3000)) {
           gen++;
           starting = false;
           trackErrors = 0;
           note("stuck-restart");
-        } else { note(name); return; }
+        } else { note(name + "-loading"); return; }
       }
-      if (playing && ctx.state === "running") {
-        note(name); return;
-      }
-      // In attesa di sblocco, oppure sorgente avviata ma
-      // contesto fermo (muta): (ri)parte ora, dentro il
-      // gesto, ricreando la sorgente dalla posizione giusta.
-      if (buffer && bufferIdx === trackIdx) {
-        userPaused = false;
-        var at = playing
-          ? Math.max(0, ctx.currentTime - startedAt) : offset;
-        playBuffer(trackIdx, buffer, at, name, true);
-      } else {
-        // Ogni tocco e una nuova occasione: gli errori
-        // passati non devono tenere la musica spenta.
-        trackErrors = 0;
-        clearTimeout(retryTimer);
-        startTrack(trackIdx, offset, name);
-      }
+      // Ogni tocco e una nuova occasione: gli errori
+      // passati non devono tenere la musica spenta.
+      trackErrors = 0;
+      clearTimeout(retryTimer);
+      startTrack(trackIdx, name);
     }
     function pause() {
       userPaused = true;
-      pending = false;
-      gen++; // invalida caricamenti in corso e onended
-      if (playing && ctx)
-        offset = Math.max(0, ctx.currentTime - startedAt);
-      stopSource();
+      gen++; // invalida caricamenti in corso
       starting = false;
+      if (el && !el.paused) {
+        try { el.pause(); } catch (e) { /* gia ferma */ }
+      }
       note("pause");
     }
     window.__lsMusicKick = function () { kick(null); };
@@ -448,40 +444,61 @@
     window.__lsMusicAudible = audible;
     window.__lsMusicSetVol = function (v) {
       window.__lsMusicVol = Math.min(1, Math.max(0, v));
-      if (gain && ctx)
-        gain.gain.setTargetAtTime(window.__lsMusicVol,
-          ctx.currentTime, 0.03);
+      ensureEl();
+      el.volume = window.__lsMusicVol;
+      if (window.__lsMusicVol <= 0) {
+        // Toggle spento o slider a zero: pausa vera
+        // dell'elemento, non solo volume a zero.
+        if (!zeroPaused) {
+          zeroPaused = true;
+          if (!el.paused) {
+            try { el.pause(); } catch (e) { /* via */ }
+          }
+          note("vol-zero-pause");
+        }
+      } else if (zeroPaused) {
+        zeroPaused = false;
+        if (!userPaused) {
+          if (blobUrls[trackIdx])
+            attachAndPlay(trackIdx, "vol-resume");
+          else if (!starting)
+            startTrack(trackIdx, "vol-resume");
+          // Se sta caricando, parte appena pronta.
+        }
+      }
     };
     window.__lsMusicState = function () {
       return {
-        engine: "webaudio",
-        playing: playing,
+        engine: "audio-element",
+        playing: isPlaying(),
+        paused: el ? el.paused : null,
         starting: starting,
-        pending: pending,
+        pending: !!(starting ||
+          (el && el.paused && !userPaused && !zeroPaused)),
         errors: trackErrors,
-        ctxState: ctx ? ctx.state : null,
+        ctxState: null,
         track: trackIdx,
         volume: window.__lsMusicVol,
-        gain: gain ? +gain.gain.value.toFixed(3) : null,
-        t: playing && ctx
-          ? +(ctx.currentTime - startedAt).toFixed(2)
-          : +offset.toFixed(2)
+        gain: el ? +el.volume.toFixed(3) : null,
+        t: el ? +el.currentTime.toFixed(2) : 0,
+        duration: el && isFinite(el.duration)
+          ? +el.duration.toFixed(2) : null,
+        readyState: el ? el.readyState : null,
+        userPaused: userPaused,
+        zeroPaused: zeroPaused
       };
     };
     // Controllo anti-silenzio: se la musica dovrebbe
-    // suonare (nessuna pausa voluta) ma non sta suonando e
-    // non sta partendo, si riprova; se il contesto e fermo
-    // (sospeso/interrotto da iOS) si chiede il resume, e il
-    // prossimo tocco vero completa lo sblocco. Mai silenzio
-    // totale senza recupero.
+    // suonare (nessuna pausa voluta, volume sopra zero) ma
+    // l'elemento e fermo e non sta caricando, si riprova.
+    // Prima del primo tocco il play() puo essere rifiutato
+    // ancora: nessun danno, il tocco vero la fa partire.
     setInterval(function () {
-      if (userPaused || !ctx || document.hidden) return;
-      if (ctx.state !== "running") { resumeCtx(); return; }
-      if (!playing && !starting && !pending) {
-        if (buffer && bufferIdx === trackIdx)
-          playBuffer(trackIdx, buffer, offset, "watchdog", true);
-        else startTrack(trackIdx, offset, "watchdog");
-      }
+      if (userPaused || zeroPaused || document.hidden) return;
+      if (isPlaying() || starting) return;
+      if (blobUrls[trackIdx])
+        attachAndPlay(trackIdx, "watchdog");
+      else startTrack(trackIdx, "watchdog");
     }, 2500);
     EVENTS.forEach(function (ev) {
       window.addEventListener(ev, kick,
@@ -499,12 +516,12 @@
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && !userPaused) kick(null);
     });
-    // Subito, gia nel menu: contesto creato ora, prima
-    // traccia caricata e decodificata; suona appena il
-    // contesto gira (autoplay dove permesso, altrimenti
-    // primo tocco).
-    ensureCtx();
-    startTrack(0, 0, "autoplay");
+    // Subito, gia nel menu: prima traccia caricata e
+    // montata nell'elemento; suona appena il browser lo
+    // permette (autoplay dove concesso, altrimenti primo
+    // tocco vero, con play() sincrono nel gesto).
+    ensureEl();
+    startTrack(0, "autoplay");
   } catch (e) { /* il gioco riprova col kick */ }
 })();
 </script>
@@ -617,7 +634,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261216m";
+  var CACHE_NAME = "laser-snail-v20261216n";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
