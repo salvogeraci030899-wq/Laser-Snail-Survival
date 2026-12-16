@@ -95,7 +95,7 @@
     // Misure esatte (come nel precaricamento): byte diversi
     // = file sbagliato, mai accettato in silenzio.
     var SIZES = [1090989, 838701, 758847, 816883, 680493];
-    var CACHE_NAME = "laser-snail-v20261216z";
+    var CACHE_NAME = "laser-snail-v20261216aa";
     var trackIdx = 0, trackErrors = 0;
     var el = null;        // elemento audio della musica
     var elIdx = -1;       // traccia caricata nell'elemento
@@ -657,7 +657,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261216z";
+  var CACHE_NAME = "laser-snail-v20261216aa";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -2194,10 +2194,12 @@
      (2026-12-16): cinque righe libere, nessun contenitore,
      nessun flex. Ogni riga e una sequenza di immagini
      inline a altezza fissa: le lettere e i due punti
-     misurano 15px in tutte le righe, le cifre 20px, lo
-     spazio dopo i due punti e 8px ovunque. Niente puo
-     schiacciarsi o sparire: le immagini inline non si
-     comprimono e la larghezza segue il contenuto. */
+     misurano 12px in tutte le righe, le cifre 16px, lo
+     spazio dopo i due punti e 6px ovunque (ridotto
+     ~20% il 2026-12-16 per liberare la visuale, stesse
+     proporzioni e allineamenti). Niente puo schiacciarsi
+     o sparire: le immagini inline non si comprimono e
+     la larghezza segue il contenuto. */
   #hudStats {
     position: fixed; z-index: 6; pointer-events: none;
     top: calc(env(safe-area-inset-top, 0px) + 12px);
@@ -2208,16 +2210,16 @@
     display: block; white-space: nowrap; line-height: 0;
     text-align: left;
   }
-  .stat-line + .stat-line { margin-top: 8px; }
+  .stat-line + .stat-line { margin-top: 6px; }
   .stat-line img {
     display: inline-block; vertical-align: middle;
     user-select: none; -webkit-user-drag: none;
   }
-  .stat-letter { height: 15px; width: auto; margin-right: 1px; }
-  .stat-space { display: inline-block; width: 7px; }
-  .stat-colon { height: 15px; width: auto; margin: 0 8px 0 5px; }
-  .stat-x { height: 15px; width: auto; margin-right: 5px; }
-  .stat-value { --digit-h: 20px; vertical-align: middle; }
+  .stat-letter { height: 12px; width: auto; margin-right: 1px; }
+  .stat-space { display: inline-block; width: 6px; }
+  .stat-colon { height: 12px; width: auto; margin: 0 6px 0 4px; }
+  .stat-x { height: 12px; width: auto; margin-right: 4px; }
+  .stat-value { --digit-h: 16px; vertical-align: middle; }
   #hudStats.pop { animation: hudStatsPop .38s ease-out;
     transform-origin: left top; }
   @keyframes hudStatsPop {
@@ -2243,8 +2245,8 @@
 
   /* Notifiche e annunci in partita (2026-12-16): TUTTI
      centrati orizzontalmente nella parte alta-centrale,
-     sotto le cinque righe HUD (che finiscono a ~144px,
-     ~168px in verticale) e sotto il medaglione. Mai a
+     sotto le cinque righe HUD (che finiscono a ~116px,
+     ~152px in verticale) e sotto il medaglione. Mai a
      sinistra come sesta riga, mai sopra la minimappa.
      Il centramento e strutturale: contenitore a tutta
      larghezza (left/right 0) con contenuto centrato in
@@ -2252,9 +2254,9 @@
      toast era una scatola centrata ma con le lettere
      allineate a sinistra dentro, e la cura si ancorava
      sotto il badge HUD a sinistra. */
-  :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 156px); }
+  :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 130px); }
   @media (orientation: portrait) {
-    :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 182px); }
+    :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 166px); }
   }
   #toast {
     left: 0; right: 0; width: auto; bottom: auto;
@@ -2296,8 +2298,8 @@
      qui, in fondo al foglio, vince questa. Statistiche a
      +48px (prima riga ben sotto la fascia sfocata, dove
      ora sta COMBO nitida), medaglione coerente a +46px,
-     annunci/notifiche/cura spostati della stessa misura
-     extra (+12px) per mantenere le distanze. */
+     annunci/notifiche/cura sotto le righe ridotte con
+     ~14px di margine, senza coprirle. */
   @media (orientation: portrait) {
     #hudStats {
       top: calc(env(safe-area-inset-top, 0px) + 48px);
@@ -2305,7 +2307,7 @@
     #hud, #roachHud {
       top: calc(env(safe-area-inset-top, 0px) + 46px);
     }
-    :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 194px); }
+    :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 166px); }
   }
 </style>
 </head>
