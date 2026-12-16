@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it">
-<head><script>(function(){var CHUNKS={"assets/musica-1.mp3": 4, "assets/musica-2.mp3": 3, "assets/musica-3.mp3": 3, "assets/musica-4.mp3": 3, "assets/musica-5.mp3": 3, "assets/asset6.js": 3, "assets/asset8.glb": 3, "assets/asset9.glb": 3, "assets/asset10.glb": 4, "assets/asset11.glb": 3, "assets/asset12.glb": 2, "assets/asset13.glb": 2, "assets/asset15.glb": 2, "assets/asset16.jpg": 2, "assets/asset17.jpg": 2, "assets/asset18.jpg": 2, "assets/asset19.jpg": 2, "assets/asset116.js": 2};var f=window.fetch.bind(window);window.fetch=function(u,o){var s=String(u&&u.url||u);var m=s.match(/assets\/(asset\d+\.(?:glb|jpg|png|webp|js)|musica(?:-\d+)?\.mp3)$/);if(m){var base='assets/'+m[1];var cnt=CHUNKS[base]||1;var ps=[];for(var ci=1;ci<=cnt;ci++)ps.push(f(base+'.b64'+(cnt>1?'.'+ci:'')+'?v='+Date.now()).then(function(r){return r.text()}));return Promise.all(ps).then(function(ts){return ts.join('')}).then(function(t){var bin=atob(t.trim());var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Response(a.buffer,{status:200,headers:{'Content-Type':'model/gltf-binary'}})})}return f(u,o)};var OA=window.Audio;window.Audio=function(src){var a=new OA();if(src&&/musica(?:-\d+)?\.mp3$/.test(src)){window.fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}))}).catch(function(){})}else if(src){a.src=src}return a};window.Audio.prototype=OA.prototype})();</script><script>(function(){var cache={};function fix(el){var src=el.getAttribute&&el.getAttribute('src');if(src&&/^assets\/asset\d+\.(jpg|png|webp)$/.test(src)){if(cache[src]){cache[src].then(function(u){if(el.src!==u)el.src=u});return}cache[src]=fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){return URL.createObjectURL(new Blob([new Uint8Array(buf)]))});cache[src].then(function(u){el.src=u}).catch(function(){delete cache[src]})}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==='IMG')fix(n);n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)});if(m.type==='attributes'&&m.target.tagName==='IMG')fix(m.target)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});var os=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:function(){return os.get.call(this)},set:function(v){os.set.call(this,v);if(typeof v==='string'&&/^assets\/asset\d+\.(jpg|png|webp)(\?.*)?$/.test(v))fix(this)}})})();</script>
+<head><script>(function(){var CHUNKS={"assets/musica-1.mp3": 2, "assets/musica-2.mp3": 4, "assets/musica-3.mp3": 2, "assets/musica-4.mp3": 3, "assets/musica-5.mp3": 2, "assets/musica-6.mp3": 2, "assets/musica-7.mp3": 5, "assets/musica-8.mp3": 4, "assets/musica-9.mp3": 7, "assets/musica-10.mp3": 3, "assets/musica-11.mp3": 5, "assets/musica-12.mp3": 4, "assets/musica-13.mp3": 7, "assets/musica-14.mp3": 3, "assets/musica-15.mp3": 3, "assets/musica-16.mp3": 6, "assets/musica-17.mp3": 6, "assets/musica-18.mp3": 9, "assets/musica-19.mp3": 2, "assets/musica-20.mp3": 3, "assets/musica-21.mp3": 3, "assets/musica-22.mp3": 9, "assets/asset6.js": 3, "assets/asset8.glb": 3, "assets/asset9.glb": 3, "assets/asset10.glb": 4, "assets/asset11.glb": 3, "assets/asset12.glb": 2, "assets/asset13.glb": 2, "assets/asset15.glb": 2, "assets/asset16.jpg": 2, "assets/asset17.jpg": 2, "assets/asset18.jpg": 2, "assets/asset19.jpg": 2, "assets/asset116.js": 2};var f=window.fetch.bind(window);window.fetch=function(u,o){var s=String(u&&u.url||u);var m=s.match(/assets\/(asset\d+\.(?:glb|jpg|png|webp|js)|musica(?:-\d+)?\.mp3)$/);if(m){var base='assets/'+m[1];var cnt=CHUNKS[base]||1;var ps=[];for(var ci=1;ci<=cnt;ci++)ps.push(f(base+'.b64'+(cnt>1?'.'+ci:'')+'?v='+Date.now()).then(function(r){return r.text()}));return Promise.all(ps).then(function(ts){return ts.join('')}).then(function(t){var bin=atob(t.trim());var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Response(a.buffer,{status:200,headers:{'Content-Type':'model/gltf-binary'}})})}return f(u,o)};var OA=window.Audio;window.Audio=function(src){var a=new OA();if(src&&/musica(?:-\d+)?\.mp3$/.test(src)){window.fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}))}).catch(function(){})}else if(src){a.src=src}return a};window.Audio.prototype=OA.prototype})();</script><script>(function(){var cache={};function fix(el){var src=el.getAttribute&&el.getAttribute('src');if(src&&/^assets\/asset\d+\.(jpg|png|webp)$/.test(src)){if(cache[src]){cache[src].then(function(u){if(el.src!==u)el.src=u});return}cache[src]=fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){return URL.createObjectURL(new Blob([new Uint8Array(buf)]))});cache[src].then(function(u){el.src=u}).catch(function(){delete cache[src]})}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==='IMG')fix(n);n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)});if(m.type==='attributes'&&m.target.tagName==='IMG')fix(m.target)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});var os=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:function(){return os.get.call(this)},set:function(v){os.set.call(this,v);if(typeof v==='string'&&/^assets\/asset\d+\.(jpg|png|webp)(\?.*)?$/.test(v))fix(this)}})})();</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
@@ -25,53 +25,59 @@
 <meta name="application-name" content="Laser Snail Survival" />
 <title>Laser Snail Survival</title>
 <script>
-/* Musica subito all'avvio, gia al menu. Playlist di
-   cinque tracce metal strumentali gratuite CC0 di nene
-   (OpenGameArt, uso commerciale/giochi libero, nessun
-   credito obbligatorio; credito comunque in pausa):
-   Fight for Better Future, Boss Battle #6/#7/#8/#9 Metal,
-   in sequenza e in loop, uguale in tutte le versioni
-   (space e Pages); finita l'ultima si riparte dalla prima.
-   Convertite da WAV a MP3 128k con loudnorm -14 LUFS.
-   Motore: elemento audio HTML (new Audio), NON WebAudio.
-   La versione WebAudio restava muta su iPhone (scheda
-   Safari e Pages) nonostante sblocco nel gesto, resume e
-   watchdog: su iOS WebAudio viene zittito anche
-   dall'interruttore silenzioso, mentre un elemento audio
-   e riproduzione media di sistema e suona comunque.
-   Priorita alla musica udibile; il mini player iOS si
-   limita azzerando la MediaSession (metadata null,
-   playbackState "none") a ogni avvio e a ogni tocco.
-   Caricamento come le texture (in PWA da Pages un src
-   diretto prende 404 perche gli asset esistono solo come
-   .b64 ricomposti dall'hook su fetch): fetch prima dalla
-   cache locale del precaricamento, poi rete con URL pulito,
-   byte verificati esatti, e dai byte si crea un blob URL
-   che diventa il src dell'elemento. I blob delle tracce
-   gia caricate restano pronti: al primo tocco vero play()
-   parte in sincrono dentro il gesto, senza attese.
+/* Musica subito all'avvio, gia al menu: pack djent
+   «Noitavaino» di Woffelson (CC BY), 22 loop MP3 128k
+   normalizzati -14 LUFS, 28:33 totali. Nel menu suonano
+   intro/theme/tranquil/transition; in partita action,
+   brutal, doom, assault, kaos e gli altri loop hard.
+   Passando da menu a partita (e ritorno) si incrocia con
+   crossfade equal-power di circa 3 secondi tra due
+   elementi audio HTML A/B, sbloccati entrambi al primo
+   tocco vero; lo stesso crossfade collega ogni traccia
+   alla successiva, in loop senza buchi. Se iOS rifiuta
+   il play() del secondo elemento, la traccia corrente
+   arriva a fine e la successiva parte sullo stesso
+   elemento (fallback ended): mai silenzio totale.
+   Motore: elementi audio HTML (new Audio), NON WebAudio.
+   La versione WebAudio restava muta su iPhone: su iOS
+   WebAudio viene zittito anche dall'interruttore
+   silenzioso, mentre un elemento audio e riproduzione
+   media di sistema e suona comunque. Priorita alla
+   musica udibile; il mini player iOS si limita azzerando
+   la MediaSession (metadata null, playbackState "none")
+   a ogni avvio e a ogni tocco.
+   La musica e FUORI dal precaricamento obbligatorio: il
+   gioco parte senza aspettare i 27 MB del pack. La prima
+   traccia (intro del menu) scarica per prima, poi le
+   altre una alla volta in sottofondo in ordine di
+   utilita (prossima del menu, prima di partita, ecc.),
+   salvate nella cache locale: alle aperture successive
+   arrivano dal telefono. Caricamento come le texture
+   (in PWA da Pages un src diretto prende 404 perche gli
+   asset esistono solo come .b64 ricomposti dall'hook su
+   fetch): fetch dalla cache locale, poi rete con URL
+   pulito, byte verificati esatti, blob URL come src.
    Avvio: si prova subito all'apertura (in PWA iOS lo
    lascia fare, nella scheda Safari puo essere rifiutato);
    i listener del tocco restano sempre armati e a ogni
-   tocco, finche l'elemento non risulta in riproduzione,
-   si richiama play() in sincrono nel gesto. Un rifiuto
-   non blocca mai per sempre: si riprova al tocco dopo.
-   Fine traccia: evento ended, si passa alla successiva e
-   dopo l'ultima si riparte dalla prima. Una traccia che
-   fallisce (caricamento, byte sbagliati, errore elemento)
-   si salta e si passa alla successiva; se falliscono
-   tutte, riprova da capo dopo pochi secondi e comunque
-   al prossimo tocco.
-   Volume da impostazioni sull'elemento, in tempo reale
-   da slider; volume 0 (toggle spento o slider a zero)
-   mette in pausa l'elemento e riaccendendo si riprende
-   dallo stesso punto. Pausa voluta dal gioco
+   tocco, finche la musica non risulta in riproduzione,
+   si richiama play() in sincrono nel gesto, sbloccando
+   anche l'elemento B per i crossfade. Un rifiuto non
+   blocca mai per sempre: si riprova al tocco dopo.
+   Una traccia che fallisce (caricamento, byte sbagliati,
+   errore elemento) si salta e si passa alla successiva;
+   il download in sottofondo la riprova piu tardi.
+   Volume da impostazioni su entrambi gli elementi, in
+   tempo reale da slider anche durante un crossfade;
+   volume 0 (toggle spento o slider a zero) mette in
+   pausa entrambi e riaccendendo si riprende dallo
+   stesso punto. Pausa voluta dal gioco
    (__lsMusicPause): un tocco generico non la fa
    ripartire, la ripresa passa solo da __lsMusicKick.
    Gli effetti sonori restano WebAudio, contesto separato
    del gioco: i due motori non si interferiscono.
-   Stato in window.__lsAutoplay, elemento in
-   window.__lsMusicEl (diagnosi). */
+   Stato in window.__lsAutoplay, elementi in
+   window.__lsMusicEls (diagnosi). */
 (function () {
   try {
     var vol = 0.85;
@@ -85,44 +91,149 @@
         vol = 0;
     } catch (e) { /* volume pieno di default */ }
     window.__lsMusicVol = vol;
+    // Ordine di riproduzione: prima il menu calmo
+    // (intro, intro-transition-theme, theme, tranquil,
+    // transition), poi la partita hard in crescendo
+    // (riff, action, brutal, assault, doom, ... fino al
+    // lungo riff-action-doom finale, poi si ricomincia).
     var TRACKS = [
       "assets/musica-1.mp3",
       "assets/musica-2.mp3",
       "assets/musica-3.mp3",
       "assets/musica-4.mp3",
-      "assets/musica-5.mp3"
+      "assets/musica-5.mp3",
+      "assets/musica-6.mp3",
+      "assets/musica-7.mp3",
+      "assets/musica-8.mp3",
+      "assets/musica-9.mp3",
+      "assets/musica-10.mp3",
+      "assets/musica-11.mp3",
+      "assets/musica-12.mp3",
+      "assets/musica-13.mp3",
+      "assets/musica-14.mp3",
+      "assets/musica-15.mp3",
+      "assets/musica-16.mp3",
+      "assets/musica-17.mp3",
+      "assets/musica-18.mp3",
+      "assets/musica-19.mp3",
+      "assets/musica-20.mp3",
+      "assets/musica-21.mp3",
+      "assets/musica-22.mp3"
     ];
-    // Misure esatte (come nel precaricamento): byte diversi
-    // = file sbagliato, mai accettato in silenzio.
-    var SIZES = [1090989, 838701, 758847, 816883, 680493];
-    var CACHE_NAME = "laser-snail-v20261216aa";
-    var trackIdx = 0, trackErrors = 0;
-    var el = null;        // elemento audio della musica
-    var elIdx = -1;       // traccia caricata nell'elemento
+    var NAMES = [
+      "NV1a intro", "NV1b intro-transition-theme",
+      "NV1d theme", "NV4 tranquil", "NV1c transition",
+      "NV2a riff", "NV2d action", "NV3a brutal",
+      "KK1a assault", "NV2e doom", "NV5b action-brutal2",
+      "KK3 kaos", "NV2c action-doom", "KK2a darkness",
+      "NV3b brutal-short", "KK5 massive",
+      "NV5a action-brutal2-long",
+      "KK1b assault-darkness-riser", "NV5c brutal2-short",
+      "KK4 ebin", "KK2b darkness-riser",
+      "NV2b riff-action-doom"
+    ];
+    // Misure esatte: byte diversi = file sbagliato, mai
+    // accettato in silenzio.
+    var SIZES = [
+      621357, 1330221, 355629, 710061, 355629,
+      591789, 1418925, 1123629, 2227629, 710061,
+      1478061, 1260717, 2127789, 983085, 827949,
+      1748013, 1716141, 2720685, 414381, 999597,
+      984621, 2718381
+    ];
+    var POOLS = {
+      menu: [0, 1, 2, 3, 4],
+      game: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+        16, 17, 18, 19, 20, 21]
+    };
+    // Download in sottofondo, una traccia alla volta:
+    // intro per prima, poi alternate le prossime utili
+    // (menu e partita), cosi entrambe le playlist sono
+    // pronte presto; il resto segue in ordine. La traccia
+    // che serve subito (prossima o cambio menu/partita)
+    // salta in testa alla coda.
+    var DOWNLOAD_ORDER = [
+      0, 1, 5, 2, 6, 3, 7, 4, 8, 9, 10, 11, 12, 13,
+      14, 15, 16, 17, 18, 19, 20, 21
+    ];
+    // Stessa cache del precaricamento (che ripulisce le
+    // cache laser-snail-* vecchie): le tracce ci restano
+    // salvate tra un'apertura e l'altra.
+    var CACHE_NAME = "laser-snail-v20261216ab";
+    var OLD_TRACKS = [
+      "assets/musica-1-fight-for-better-future.mp3?v=20261216b",
+      "assets/musica-2-boss-battle-6-metal.mp3?v=20261216b",
+      "assets/musica-3-boss-battle-7-metal.mp3?v=20261216b",
+      "assets/musica-4-boss-battle-8-metal.mp3?v=20261216b",
+      "assets/musica-5-boss-battle-9-metal.mp3?v=20261216b"
+    ];
+    var FADE_SEC = 3;
+    var mode = "menu";
+    var trackIdx = 0;       // traccia logica (entrante in fade)
+    var desiredIdx = 0;     // traccia da far partire/raggiungere
+    var startedOnce = false;
+    var trackErrors = 0;
+    var decks = [null, null]; // A/B: {el, idx, unlocked, ...}
+    var active = 0;           // deck principale (uscente in fade)
+    var fade = null;          // {from,to,fromIdx,toIdx,...}
+    var fadeBlockedIdx = -1;  // play B rifiutato: fallback ended
     var blobUrls = TRACKS.map(function () { return null; });
-    var bytes = TRACKS.map(function () { return null; });
+    var downloaded = TRACKS.map(function () { return false; });
+    var downloadAttempts = TRACKS.map(function () { return 0; });
+    var failed = TRACKS.map(function () { return false; });
     var loading = TRACKS.map(function () { return null; });
+    var downloadQueue = DOWNLOAD_ORDER.slice();
+    var downloadingIdx = -1;
+    var bootStartMs = Date.now();
+    // All'avvio scaricano subito solo le tracce che
+    // servono per prime (intro, prossima del menu, prima
+    // di partita) e quella eventualmente richiesta dal
+    // cambio contesto: il resto del pack aspetta che il
+    // precaricamento del gioco sia finito, per non
+    // contendere rete e disco alla partenza. Poi la coda
+    // prosegue in sottofondo fino a pack completo.
+    var BOOT_PRIORITY = { 0: true, 1: true, 5: true };
+    function downloadGateOpen() {
+      var pre = window.__lsPreload;
+      if (pre && (pre.finished || pre.failed)) return true;
+      return Date.now() - bootStartMs > 25000;
+    }
+    function downloadAllowed(idx) {
+      return downloadGateOpen() || BOOT_PRIORITY[idx] ||
+        idx === desiredIdx ||
+        (startedOnce && idx === advanceTarget());
+    }
     var userPaused = false;      // pausa voluta dal gioco
     var zeroPaused = vol <= 0;   // toggle spento / volume 0
-    var starting = false, startingSince = 0, pendingIdx = -1;
-    var gen = 0, retryTimer = null;
+    var starting = true, lastPlayAttempt = 0;
+    var retryTimer = null;
+    // Prossima posizione da suonare in ciascuna playlist:
+    // tornando al menu o rientrando in partita si prosegue
+    // da dove si era rimasti, senza ripetere l'ultima.
+    var cursors = { menu: 0, game: 0 };
     window.__lsMusicTracks = TRACKS;
+    window.__lsMusicNames = NAMES;
     window.__lsMusicIndex = 0;
     var probe = window.__lsAutoplay =
-      { attempts: [], audible: false, source: "audio-element" };
+      { attempts: [], audible: false, source: "audio-element-ab" };
     var EVENTS = ["pointerdown", "touchstart", "touchend",
       "pointerup", "click", "keydown"];
+    function poolOf(idx) {
+      return POOLS.menu.indexOf(idx) >= 0 ? "menu" : "game";
+    }
+    function deckPlaying(d) {
+      return !!(d && d.el && !d.el.paused && !d.el.ended);
+    }
     function isPlaying() {
-      return !!(el && elIdx === trackIdx &&
-        !el.paused && !el.ended);
+      return deckPlaying(decks[0]) || deckPlaying(decks[1]);
     }
     function audible() {
       return isPlaying() && window.__lsMusicVol > 0;
     }
     function note(what) {
       probe.attempts.push(what + ":" +
-        (isPlaying() ? "playing"
-          : el ? (el.paused ? "paused" : "loading") : "noel"));
+        (isPlaying() ? "playing" : "paused") +
+        ":" + NAMES[trackIdx]);
       if (probe.attempts.length > 40) probe.attempts.shift();
       probe.audible = audible();
     }
@@ -138,65 +249,121 @@
       } catch (e) { /* niente da azzerare */ }
     }
     clearMediaSession();
-    function ensureEl() {
-      if (el) return el;
-      el = new Audio();
-      el.preload = "auto";
-      el.playsInline = true;
-      try { el.setAttribute("playsinline", ""); }
-      catch (e) { /* proprieta gia impostata */ }
-      el.loop = false; // la playlist la gestisce "ended"
-      el.volume = window.__lsMusicVol;
-      el.addEventListener("playing", function () {
-        starting = false;
-        playPending = false;
-        trackErrors = 0;
-        clearMediaSession();
-        note("playing");
-        preloadNext();
-      });
-      el.addEventListener("ended", function () {
-        note("ended");
-        if (userPaused || zeroPaused) return;
-        trackErrors = 0;
-        startTrack((trackIdx + 1) % TRACKS.length, "ended");
-      });
-      el.addEventListener("error", function () {
-        if (!el.error || elIdx !== trackIdx) return;
-        failTrack(trackIdx,
-          new Error("audio error " + el.error.code),
-          "el-error");
-      });
-      window.__lsMusicEl = el;
-      return el;
+    function markStarted(idx) {
+      var pool = POOLS[poolOf(idx)];
+      cursors[poolOf(idx)] =
+        (pool.indexOf(idx) + 1) % pool.length;
+    }
+    // Prossima traccia della stessa playlist, saltando
+    // quelle che non si riescono a scaricare.
+    function nextInPool(idx) {
+      var pool = POOLS[poolOf(idx)];
+      var pos = pool.indexOf(idx);
+      for (var i = 1; i <= pool.length; i++) {
+        var cand = pool[(pos + i) % pool.length];
+        if (!failed[cand]) return cand;
+      }
+      return idx;
+    }
+    // Traccia da raggiungere ora: se la corrente e gia
+    // della playlist giusta, la successiva; altrimenti la
+    // prossima della playlist del modo corrente (menu o
+    // partita), per il crossfade di cambio contesto.
+    function advanceTarget() {
+      if (poolOf(trackIdx) === mode) return nextInPool(trackIdx);
+      var pool = POOLS[mode];
+      for (var i = 0; i < pool.length; i++) {
+        var cand = pool[(cursors[mode] + i) % pool.length];
+        if (!failed[cand]) return cand;
+      }
+      return pool[cursors[mode]];
+    }
+    function ensureDecks() {
+      if (decks[0]) return decks;
+      for (var i = 0; i < 2; i++) {
+        (function (slot) {
+          var el = new Audio();
+          el.preload = "auto";
+          el.playsInline = true;
+          try { el.setAttribute("playsinline", ""); }
+          catch (e) { /* proprieta gia impostata */ }
+          el.loop = false; // playlist e crossfade li gestiamo noi
+          el.volume = slot === active ? window.__lsMusicVol : 0;
+          var deck = decks[slot] = {
+            el: el, idx: -1, unlocked: false,
+            unlocking: false, playPending: false,
+            playPendingSince: 0
+          };
+          el.addEventListener("playing", function () {
+            deck.unlocked = true;
+            deck.playPending = false;
+            starting = false;
+            trackErrors = 0;
+            clearMediaSession();
+            note("playing");
+            prioritizeNext();
+          });
+          el.addEventListener("ended", function () {
+            onDeckEnded(slot);
+          });
+          el.addEventListener("error", function () {
+            if (!el.error || deck.idx < 0) return;
+            onDeckError(slot);
+          });
+        })(i);
+      }
+      window.__lsMusicEls = [decks[0].el, decks[1].el];
+      window.__lsMusicEl = decks[active].el;
+      return decks;
+    }
+    function attach(deck, idx) {
+      if (deck.idx !== idx) {
+        deck.idx = idx;
+        deck.el.src = blobUrls[idx];
+        try { deck.el.load(); } catch (e) { /* play riprova */ }
+      } else if (deck.el.ended) {
+        try { deck.el.currentTime = 0; } catch (e) { /* via */ }
+      }
     }
     // --- Caricamento byte tracce via fetch (vedi sopra) ---
     function checkBytes(idx, buf) {
       if (!buf || buf.byteLength !== SIZES[idx])
         throw new Error(TRACKS[idx]);
-      bytes[idx] = buf;
       return buf;
     }
     // Mai un'eccezione sincrona fuori da qui: in alcuni
     // contesti (iframe, Safari) caches.open puo lanciare
-    // subito, e un throw sincrono lasciava starting=true
-    // per sempre: ogni tocco ignorato, silenzio totale.
-    function fromCache(idx) {
+    // subito, e un throw sincrono bloccava tutto.
+    function openCache() {
       try {
         if (!window.caches || !caches.open)
-          return Promise.reject(new Error(TRACKS[idx]));
-        return caches.open(CACHE_NAME).then(function (cache) {
-          return cache.match(TRACKS[idx]);
-        }).then(function (hit) {
-          if (!hit || !hit.ok) throw new Error(TRACKS[idx]);
-          return hit.arrayBuffer();
-        }).then(function (buf) { return checkBytes(idx, buf); });
+          return Promise.resolve(null);
+        return caches.open(CACHE_NAME)
+          .catch(function () { return null; });
       } catch (e) {
-        return Promise.reject(e);
+        return Promise.resolve(null);
       }
     }
+    function fromCache(idx) {
+      return openCache().then(function (cache) {
+        if (!cache) throw new Error(TRACKS[idx]);
+        return cache.match(TRACKS[idx]);
+      }).then(function (hit) {
+        if (!hit || !hit.ok) throw new Error(TRACKS[idx]);
+        return hit.arrayBuffer();
+      }).then(function (buf) { return checkBytes(idx, buf); });
+    }
+    function storeInCache(idx, buf) {
+      // Solo byte gia verificati esatti finiscono in cache.
+      return openCache().then(function (cache) {
+        if (!cache || typeof Response === "undefined") return;
+        return cache.put(TRACKS[idx], new Response(
+          new Blob([buf], { type: "audio/mpeg" }),
+          { headers: { "Content-Type": "audio/mpeg" } }));
+      }).catch(function () { /* cache best-effort */ });
+    }
     // Timeout sul caricamento: senza, un fetch appeso
-    // teneva la musica bloccata in starting per sempre.
+    // teneva la coda in sottofondo bloccata per sempre.
     function withTimeout(promise, ms, label) {
       return new Promise(function (res, rej) {
         var done = false;
@@ -222,10 +389,15 @@
         .then(function (resp) {
           if (!resp || !resp.ok) throw new Error(TRACKS[idx]);
           return resp.arrayBuffer();
-        }).then(function (buf) { return checkBytes(idx, buf); });
+        }).then(function (buf) { return checkBytes(idx, buf); })
+        .then(function (buf) {
+          return storeInCache(idx, buf).then(function () {
+            return buf;
+          });
+        });
     }
     function loadBytes(idx) {
-      if (bytes[idx]) return Promise.resolve(bytes[idx]);
+      if (blobUrls[idx]) return Promise.resolve(blobUrls[idx]);
       if (loading[idx]) return loading[idx];
       if (!window.fetch)
         return Promise.reject(new Error(TRACKS[idx]));
@@ -236,270 +408,708 @@
             return new Promise(function (res) {
               setTimeout(res, 600);
             }).then(function () { return fromNetwork(idx, true); });
-          }), 20000, "caricamento " + TRACKS[idx])
-          .then(function (buf) { loading[idx] = null; return buf; },
-            function (err) { loading[idx] = null; throw err; });
+          }), 45000, "caricamento " + TRACKS[idx])
+          .then(function (buf) {
+            loading[idx] = null;
+            if (!blobUrls[idx])
+              blobUrls[idx] = URL.createObjectURL(
+                new Blob([buf], { type: "audio/mpeg" }));
+            downloaded[idx] = true;
+            failed[idx] = false;
+            downloadAttempts[idx] = 0;
+            return blobUrls[idx];
+          }, function (err) {
+            loading[idx] = null;
+            throw err;
+          });
       } catch (e) {
         loading[idx] = null;
         return Promise.reject(e);
       }
       return loading[idx];
     }
-    function makeBlob(idx, buf) {
-      if (!blobUrls[idx])
-        blobUrls[idx] = URL.createObjectURL(
-          new Blob([buf], { type: "audio/mpeg" }));
-      return blobUrls[idx];
-    }
-    // Blob della prossima pronto in anticipo: a fine
-    // traccia il cambio e immediato, senza attese di rete.
-    function preloadNext() {
-      var next = (trackIdx + 1) % TRACKS.length;
-      if (blobUrls[next]) return;
-      loadBytes(next).then(function (buf) {
-        makeBlob(next, buf);
-      }).catch(function () { /* riprova al suo turno */ });
-    }
-    var playPending = false, playPendingSince = 0;
-    function tryPlay(name) {
-      if (!el || userPaused || zeroPaused) {
-        note(name + "-held");
-        return;
+    // Coda di download in sottofondo: una traccia alla
+    // volta, in ordine, senza bloccare il gioco. Quella
+    // che serve subito salta in testa (prioritize).
+    function pumpDownloads() {
+      if (downloadingIdx >= 0) return;
+      downloadQueue = downloadQueue.filter(function (i) {
+        return !downloaded[i];
+      });
+      var at = -1;
+      for (var i = 0; i < downloadQueue.length; i++) {
+        if (downloadAllowed(downloadQueue[i])) {
+          at = i;
+          break;
+        }
       }
-      if (!el.paused && !el.ended) { note(name); return; }
-      // Un play() e gia in volo (cambio traccia, watchdog):
-      // un secondo play() sopra puo essere rifiutato e
-      // confondere lo stato. Si aspetta che si risolva; se
-      // resta appeso oltre 3 secondi si riprova comunque.
-      if (playPending &&
-          Date.now() - playPendingSince < 3000) {
+      if (at < 0) return; // riprova lo scheduler a gate aperto
+      var idx = downloadQueue.splice(at, 1)[0];
+      downloadingIdx = idx;
+      loadBytes(idx).then(function () {
+        downloadingIdx = -1;
+        note("downloaded-" + idx);
+        pumpDownloads();
+      }, function (err) {
+        downloadingIdx = -1;
+        downloadAttempts[idx]++;
+        try {
+          console.warn("[musica] download " + NAMES[idx] +
+            " fallito (tentativo " + downloadAttempts[idx] +
+            "):", err && err.message ? err.message : err);
+        } catch (e) { /* console non disponibile */ }
+        if (downloadAttempts[idx] >= 3) {
+          // Per ora si salta in playlist; riprova tra un
+          // minuto, in fondo alla coda.
+          failed[idx] = true;
+          setTimeout(function () {
+            failed[idx] = false;
+            downloadAttempts[idx] = 0;
+            if (!downloaded[idx]) {
+              downloadQueue.push(idx);
+              pumpDownloads();
+            }
+          }, 60000);
+          if (desiredIdx === idx && !isPlaying())
+            skipDesired(idx, "download-failed");
+        } else {
+          downloadQueue.push(idx);
+        }
+        setTimeout(pumpDownloads, 800);
+      });
+    }
+    function prioritize(idx) {
+      if (downloaded[idx] || downloadingIdx === idx) return;
+      var at = downloadQueue.indexOf(idx);
+      if (at > 0) {
+        downloadQueue.splice(at, 1);
+        downloadQueue.unshift(idx);
+      } else if (at < 0) {
+        downloadQueue.unshift(idx);
+      }
+      pumpDownloads();
+    }
+    function prioritizeNext() {
+      // La prossima da suonare (o quella del cambio
+      // menu/partita) deve essere pronta in anticipo per
+      // il crossfade: salta in testa alla coda.
+      if (startedOnce) prioritize(advanceTarget());
+    }
+    // --- Riproduzione ---
+    function tryPlayDeck(slot, name) {
+      var deck = decks[slot];
+      if (!deck || userPaused || zeroPaused) {
+        note(name + "-held");
+        return null;
+      }
+      if (deckPlaying(deck)) { note(name); return null; }
+      // Un play() e gia in volo su questo elemento: un
+      // secondo sopra puo essere rifiutato e confondere
+      // lo stato. Si aspetta; se resta appeso oltre 3
+      // secondi si riprova comunque.
+      if (deck.playPending &&
+          Date.now() - deck.playPendingSince < 3000) {
         note(name + "-play-pending");
-        return;
+        return null;
       }
       clearMediaSession();
+      lastPlayAttempt = Date.now();
       var p = null;
-      try { p = el.play(); }
-      catch (e) { note(name + "-play-throw"); return; }
+      try { p = deck.el.play(); }
+      catch (e) { note(name + "-play-throw"); return null; }
       if (p && p.then) {
-        playPending = true;
-        playPendingSince = Date.now();
+        deck.playPending = true;
+        deck.playPendingSince = Date.now();
         p.then(function () {
-          playPending = false;
+          deck.playPending = false;
+          deck.unlocked = true;
           clearMediaSession();
           note(name + "-play-ok");
         }, function () {
-          playPending = false;
+          deck.playPending = false;
           // Rifiutato (niente gesto ancora): mai bloccato
           // per sempre, si riprova al prossimo tocco vero.
           note(name + "-play-rejected");
         });
       } else note(name + "-play");
+      return p;
     }
-    // Monta la traccia nell'elemento (se non c'e gia) e la
-    // fa partire. Col blob gia pronto tutto avviene in
-    // sincrono: dentro un tocco vero play() e nel gesto.
-    function attachAndPlay(idx, name) {
-      ensureEl();
-      starting = false;
-      if (elIdx !== idx) {
-        elIdx = idx;
-        el.src = blobUrls[idx];
-        try { el.load(); } catch (e) { /* play riprova */ }
-      } else if (el.ended) {
-        try { el.currentTime = 0; } catch (e) { /* via */ }
+    // Parte subito una traccia sull'elemento principale,
+    // senza crossfade: avvio, fallback ended, ripresa.
+    function startDirect(idx, name) {
+      ensureDecks();
+      if (fade) finishFadeInstantly();
+      desiredIdx = idx;
+      trackIdx = idx;
+      window.__lsMusicIndex = idx;
+      if (!blobUrls[idx]) {
+        starting = true;
+        prioritize(idx);
+        note(name + "-loading");
+        return;
       }
-      el.volume = window.__lsMusicVol;
-      tryPlay(name);
-    }
-    // Una traccia che fallisce (caricamento, byte sbagliati,
-    // errore elemento, timeout) non deve mai lasciare
-    // silenzio totale: errore in console, si passa alla
-    // successiva; se falliscono tutte, riprova da capo dopo
-    // pochi secondi e comunque al prossimo tocco.
-    function failTrack(idx, err, name) {
       starting = false;
-      note("load" + idx + "-failed");
+      var other = decks[1 - active];
+      if (deckPlaying(other)) {
+        try { other.el.pause(); } catch (e) { /* via */ }
+      }
+      other.el.volume = 0;
+      var deck = decks[active];
+      attach(deck, idx);
+      deck.el.volume = window.__lsMusicVol;
+      startedOnce = true;
+      markStarted(idx);
+      fadeBlockedIdx = -1;
+      window.__lsMusicEl = deck.el;
+      if (userPaused || zeroPaused) {
+        note(name + "-held");
+        return;
+      }
+      tryPlayDeck(active, name);
+      prioritizeNext();
+    }
+    function skipDesired(idx, name) {
+      // La traccia desiderata non arriva: si passa alla
+      // successiva della sua playlist invece del silenzio.
+      trackErrors++;
+      var pool = POOLS[poolOf(idx)];
+      var pos = pool.indexOf(idx);
+      for (var i = 1; i <= pool.length; i++) {
+        var cand = pool[(pos + i) % pool.length];
+        if (!failed[cand]) {
+          startDirect(cand, name);
+          return;
+        }
+      }
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(function () {
+        failed = TRACKS.map(function () { return false; });
+        if (!userPaused && !zeroPaused && !isPlaying())
+          startDirect(desiredIdx, "retry");
+      }, 4000);
+    }
+    // Crossfade equal-power di circa 3 secondi verso la
+    // traccia target sull'altro elemento. Ritorna false
+    // se non puo partire ora (target non scaricata,
+    // pausa, fade gia in corso): ci pensa lo scheduler.
+    function startCrossfade(target, name) {
+      ensureDecks();
+      if (fade || userPaused || zeroPaused) return false;
+      if (!blobUrls[target] || target === trackIdx)
+        return false;
+      if (!deckPlaying(decks[active])) return false;
+      var from = active, to = 1 - active;
+      var fromIdx = trackIdx;
+      var deckTo = decks[to];
+      attach(deckTo, target);
+      deckTo.el.volume = 0;
+      fade = {
+        from: from, to: to, fromIdx: fromIdx, toIdx: target,
+        pending: true, pendingSince: Date.now(),
+        start: 0, dur: FADE_SEC, name: name
+      };
+      trackIdx = target;
+      desiredIdx = target;
+      window.__lsMusicIndex = target;
+      markStarted(target);
+      note("crossfade-" + name);
+      clearMediaSession();
+      lastPlayAttempt = Date.now();
+      var p = null;
+      try { p = deckTo.el.play(); }
+      catch (e) { p = null; }
+      if (p && p.then) {
+        deckTo.playPending = true;
+        deckTo.playPendingSince = Date.now();
+        p.then(function () {
+          deckTo.playPending = false;
+          deckTo.unlocked = true;
+          clearMediaSession();
+          if (!fade || fade.to !== to ||
+              fade.toIdx !== target) return;
+          fade.pending = false;
+          fade.start = Date.now();
+          // Il fade dura circa 3s e si chiude comunque
+          // entro la fine dell'uscente, senza salti.
+          var elFrom = decks[from].el;
+          var remain = isFinite(elFrom.duration)
+            ? elFrom.duration - elFrom.currentTime
+            : FADE_SEC;
+          fade.dur = Math.min(FADE_SEC,
+            Math.max(0.6, remain));
+          if (decks[from].el.ended) finishFadeInstantly();
+          else updateFade();
+          note("crossfade-play-ok");
+        }, function () {
+          deckTo.playPending = false;
+          // iOS ha bloccato il secondo elemento: si annulla
+          // il fade, l'uscente resta a pieno volume fino a
+          // fine traccia e poi la successiva parte sullo
+          // stesso elemento (fallback ended).
+          if (!fade || fade.to !== to ||
+              fade.toIdx !== target) return;
+          fade = null;
+          trackIdx = fromIdx;
+          desiredIdx = target;
+          window.__lsMusicIndex = fromIdx;
+          fadeBlockedIdx = target;
+          try { deckTo.el.pause(); } catch (e) { /* via */ }
+          deckTo.el.volume = 0;
+          decks[from].el.volume = window.__lsMusicVol;
+          note("crossfade-rejected");
+          if (decks[from].el.ended)
+            startDirect(target, "ended-fallback");
+        });
+      } else {
+        // play() senza promise (browser vecchi): si assume
+        // partito e si sfuma subito.
+        fade.pending = false;
+        fade.start = Date.now();
+        updateFade();
+      }
+      return true;
+    }
+    function updateFade() {
+      if (!fade || fade.pending) return;
+      var p = (Date.now() - fade.start) / (fade.dur * 1000);
+      if (p >= 1) {
+        finishFadeInstantly();
+        return;
+      }
+      if (p < 0) p = 0;
+      // Equal-power: coseno in uscita, seno in entrata,
+      // sempre scalati sul volume scelto dall'utente.
+      var volNow = window.__lsMusicVol;
+      decks[fade.from].el.volume =
+        Math.cos(p * Math.PI / 2) * volNow;
+      decks[fade.to].el.volume =
+        Math.sin(p * Math.PI / 2) * volNow;
+    }
+    function finishFadeInstantly() {
+      if (!fade) return;
+      var fromDeck = decks[fade.from];
+      var toDeck = decks[fade.to];
+      try { fromDeck.el.pause(); } catch (e) { /* via */ }
+      fromDeck.el.volume = 0;
+      active = fade.to;
+      trackIdx = fade.toIdx;
+      desiredIdx = fade.toIdx;
+      window.__lsMusicIndex = trackIdx;
+      window.__lsMusicEl = toDeck.el;
+      fade = null;
+      toDeck.el.volume = window.__lsMusicVol;
+      note("crossfade-done");
+      prioritizeNext();
+    }
+    function onDeckEnded(slot) {
+      var deck = decks[slot];
+      note("ended");
+      if (fade && slot === fade.from) {
+        // L'uscente e finita durante il fade: se l'entrante
+        // suona gia, si chiude subito il fade; se il suo
+        // play() e ancora in volo, decide la promise.
+        if (!fade.pending) finishFadeInstantly();
+        return;
+      }
+      if (fade && slot === fade.to) return;
+      if (slot !== active) return;
+      if (userPaused || zeroPaused) return;
+      var target = advanceTarget();
+      if (blobUrls[target]) {
+        startDirect(target, "ended");
+        return;
+      }
+      // Target non ancora scaricata: niente buco, si
+      // continua con la prossima pronta della playlist
+      // corrente o si ripete la corrente finche arriva.
+      prioritize(target);
+      desiredIdx = target;
+      var fallback = nextInPool(trackIdx);
+      if (fallback !== target && blobUrls[fallback]) {
+        startDirect(fallback, "ended-wait");
+        desiredIdx = target;
+      } else if (blobUrls[trackIdx]) {
+        try { deck.el.currentTime = 0; } catch (e) { /* via */ }
+        tryPlayDeck(active, "ended-loop");
+      }
+    }
+    function onDeckError(slot) {
+      var deck = decks[slot];
+      var idx = deck.idx;
       try {
-        console.warn("[musica] traccia " + (idx + 1) +
-          " non avviata (" + TRACKS[idx] + "):",
-          err && err.message ? err.message : err);
+        console.warn("[musica] errore elemento su " +
+          NAMES[idx] + " (codice " +
+          (deck.el.error && deck.el.error.code) + ")");
       } catch (e) { /* console non disponibile */ }
       if (blobUrls[idx]) {
         try { URL.revokeObjectURL(blobUrls[idx]); }
         catch (e) { /* gia revocato */ }
         blobUrls[idx] = null;
       }
-      bytes[idx] = null;
-      if (elIdx === idx) elIdx = -1;
-      if (userPaused || zeroPaused) return;
-      if (++trackErrors < TRACKS.length) {
-        startTrack((idx + 1) % TRACKS.length, name);
-      } else {
-        trackErrors = 0;
-        clearTimeout(retryTimer);
-        retryTimer = setTimeout(function () {
-          if (!userPaused && !zeroPaused && !isPlaying() &&
-              !starting)
-            startTrack(trackIdx, "retry");
-        }, 4000);
-      }
-    }
-    function startTrack(idx, name) {
-      ensureEl();
-      trackIdx = idx;
-      window.__lsMusicIndex = idx;
-      if (blobUrls[idx]) {
-        // Pronta: monta e suona subito, in sincrono se
-        // siamo dentro un gesto. In pausa voluta o volume
-        // zero si monta soltanto, pronta alla ripresa.
-        if (userPaused || zeroPaused) {
-          if (elIdx !== idx) {
-            elIdx = idx;
-            el.src = blobUrls[idx];
-            try { el.load(); } catch (e) { /* via */ }
-          }
-          el.volume = window.__lsMusicVol;
-          note(name + "-held");
-        } else attachAndPlay(idx, name);
+      downloaded[idx] = false;
+      deck.idx = -1;
+      if (fade && slot === fade.to) {
+        // Entrante rotta: si resta sull'uscente.
+        var fromIdx = fade.fromIdx;
+        fade = null;
+        trackIdx = fromIdx;
+        window.__lsMusicIndex = fromIdx;
+        decks[active].el.volume = window.__lsMusicVol;
+        desiredIdx = advanceTarget();
+        prioritize(desiredIdx);
         return;
       }
-      if (starting && pendingIdx === idx) return;
-      starting = true;
-      startingSince = Date.now();
-      pendingIdx = idx;
-      var myGen = ++gen;
+      if (slot !== active) return;
+      if (fade && slot === fade.from) {
+        finishFadeInstantly();
+        return;
+      }
+      if (userPaused || zeroPaused) return;
+      skipDesired(idx, "el-error");
+    }
+    // Sblocco silenzioso di un elemento dentro un tocco
+    // vero: play a volume zero e pausa immediata, cosi
+    // piu tardi i crossfade possono farlo partire senza
+    // un nuovo gesto. Se non ha ancora una traccia, usa
+    // una gia scaricata o un silenzio generato.
+    var silentUrl = null;
+    function makeSilentUrl() {
+      if (silentUrl) return silentUrl;
       try {
-        loadBytes(idx).then(function (buf) {
-          if (myGen !== gen) return;
-          makeBlob(idx, buf);
-          starting = false;
-          if (trackIdx !== idx) return;
-          if (userPaused || zeroPaused) {
-            if (elIdx !== idx) {
-              elIdx = idx;
-              el.src = blobUrls[idx];
-              try { el.load(); } catch (e) { /* via */ }
-            }
-            el.volume = window.__lsMusicVol;
-            note(name + "-held");
-          } else attachAndPlay(idx, name);
-        }).catch(function (err) {
-          if (myGen !== gen) return;
-          starting = false;
-          failTrack(idx, err, name);
-        });
-      } catch (err) {
-        if (myGen === gen) {
-          starting = false;
-          failTrack(idx, err, name);
+        var rate = 8000, frames = 400;
+        var buf = new ArrayBuffer(44 + frames * 2);
+        var view = new DataView(buf);
+        function wstr(off, s) {
+          for (var i = 0; i < s.length; i++)
+            view.setUint8(off + i, s.charCodeAt(i));
         }
+        wstr(0, "RIFF");
+        view.setUint32(4, 36 + frames * 2, true);
+        wstr(8, "WAVE");
+        wstr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, rate, true);
+        view.setUint32(28, rate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        wstr(36, "data");
+        view.setUint32(40, frames * 2, true);
+        silentUrl = URL.createObjectURL(
+          new Blob([buf], { type: "audio/wav" }));
+      } catch (e) { silentUrl = null; }
+      return silentUrl;
+    }
+    function unlockDeck(slot) {
+      var deck = decks[slot];
+      if (!deck || deck.unlocked || deck.unlocking) return;
+      if (fade && (slot === fade.to || slot === fade.from))
+        return;
+      if (deckPlaying(deck)) {
+        deck.unlocked = true;
+        return;
+      }
+      if (deck.idx < 0 || !blobUrls[deck.idx]) {
+        var ready = -1;
+        for (var i = 0; i < TRACKS.length; i++) {
+          if (blobUrls[i]) { ready = i; break; }
+        }
+        if (ready >= 0) {
+          deck.idx = ready;
+          deck.el.src = blobUrls[ready];
+        } else {
+          var silent = makeSilentUrl();
+          if (!silent) return;
+          deck.idx = -2;
+          deck.el.src = silent;
+        }
+        try { deck.el.load(); } catch (e) { /* via */ }
+      }
+      deck.unlocking = true;
+      var keepVol = deck.el.volume;
+      deck.el.volume = 0;
+      var p = null;
+      try { p = deck.el.play(); }
+      catch (e) { p = null; }
+      function done(ok) {
+        deck.unlocking = false;
+        if (ok) {
+          deck.unlocked = true;
+          // Ora anche il secondo elemento puo partire:
+          // un crossfade prima rifiutato puo riprovare.
+          if (slot !== active) fadeBlockedIdx = -1;
+        }
+        // Se nel frattempo e diventato l'entrante di un
+        // fade, non va messo in pausa.
+        if (fade && slot === fade.to) return;
+        if (slot === active && !userPaused && !zeroPaused &&
+            deck.idx === trackIdx && startedOnce) {
+          deck.el.volume = window.__lsMusicVol;
+          return;
+        }
+        try { deck.el.pause(); } catch (e) { /* via */ }
+        try { deck.el.currentTime = 0; } catch (e) { /* via */ }
+        deck.el.volume = slot === active && !fade
+          ? window.__lsMusicVol : 0;
+        if (deck.idx === -2) deck.idx = -1;
+      }
+      if (p && p.then) p.then(function () { done(true); },
+        function () { done(false); });
+      else done(true);
+      void keepVol;
+    }
+    function unlockBoth() {
+      ensureDecks();
+      unlockDeck(0);
+      unlockDeck(1);
+    }
+    function resume(name) {
+      ensureDecks();
+      if (userPaused || zeroPaused) {
+        note(name + "-held");
+        return;
+      }
+      if (isPlaying()) { note(name); return; }
+      // Se il contesto e cambiato mentre era in pausa e la
+      // traccia giusta e pronta, si parte da quella.
+      if (startedOnce && poolOf(trackIdx) !== mode) {
+        var target = advanceTarget();
+        if (blobUrls[target]) {
+          startDirect(target, name + "-mode");
+          return;
+        }
+        desiredIdx = target;
+        prioritize(target);
+      }
+      var idx = startedOnce ? trackIdx : desiredIdx;
+      if (blobUrls[idx]) {
+        if (decks[active].idx !== idx)
+          startDirect(idx, name);
+        else {
+          decks[active].el.volume = window.__lsMusicVol;
+          tryPlayDeck(active, name);
+        }
+      } else {
+        starting = true;
+        desiredIdx = idx;
+        prioritize(idx);
+        note(name + "-loading");
       }
     }
     function kick(e) {
-      ensureEl();
+      ensureDecks();
       clearMediaSession();
       var trusted = !!(e && e.isTrusted);
       var name = trusted ? "gesture" : "kick";
+      // Primo tocco vero: si sbloccano ENTRAMBI gli
+      // elementi, anche se la musica e in pausa o a
+      // volume zero, cosi i crossfade futuri non hanno
+      // bisogno di un nuovo gesto.
+      if (trusted) unlockBoth();
       // Pausa voluta dal gioco: un tocco generico non fa
       // ripartire la musica; la ripresa passa solo da
       // __lsMusicKick (startMusic del gioco).
       if (e && userPaused) { note("gesture-paused"); return; }
       if (!e) userPaused = false;
       if (zeroPaused) { note(name + "-zero"); return; }
-      if (isPlaying()) { note(name); return; }
       // Blob pronto: play() sincrono dentro il gesto vero
       // (menu, GIOCA, OPZIONI, EXTRA, qualunque tocco).
-      if (blobUrls[trackIdx]) {
-        attachAndPlay(trackIdx, name);
-        return;
-      }
-      if (starting) {
-        // Caricamento appeso da troppo: col gesto vero si
-        // ricomincia da capo invece di ignorare il tocco.
-        var stuckMs = Date.now() - startingSince;
-        if (stuckMs > 12000 || (trusted && stuckMs > 3000)) {
-          gen++;
-          starting = false;
-          trackErrors = 0;
-          note("stuck-restart");
-        } else { note(name + "-loading"); return; }
-      }
-      // Ogni tocco e una nuova occasione: gli errori
-      // passati non devono tenere la musica spenta.
-      trackErrors = 0;
-      clearTimeout(retryTimer);
-      startTrack(trackIdx, name);
+      resume(name);
+    }
+    function pauseAll() {
+      if (fade) finishFadeInstantly();
+      decks.forEach(function (deck) {
+        if (deck && !deck.el.paused) {
+          try { deck.el.pause(); } catch (e) { /* ferma */ }
+        }
+      });
     }
     function pause() {
       userPaused = true;
-      gen++; // invalida caricamenti in corso
-      starting = false;
-      if (el && !el.paused) {
-        try { el.pause(); } catch (e) { /* gia ferma */ }
-      }
+      ensureDecks();
+      pauseAll();
       note("pause");
+    }
+    function setMode(nextMode) {
+      if (nextMode !== "menu" && nextMode !== "game") return;
+      if (mode === nextMode) {
+        prioritizeNext();
+        return;
+      }
+      mode = nextMode;
+      note("mode-" + mode);
+      if (!startedOnce) {
+        // Niente ancora in riproduzione: si punta subito
+        // alla prima traccia del nuovo contesto.
+        desiredIdx = advanceTarget();
+        trackIdx = desiredIdx;
+        window.__lsMusicIndex = trackIdx;
+        prioritize(desiredIdx);
+        return;
+      }
+      if (poolOf(trackIdx) === mode) {
+        prioritizeNext();
+        return;
+      }
+      // Cambio contesto: crossfade appena la traccia
+      // giusta e scaricata; intanto la corrente continua,
+      // senza buchi. Lo scheduler riprova ogni 200 ms.
+      desiredIdx = advanceTarget();
+      prioritize(desiredIdx);
+      if (!userPaused && !zeroPaused && isPlaying())
+        startCrossfade(desiredIdx, "mode");
     }
     window.__lsMusicKick = function () { kick(null); };
     window.__lsMusicPause = pause;
+    window.__lsMusicMode = setMode;
     window.__lsMusicAudible = audible;
     window.__lsMusicSetVol = function (v) {
       window.__lsMusicVol = Math.min(1, Math.max(0, v));
-      ensureEl();
-      el.volume = window.__lsMusicVol;
+      ensureDecks();
       if (window.__lsMusicVol <= 0) {
-        // Toggle spento o slider a zero: pausa vera
-        // dell'elemento, non solo volume a zero.
+        // Toggle spento o slider a zero: pausa vera di
+        // entrambi gli elementi, non solo volume a zero.
         if (!zeroPaused) {
           zeroPaused = true;
-          if (!el.paused) {
-            try { el.pause(); } catch (e) { /* via */ }
-          }
+          pauseAll();
           note("vol-zero-pause");
         }
-      } else if (zeroPaused) {
+        decks[0].el.volume = 0;
+        decks[1].el.volume = 0;
+        return;
+      }
+      if (fade && !fade.pending) updateFade();
+      else if (!fade) {
+        decks[active].el.volume = window.__lsMusicVol;
+        decks[1 - active].el.volume = 0;
+      }
+      if (zeroPaused) {
         zeroPaused = false;
-        if (!userPaused) {
-          if (blobUrls[trackIdx])
-            attachAndPlay(trackIdx, "vol-resume");
-          else if (!starting)
-            startTrack(trackIdx, "vol-resume");
-          // Se sta caricando, parte appena pronta.
-        }
+        if (!userPaused) resume("vol-resume");
       }
     };
     window.__lsMusicState = function () {
+      ensureDecks();
+      var deck = decks[active];
+      var fadeInfo = null;
+      if (fade) {
+        fadeInfo = {
+          from: fade.from, to: fade.to,
+          fromTrack: fade.fromIdx, toTrack: fade.toIdx,
+          pending: fade.pending, name: fade.name,
+          progress: fade.pending ? 0 : Math.min(1,
+            (Date.now() - fade.start) / (fade.dur * 1000))
+        };
+      }
       return {
-        engine: "audio-element",
+        engine: "audio-element-ab",
         playing: isPlaying(),
-        paused: el ? el.paused : null,
+        paused: deck.el.paused,
         starting: starting,
         pending: !!(starting ||
-          (el && el.paused && !userPaused && !zeroPaused)),
+          (!isPlaying() && !userPaused && !zeroPaused)),
         errors: trackErrors,
         ctxState: null,
+        mode: mode,
+        pool: poolOf(trackIdx),
         track: trackIdx,
+        trackName: NAMES[trackIdx],
+        desired: desiredIdx,
         volume: window.__lsMusicVol,
-        gain: el ? +el.volume.toFixed(3) : null,
-        t: el ? +el.currentTime.toFixed(2) : 0,
-        duration: el && isFinite(el.duration)
-          ? +el.duration.toFixed(2) : null,
-        readyState: el ? el.readyState : null,
+        gain: +deck.el.volume.toFixed(3),
+        t: +deck.el.currentTime.toFixed(2),
+        duration: isFinite(deck.el.duration)
+          ? +deck.el.duration.toFixed(2) : null,
+        readyState: deck.el.readyState,
         userPaused: userPaused,
-        zeroPaused: zeroPaused
+        zeroPaused: zeroPaused,
+        fade: fadeInfo,
+        fadeBlocked: fadeBlockedIdx,
+        downloaded: downloaded.filter(Boolean).length,
+        tracksTotal: TRACKS.length,
+        downloading: downloadingIdx,
+        queue: downloadQueue.length,
+        decks: decks.map(function (d) {
+          return {
+            track: d.idx,
+            paused: d.el.paused,
+            ended: d.el.ended,
+            volume: +d.el.volume.toFixed(3),
+            t: +d.el.currentTime.toFixed(2),
+            duration: isFinite(d.el.duration)
+              ? +d.el.duration.toFixed(2) : null,
+            readyState: d.el.readyState,
+            unlocked: d.unlocked
+          };
+        })
       };
     };
-    // Controllo anti-silenzio: se la musica dovrebbe
-    // suonare (nessuna pausa voluta, volume sopra zero) ma
-    // l'elemento e fermo e non sta caricando, si riprova.
-    // Prima del primo tocco il play() puo essere rifiutato
-    // ancora: nessun danno, il tocco vero la fa partire.
+    // Scheduler: aggiorna i crossfade, li fa partire a
+    // circa 3 secondi dalla fine della traccia (o subito
+    // al cambio menu/partita appena il target e pronto) e
+    // fa da anti-silenzio se la musica dovrebbe suonare
+    // ma e ferma e non sta caricando.
+    var tickCount = 0;
     setInterval(function () {
-      if (userPaused || zeroPaused || document.hidden) return;
-      if (isPlaying() || starting) return;
-      if (blobUrls[trackIdx])
-        attachAndPlay(trackIdx, "watchdog");
-      else startTrack(trackIdx, "watchdog");
-    }, 2500);
+      tickCount++;
+      // A precaricamento finito si apre il gate e la coda
+      // in sottofondo riprende da sola.
+      if (downloadingIdx < 0 && downloadQueue.length)
+        pumpDownloads();
+      if (fade) {
+        if (fade.pending &&
+            Date.now() - fade.pendingSince > 4000) {
+          // play() dell'entrante appeso: si annulla il
+          // fade e si resta sull'uscente (o si passa
+          // diretti se l'uscente e gia finita).
+          var target = fade.toIdx, fromIdx = fade.fromIdx;
+          var toDeck = decks[fade.to];
+          fade = null;
+          trackIdx = fromIdx;
+          window.__lsMusicIndex = fromIdx;
+          fadeBlockedIdx = target;
+          try { toDeck.el.pause(); } catch (e) { /* via */ }
+          toDeck.el.volume = 0;
+          decks[active].el.volume = window.__lsMusicVol;
+          note("crossfade-pending-timeout");
+          if (decks[active].el.ended &&
+              !userPaused && !zeroPaused)
+            startDirect(target, "ended-fallback");
+          return;
+        }
+        updateFade();
+        return;
+      }
+      if (userPaused || zeroPaused) return;
+      if (!isPlaying()) {
+        // Anti-silenzio ogni circa 2,5 secondi: prima del
+        // primo tocco il play() puo essere rifiutato
+        // ancora, nessun danno, il tocco vero la sblocca.
+        if (document.hidden) return;
+        if (Date.now() - lastPlayAttempt < 2500) return;
+        resume("watchdog");
+        return;
+      }
+      var deck = decks[active];
+      var remain = isFinite(deck.el.duration)
+        ? deck.el.duration - deck.el.currentTime
+        : Infinity;
+      if (poolOf(trackIdx) !== mode) {
+        var switchTarget = advanceTarget();
+        desiredIdx = switchTarget;
+        prioritize(switchTarget);
+        if (blobUrls[switchTarget] &&
+            fadeBlockedIdx !== switchTarget)
+          startCrossfade(switchTarget, "mode");
+        return;
+      }
+      var next = nextInPool(trackIdx);
+      if (remain <= 20) prioritize(next);
+      if (remain <= FADE_SEC && blobUrls[next] &&
+          fadeBlockedIdx !== next)
+        startCrossfade(next, "next");
+    }, 200);
     EVENTS.forEach(function (ev) {
       window.addEventListener(ev, kick,
         { capture: true, passive: true });
@@ -516,24 +1126,39 @@
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && !userPaused) kick(null);
     });
-    // Subito, gia nel menu: prima traccia caricata e
-    // montata nell'elemento; suona appena il browser lo
-    // permette (autoplay dove concesso, altrimenti primo
-    // tocco vero, con play() sincrono nel gesto).
-    ensureEl();
-    startTrack(0, "autoplay");
+    // Subito, gia nel menu: intro in download con priorita
+    // massima e montata appena pronta; suona appena il
+    // browser lo permette (autoplay dove concesso,
+    // altrimenti primo tocco vero). Il resto del pack
+    // scarica in sottofondo, fuori dal precaricamento.
+    ensureDecks();
+    openCache().then(function (cache) {
+      if (!cache) return;
+      // Via le vecchie tracce dalla cache locale.
+      OLD_TRACKS.forEach(function (url) {
+        try {
+          cache.delete(url).catch(function () {});
+        } catch (e) { /* gia via */ }
+      });
+    });
+    prioritize(0);
+    pumpDownloads();
+    resume("autoplay");
   } catch (e) { /* il gioco riprova col kick */ }
 })();
 </script>
 <script>
 /* Precaricamento completo obbligatorio: prima che il gioco
-   parta, TUTTI i file (modelli, texture, immagini HUD,
-   icone, musica, librerie) vengono scaricati per intero e
+   parta, TUTTI i file di gioco (modelli, texture, immagini
+   HUD, icone, librerie) vengono scaricati per intero e
    salvati in locale dove la piattaforma lo permette
    (Cache Storage + cache HTTP del browser), cosi durante
    la partita non si aspetta mai la rete e alle aperture
    successive i file arrivano dalla cache del telefono.
-   La barra nel menu mostra avanzamento vero in byte;
+   La musica NO: il pack djent (27 MB) e fuori da questo
+   precaricamento bloccante e scarica in sottofondo una
+   traccia alla volta (vedi script musica in <head>), cosi
+   il gioco parte subito senza aspettarla.
    GIOCA si attiva solo a download finito e scena pronta
    (init parte solo dopo, vedi in fondo alla pagina).
    Se un file fallisce si riprova da solo; se proprio non
@@ -544,11 +1169,6 @@
   var FILES = [
     ["assets/asset6.js", 865452],
     ["assets/asset7.js", 29360],
-    ["assets/musica-1.mp3", 1090989],
-    ["assets/musica-2.mp3", 838701],
-    ["assets/musica-3.mp3", 758847],
-    ["assets/musica-4.mp3", 816883],
-    ["assets/musica-5.mp3", 680493],
     ["assets/asset8.glb", 814544],
     ["assets/asset9.glb", 781012],
     ["assets/asset10.glb", 1264720],
@@ -657,7 +1277,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261216aa";
+  var CACHE_NAME = "laser-snail-v20261216ab";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -708,9 +1328,9 @@
   }
   document.addEventListener("DOMContentLoaded", paint);
   function readBody(resp, file, counted) {
-    // Conta i byte veri mentre arrivano (barra onesta anche
-    // con le tracce musicali), senza tenere tutto in memoria
-    // piu del necessario: i pezzi si buttano, resta la cache.
+    // Conta i byte veri mentre arrivano, senza tenere tutto
+    // in memoria piu del necessario: i pezzi si buttano,
+    // resta la cache.
     if (!resp.body || !resp.body.getReader) {
       return resp.arrayBuffer().then(function (buf) {
         counted.actual = buf.byteLength;
@@ -2498,7 +3118,7 @@
     <button class="plaque extra-btn" id="openCharacters" aria-label="Personaggi"><img src="assets/asset43.webp" alt="" draggable="false"></button>
     <button class="plaque credits-btn" id="toggleCredits" aria-label="Riconoscimenti" aria-expanded="false"><img src="assets/asset45.webp" alt="" draggable="false"></button>
     <div class="credits-list" id="creditsList">
-      <p><b>Musica</b> — Fight for Better Future e Boss Battle #6–#9 Metal di nene (OpenGameArt) · CC0</p>
+      <p><b>Musica</b> — «Noitavaino» di Woffelson · CC BY</p>
       <p><b>Texture e modelli</b> — Poly Haven · CC0; fragola «Strawberries» di vinish.dev · CC BY 4.0; decal ambientCG «Leaking 001» · CC0</p>
       <p><b>Modello vespa</b> — «Hornet» di absol (Sketchfab) · CC BY 4.0</p>
       <p><b>Grafica menu e HUD</b> — tavole e medaglioni di Salvatore</p>
