@@ -51,8 +51,15 @@
    traccia (intro del menu) scarica per prima, poi le
    altre una alla volta in sottofondo in ordine di
    utilita (prossima del menu, prima di partita, ecc.),
-   salvate nella cache locale: alle aperture successive
-   arrivano dal telefono. Caricamento come le texture
+   salvate in una cache locale STABILE, separata da
+   quella versionata del gioco: chiave pulita per
+   traccia (nome file, senza ?v=), riuso solo con byte
+   e hash esatti, invalidazione solo se la traccia
+   cambia davvero. Una nuova versione del gioco non
+   fa riscaricare il pack; le tracce gia scaricate
+   nelle vecchie cache versionate vengono migrate.
+   Alle aperture successive arrivano dal telefono.
+   Caricamento come le texture
    (in PWA da Pages un src diretto prende 404 perche gli
    asset esistono solo come .b64 ricomposti dall'hook su
    fetch): fetch dalla cache locale, poi rete con URL
@@ -141,6 +148,35 @@
       1748013, 1716141, 2720685, 414381, 999597,
       984621, 2718381
     ];
+    // SHA-256 esatto di ogni traccia, stesso ordine:
+    // una copia in cache si riusa solo se dimensione E
+    // contenuto coincidono. Se un domani una traccia
+    // cambia (anche a pari byte), la sua copia vecchia
+    // viene invalidata e riscaricata; le altre restano.
+    var HASHES = [
+      "f381b383697972fe05fc218a7581d80c1feb32396e562532861ebc621dd09377",
+      "1df0bf21b3856f9d46fd0be545652033e6f1a5a2a1e9859504471907791df08f",
+      "269c7dfccde0b08cfdeccfbb941c60295dea15b46a1c813417716fae2977b54e",
+      "f81c3ea8bfc538ce9f8a81c9f0e0d916f61b03bbb37e54c27f5925a703df8f60",
+      "1fbb8d37eaafba8f65a5c258864a32b8d577cf3f4e3bfd125a51e296bc094b95",
+      "636f69be81a082b5e974b593ab14c6082a150f95c741b0b8a8b9c0fe001513ab",
+      "820bf9e8f7e39b7ed535290e3bef256475e921b720cd3799fe0f826bf172db90",
+      "ad8644dd33fc6b47df75a294d248e6d23fb1dc3b982ee9c6d901189b061466b5",
+      "11fc993dcf26ff867d55386ee07b3798f4de1adf07f80e80f451dff6867b3fb5",
+      "b2c3b7954dbcce0db4f2f6a9584d690d1a3d63807fdfab33f65505ecc22bcde3",
+      "ae7728e34a2280029b7d455f4cb3d826c9ff5e65fe1ded137a86ed4f450cba43",
+      "a9639406fffe9b4214ddb7215a847324e2fdb204f45a7731dfdfded3d70e3895",
+      "76e19c97ea8f3cc055087c5ecd1e9f047436db83ad7d14a30ee1c09c237605b8",
+      "95e5475f44c36be8c247f819c67babf61cabb588045ae569d395f2909bd8eb52",
+      "6df6b5e36d06ccede9242d2cea787dc4386307fed8171aad9eef349771c0e19b",
+      "d49716aebd194cc9f8efa0b27b82c585e373b20c72f2b8d7815166b060c1ae86",
+      "9659182793e7e1b7858a0072e398a567bf5e702c487fa7086c58a673f2a46802",
+      "91287a3efe78ce369d9d21908d7d2ecd50ea749840b05c040a92c7a4cc01ceab",
+      "a2493dd279fa699c6a6fbb105e3c08556d553d50ab7c0d8953926c9a75ce9ce6",
+      "50f24e0624d4a4d3debc2130fd05c17edc9f0bc528a30a7eb538b1e70a89b1c1",
+      "256b727fb0ed999213527d858f1204d190b895f18320b7e73d40f9a5f32fe151",
+      "20f70d20a3cd30687744aba1561ad677df1224b52fe1f0f11c678096c6e275e8"
+    ];
     var POOLS = {
       menu: [0, 1, 2, 3, 4],
       game: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
@@ -156,10 +192,19 @@
       0, 1, 5, 2, 6, 3, 7, 4, 8, 9, 10, 11, 12, 13,
       14, 15, 16, 17, 18, 19, 20, 21
     ];
-    // Stessa cache del precaricamento (che ripulisce le
-    // cache laser-snail-* vecchie): le tracce ci restano
-    // salvate tra un'apertura e l'altra.
-    var CACHE_NAME = "laser-snail-v20261216ab";
+    // Cache musica STABILE, separata da quella del
+    // precaricamento (laser-snail-v<versione>, ripulita a
+    // ogni versione): nome e chiavi non contengono la
+    // versione del gioco, quindi aggiornare il gioco non
+    // fa riscaricare i 27 MB del pack. Chiave per traccia
+    // = URL pulito senza query: anche un cambio di ?v=
+    // negli URL di riproduzione non invalida nulla.
+    var MUSIC_CACHE_NAME = "ls-music-stable-v1";
+    function trackKey(idx) {
+      return TRACKS[idx].split(/[?#]/)[0];
+    }
+    var cacheSource = TRACKS.map(function () { return null; });
+    var cacheMigrated = 0;
     var OLD_TRACKS = [
       "assets/musica-1-fight-for-better-future.mp3?v=20261216b",
       "assets/musica-2-boss-battle-6-metal.mp3?v=20261216b",
@@ -326,10 +371,24 @@
       }
     }
     // --- Caricamento byte tracce via fetch (vedi sopra) ---
-    function checkBytes(idx, buf) {
+    // Verifica esatta: dimensione e SHA-256. Solo byte
+    // coerenti vengono riusati dalla cache o salvati in
+    // cache; una copia diversa (traccia cambiata, cache
+    // di un'altra numerazione) viene invalidata.
+    function verifyBytes(idx, buf) {
       if (!buf || buf.byteLength !== SIZES[idx])
-        throw new Error(TRACKS[idx]);
-      return buf;
+        return Promise.reject(new Error(TRACKS[idx]));
+      var subtle = window.crypto && window.crypto.subtle;
+      if (!subtle || !subtle.digest || !HASHES[idx])
+        return Promise.resolve(buf);
+      return subtle.digest("SHA-256", buf).then(function (h) {
+        var bytes = new Uint8Array(h), hex = "";
+        for (var i = 0; i < bytes.length; i++)
+          hex += ("0" + bytes[i].toString(16)).slice(-2);
+        if (hex !== HASHES[idx])
+          throw new Error(TRACKS[idx] + " hash");
+        return buf;
+      }, function () { return buf; });
     }
     // Mai un'eccezione sincrona fuori da qui: in alcuni
     // contesti (iframe, Safari) caches.open puo lanciare
@@ -338,29 +397,171 @@
       try {
         if (!window.caches || !caches.open)
           return Promise.resolve(null);
-        return caches.open(CACHE_NAME)
+        return caches.open(MUSIC_CACHE_NAME)
           .catch(function () { return null; });
       } catch (e) {
         return Promise.resolve(null);
       }
     }
+    function readCachedHit(idx, hit, source) {
+      if (!hit || !hit.ok)
+        return Promise.reject(new Error(TRACKS[idx]));
+      return hit.arrayBuffer().then(function (buf) {
+        return verifyBytes(idx, buf);
+      }).then(function (buf) {
+        cacheSource[idx] = source;
+        if (source === "legacy") {
+          // Migrazione al volo: la copia verificata entra
+          // nella cache stabile con la chiave pulita.
+          return storeInCache(idx, buf).then(function () {
+            return buf;
+          });
+        }
+        return buf;
+      });
+    }
+    function fromLegacyCache(idx) {
+      // Copie scaricate dalle versioni precedenti nella
+      // cache versionata del gioco (chiave con ?v=): si
+      // riusano dopo la stessa verifica esatta, senza
+      // riscaricare. La migrazione completa all'avvio
+      // copia anche le chiavi con query piu vecchie.
+      try {
+        if (!window.caches || !caches.match)
+          return Promise.reject(new Error(TRACKS[idx]));
+        return caches.match(TRACKS[idx]).then(function (hit) {
+          if (hit) return readCachedHit(idx, hit, "legacy");
+          return caches.match(trackKey(idx)).then(
+            function (hit2) {
+              return readCachedHit(idx, hit2, "legacy");
+            });
+        });
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    }
     function fromCache(idx) {
       return openCache().then(function (cache) {
-        if (!cache) throw new Error(TRACKS[idx]);
-        return cache.match(TRACKS[idx]);
-      }).then(function (hit) {
-        if (!hit || !hit.ok) throw new Error(TRACKS[idx]);
-        return hit.arrayBuffer();
-      }).then(function (buf) { return checkBytes(idx, buf); });
+        if (!cache) return fromLegacyCache(idx);
+        return cache.match(trackKey(idx)).then(function (hit) {
+          if (!hit) return fromLegacyCache(idx);
+          return readCachedHit(idx, hit, "stable").catch(
+            function (err) {
+              // Copia stabile non coerente (traccia
+              // cambiata): si invalida solo questa chiave
+              // e si cerca una copia legacy valida, poi
+              // rete. Le altre tracce non si toccano.
+              try {
+                cache.delete(trackKey(idx)).catch(
+                  function () {});
+              } catch (e) { /* gia via */ }
+              return fromLegacyCache(idx).catch(function () {
+                throw err;
+              });
+            });
+        });
+      });
     }
     function storeInCache(idx, buf) {
-      // Solo byte gia verificati esatti finiscono in cache.
+      // Solo byte gia verificati esatti finiscono in cache,
+      // con chiave stabile pulita e impronta negli header.
       return openCache().then(function (cache) {
         if (!cache || typeof Response === "undefined") return;
-        return cache.put(TRACKS[idx], new Response(
+        return cache.put(trackKey(idx), new Response(
           new Blob([buf], { type: "audio/mpeg" }),
-          { headers: { "Content-Type": "audio/mpeg" } }));
+          { headers: {
+            "Content-Type": "audio/mpeg",
+            "Content-Length": String(SIZES[idx]),
+            "X-Laser-Snail-Track-Size": String(SIZES[idx]),
+            "X-Laser-Snail-Track-Sha256": HASHES[idx]
+          } }));
       }).catch(function () { /* cache best-effort */ });
+    }
+    // Migrazione una tantum dalle vecchie cache versionate
+    // (laser-snail-v*): ogni traccia presente con qualunque
+    // query viene copiata nella cache stabile sotto la
+    // chiave pulita, se li non c'e gia. La verifica esatta
+    // avviene alla lettura (fromCache): una copia sbagliata
+    // viene invalidata e riscaricata, mai suonata. In coda
+    // si tolgono dalla stabile le tracce non piu nel pack.
+    // Il precaricamento aspetta questa promise prima di
+    // cancellare le vecchie cache (con un tetto di tempo).
+    function migrateLegacyMusicCache() {
+      try {
+        if (!window.caches || !caches.keys || !caches.open)
+          return Promise.resolve(0);
+      } catch (e) { return Promise.resolve(0); }
+      return openCache().then(function (stable) {
+        if (!stable) return 0;
+        return caches.keys().then(function (names) {
+          var legacyNames = names.filter(function (n) {
+            return n !== MUSIC_CACHE_NAME &&
+              n.indexOf("laser-snail-") === 0;
+          });
+          var chain = Promise.resolve();
+          legacyNames.forEach(function (name) {
+            chain = chain.then(function () {
+              return caches.open(name).then(function (old) {
+                return old.keys().then(function (reqs) {
+                  var seq = Promise.resolve();
+                  reqs.forEach(function (req) {
+                    var path = "";
+                    try { path = new URL(req.url).pathname; }
+                    catch (e) { return; }
+                    var idx = -1;
+                    for (var i = 0; i < TRACKS.length; i++) {
+                      if (path.slice(-trackKey(i).length - 1) ===
+                          "/" + trackKey(i)) { idx = i; break; }
+                    }
+                    if (idx < 0) return;
+                    seq = seq.then(function () {
+                      return stable.match(trackKey(idx)).then(
+                        function (existing) {
+                          if (existing) return;
+                          return old.match(req).then(
+                            function (hit) {
+                              if (!hit || !hit.ok) return;
+                              return stable.put(trackKey(idx),
+                                hit.clone()).then(function () {
+                                  cacheMigrated++;
+                                });
+                            });
+                        }).catch(function () {});
+                    });
+                  });
+                  return seq;
+                });
+              }).catch(function () {});
+            });
+          });
+          return chain.then(function () {
+            // Via dalla stabile le tracce uscite dal pack
+            // (nome cambiato/rimosso): niente copie orfane.
+            return stable.keys().then(function (reqs) {
+              var seq = Promise.resolve();
+              reqs.forEach(function (req) {
+                var path = "";
+                try { path = new URL(req.url).pathname; }
+                catch (e) { return; }
+                if (path.indexOf("/assets/musica-") < 0) return;
+                var current = false;
+                for (var i = 0; i < TRACKS.length; i++) {
+                  if (path.slice(-trackKey(i).length - 1) ===
+                      "/" + trackKey(i)) {
+                    current = true; break;
+                  }
+                }
+                if (current) return;
+                seq = seq.then(function () {
+                  return stable.delete(req).catch(
+                    function () {});
+                });
+              });
+              return seq;
+            }).catch(function () {});
+          }).then(function () { return cacheMigrated; });
+        });
+      }).catch(function () { return cacheMigrated; });
     }
     // Timeout sul caricamento: senza, un fetch appeso
     // teneva la coda in sottofondo bloccata per sempre.
@@ -389,8 +590,10 @@
         .then(function (resp) {
           if (!resp || !resp.ok) throw new Error(TRACKS[idx]);
           return resp.arrayBuffer();
-        }).then(function (buf) { return checkBytes(idx, buf); })
-        .then(function (buf) {
+        }).then(function (buf) {
+          return verifyBytes(idx, buf);
+        }).then(function (buf) {
+          cacheSource[idx] = "network";
           return storeInCache(idx, buf).then(function () {
             return buf;
           });
@@ -1028,6 +1231,16 @@
         fadeBlocked: fadeBlockedIdx,
         downloaded: downloaded.filter(Boolean).length,
         tracksTotal: TRACKS.length,
+        cacheName: MUSIC_CACHE_NAME,
+        cacheMigrated: cacheMigrated,
+        cacheSources: {
+          stable: cacheSource.filter(function (x) {
+            return x === "stable"; }).length,
+          legacy: cacheSource.filter(function (x) {
+            return x === "legacy"; }).length,
+          network: cacheSource.filter(function (x) {
+            return x === "network"; }).length
+        },
         downloading: downloadingIdx,
         queue: downloadQueue.length,
         decks: decks.map(function (d) {
@@ -1134,13 +1347,23 @@
     ensureDecks();
     openCache().then(function (cache) {
       if (!cache) return;
-      // Via le vecchie tracce dalla cache locale.
+      // Via le vecchie tracce dalla cache stabile, con
+      // chiave pulita e con la vecchia query.
       OLD_TRACKS.forEach(function (url) {
-        try {
-          cache.delete(url).catch(function () {});
-        } catch (e) { /* gia via */ }
+        [url, url.split(/[?#]/)[0]].forEach(function (key) {
+          try {
+            cache.delete(key).catch(function () {});
+          } catch (e) { /* gia via */ }
+        });
       });
     });
+    // Migrazione dalle cache versionate precedenti: parte
+    // subito ma in sottofondo; il precaricamento aspetta
+    // questa promise (con tetto) prima di cancellare le
+    // vecchie cache, cosi nessuna traccia gia scaricata
+    // viene buttata prima di essere copiata nella stabile.
+    window.__lsMusicCacheName = MUSIC_CACHE_NAME;
+    window.__lsMusicCacheReady = migrateLegacyMusicCache();
     prioritize(0);
     pumpDownloads();
     resume("autoplay");
@@ -1205,7 +1428,7 @@
     ["assets/asset5.png", 52305],
     ["assets/asset3.png", 59235],
     ["assets/asset2.png", 332704],
-    ["assets/manifest.webmanifest", 609],
+    ["assets/manifest.webmanifest", 597],
     ["assets/asset40.webp", 32352],
     ["assets/asset41.webp", 23122],
     ["assets/asset42.webp", 11492],
@@ -1277,7 +1500,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261216ab";
+  var CACHE_NAME = "laser-snail-v20261217a";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -1333,6 +1556,8 @@
     // resta la cache.
     if (!resp.body || !resp.body.getReader) {
       return resp.arrayBuffer().then(function (buf) {
+        if (counted.dead) return; // tentativo gia scaduto
+        if (counted.poke) counted.poke();
         counted.actual = buf.byteLength;
         counted.n = Math.min(file[1], buf.byteLength);
         state.bytesDone += counted.n;
@@ -1341,8 +1566,12 @@
     }
     var reader = resp.body.getReader();
     function step() {
+      if (counted.dead) return Promise.resolve();
       return reader.read().then(function (r) {
-        if (r.done) return;
+        if (r.done || counted.dead) return;
+        // Byte arrivati: il download e vivo, il timeout
+        // di stallo riparte da qui (vedi fetchOne).
+        if (counted.poke) counted.poke();
         counted.actual += r.value.byteLength;
         var add = Math.min(r.value.byteLength,
           Math.max(0, file[1] - counted.n));
@@ -1367,6 +1596,35 @@
       paint();
       return Promise.resolve();
     }
+    // Timeout di stallo per tentativo: senza, un fetch (o
+    // una lettura cache/corpo) appeso lasciava CARICAMENTO
+    // infinito senza RIPROVA. 15 s per la prima risposta,
+    // poi 12 s senza byte: un download lento ma vivo non
+    // viene ucciso, uno fermo si abortisce e rientra nei
+    // ritentativi automatici qui sotto; esauriti quelli,
+    // state.failed mostra la riprova toccabile. counted.dead
+    // impedisce al tentativo scaduto di contare byte o
+    // file quando la sua promise si sveglia tardi.
+    var ctrl = null;
+    try {
+      ctrl = window.AbortController
+        ? new AbortController() : null;
+    } catch (e) { ctrl = null; }
+    var stallTimer = null, rejectStall = null;
+    var stallP = new Promise(function (res, rej) {
+      rejectStall = rej;
+    });
+    function armStall(ms) {
+      if (counted.dead) return;
+      if (stallTimer) clearTimeout(stallTimer);
+      stallTimer = setTimeout(function () {
+        counted.dead = true;
+        try { if (ctrl) ctrl.abort(); } catch (e) { /* ok */ }
+        rejectStall(new Error(file[0] + " timeout"));
+      }, ms);
+    }
+    counted.poke = function () { armStall(12000); };
+    armStall(15000);
     function fromResponse(resp, cached) {
       if (!resp || !resp.ok) throw new Error(file[0]);
       // clone prima di leggere il corpo, ma in cache ci va
@@ -1377,6 +1635,7 @@
         try { clone = resp.clone(); } catch (e) { clone = null; }
       }
       return readBody(resp, file, counted).then(function () {
+        if (counted.dead) throw new Error(file[0] + " timeout");
         // Byte esatti = file giusto, senza eccezioni. Su Pages
         // gli asset esistono solo come .b64 e li ricompone un
         // hook su fetch, ma la ricomposizione e byte per byte
@@ -1420,16 +1679,23 @@
           return false;
         })
       : Promise.resolve(false);
-    return first.then(function (done) {
+    var attemptP = first.then(function (done) {
       if (done) return;
       // secondo giro senza query: su Pages l'hook che
       // ricompone i .b64 riconosce solo URL asset puliti
       // (come nel caricamento texture), con la ?v= la
       // risposta non e quella ricomposta
       var url = cleanTried ? file[0].split(/[?#]/)[0] : file[0];
-      return fetch(url, { cache: "default" })
+      var opts = { cache: "default" };
+      if (ctrl) opts.signal = ctrl.signal;
+      return fetch(url, opts)
         .then(function (resp) { return fromResponse(resp, false); });
+    });
+    return Promise.race([attemptP, stallP]).then(function (v) {
+      if (stallTimer) clearTimeout(stallTimer);
+      return v;
     }).catch(function (err) {
+      if (stallTimer) clearTimeout(stallTimer);
       var msg = String((err && err.message) || err || "");
       if (/not HTTP\/HTTPS|URL scheme|unsupported.*scheme/i.test(msg)) {
         state.bytesDone += file[1] - counted.n;
@@ -1454,13 +1720,20 @@
       });
     });
   }
+  var runGen = 0;
   function run() {
+    // Una riprova non si sovrappone mai a un giro vivo:
+    // contatori e esito restano di un solo giro (gen).
+    if (state.running) return;
+    state.running = true;
+    var gen = ++runGen;
     state.filesDone = 0;
     state.bytesDone = 0;
     state.fromCache = 0;
     state.failed = null;
     paint();
     if (!window.fetch) { // piattaforma vecchissima: niente blocco
+      state.running = false;
       state.finished = true;
       paint();
       resolveDone(state);
@@ -1470,13 +1743,42 @@
       if (navigator.storage && navigator.storage.persist)
         navigator.storage.persist().catch(function () {});
     } catch (e) { /* cache best-effort */ }
+    // Anche l'apertura cache ha un tetto: se resta appesa
+    // si va in rete senza cache, mai CARICAMENTO infinito.
     var cacheP = (window.caches && caches.open)
-      ? caches.open(CACHE_NAME).catch(function () { return null; })
+      ? Promise.race([
+          caches.open(CACHE_NAME),
+          new Promise(function (res) {
+            setTimeout(function () { res(null); }, 5000);
+          })
+        ]).catch(function () { return null; })
       : Promise.resolve(null);
     cacheP.then(function (cache) {
+      if (gen !== runGen) return null;
       if (window.caches && caches.keys) {
-        caches.keys().then(function (keys) {
+        // Via le cache di gioco vecchie, ma MAI la cache
+        // musica stabile (ls-music-*, indipendente dalla
+        // versione: cancellarla farebbe riscaricare tutto
+        // il pack djent a ogni aggiornamento) e solo dopo
+        // che la migrazione delle tracce dalle vecchie
+        // cache versionate e finita (tetto 30 s: oltre, si
+        // pulisce comunque e le tracce mancanti si
+        // riscaricano una volta sola nella stabile).
+        var musicReady = window.__lsMusicCacheReady;
+        var waitMusic = (musicReady && musicReady.then)
+          ? Promise.race([
+              musicReady.catch(function () { return null; }),
+              new Promise(function (res) {
+                setTimeout(function () { res(null); }, 30000);
+              })
+            ])
+          : Promise.resolve(null);
+        waitMusic.then(function () {
+          return caches.keys();
+        }).then(function (keys) {
           keys.forEach(function (k) {
+            if (k === window.__lsMusicCacheName) return;
+            if (k.indexOf("ls-music-") === 0) return;
             if (k.indexOf("laser-snail-") === 0 && k !== CACHE_NAME)
               caches.delete(k);
           });
@@ -1490,8 +1792,21 @@
       }
       var workers = [];
       for (var i = 0; i < 6; i++) workers.push(worker());
-      return Promise.all(workers);
+      // Il giro si chiude (bene o male) solo quando TUTTI
+      // i worker si sono fermati: con Promise.all il primo
+      // file fallito mostrava RIPROVA mentre altri worker
+      // scaricavano ancora, e la riprova si sovrapponeva
+      // corrompendo i contatori.
+      return Promise.all(workers.map(function (w) {
+        return w.then(function () { return null; },
+          function (err) { return err; });
+      })).then(function (errs) {
+        for (var j = 0; j < errs.length; j++)
+          if (errs[j]) throw errs[j];
+      });
     }).then(function () {
+      if (gen !== runGen) return;
+      state.running = false;
       state.finished = true;
       state.bytesDone = state.bytesTotal;
       paint();
@@ -1500,8 +1815,10 @@
         "Gioca (preparo il prato)");
       resolveDone(state);
     }).catch(function (err) {
+      if (gen !== runGen) return;
+      state.running = false;
       state.failed = (err && err.message) || "un file";
-      paint();
+      paint(); // bootScreen.failed: riprova toccabile
     });
   }
   state.retry = function () { if (!state.finished) run(); };
@@ -1811,6 +2128,11 @@
     text-shadow: 2px 2px 0 rgba(150,40,28,.65); }
   #healPopup .healNum .brass-num { --digit-h: 23cqw; }
   #healPopup.show { animation: healPop 1.7s ease-out forwards; }
+  /* Notifiche congelate (pausa/countdown/mutazione): anche
+     l'animazione della cura si ferma, non scade invisibile
+     sotto il pannello per poi lasciare un vuoto in pila. */
+  html.announce-frozen #healPopup.show {
+    animation-play-state: paused; }
   @keyframes healPop {
     0% { opacity: 0; transform: translateY(14px) scale(.55) rotate(-3deg); }
     14% { opacity: 1; transform: translateY(-3px) scale(1.07) rotate(1deg); }
@@ -2929,6 +3251,119 @@
     }
     :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 166px); }
   }
+
+  /* Correzioni 2026-12-16 (sessione bug): token misti
+     interi nelle frasi, pila annunci senza sovrapposizioni,
+     fine partita sempre dentro lo schermo e scorribile. */
+  .phrase-tok { display: inline-flex; align-items: center;
+    gap: 2px; flex: none; }
+  /* Niente transizione sul top: la pila si posiziona
+     all'istante, cosi due annunci non si coprono nemmeno
+     mentre si assestano. */
+  #toast { transition: opacity .25s ease,
+    transform .25s ease; }
+  #banner { transition: opacity .35s ease,
+    transform .35s ease; }
+  #waveAnnounce { transition: opacity .35s ease,
+    transform .35s ease, visibility 0s linear .35s; }
+  #waveAnnounce.show { transition: opacity .35s ease,
+    transform .35s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    #toast, #banner, #waveAnnounce, #healPopup {
+      transition: none; } }
+  /* Fine partita: il pannello sta dentro lo schermo con
+     margini sicuri e scorre davvero al tocco (il body ha
+     touch-action none per i gesti di gioco: qui pan-y lo
+     riabilita solo sulla carta). Stesso per i pannelli
+     menu, stessa causa. */
+  #over {
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px
+      calc(max(env(safe-area-inset-bottom, 0px),
+        var(--bottom-padding, 0px)) + 10px);
+    box-sizing: border-box;
+  }
+  #over .card, .sheet .card {
+    touch-action: pan-y; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #over .card { max-height: 100%; overflow-x: hidden; }
+  /* Riga MUTAZIONI: il valore resta dentro la targhetta,
+     lettere un filo piu piccole e a capo se serve, mai
+     tagliato a destra. */
+  .over-stat-label { flex: 0 0 auto; }
+  .over-mutations { flex: 1 1 auto; min-width: 0; }
+  .over-mutation { flex-wrap: wrap; justify-content: flex-end;
+    max-width: 100%; gap: 4px; }
+  .over-mutation .word-imgs { --word-h: 10px; flex-wrap: wrap;
+    justify-content: flex-end; }
+  .over-mutation .brass-num { --digit-h: 13px; }
+  /* Schermi bassi: fine partita compatta, RIGIOCA e MENU
+     raggiungibili senza caccia allo scroll. */
+  @media (max-height: 720px) {
+    #over .card { padding: 12px 16px 14px; }
+    #over .over-medal { width: 54px; }
+    .over-title { margin-bottom: 6px; }
+    .over-title .word-imgs { --word-h: 19px; }
+    .over-score-plaque { margin: 4px auto 8px;
+      padding: 5px 14px 7px; }
+    .over-score-num .brass-num { --digit-h: 32px; }
+    .over-stats { gap: 4px; margin-bottom: 8px; }
+    .over-stat { padding: 4px 12px; }
+    #overRecord { margin-bottom: 4px; }
+    #over .over-btns { gap: 8px; }
+    #over #again { padding: 10px 16px; }
+    #again .word-imgs { --word-h: 21px; }
+    #over #menuBtn { padding: 7px 16px; }
+    #menuBtn .word-imgs { --word-h: 15px; }
+  }
+  /* Correzioni 2026-12-16 (secondo giro bug): pannelli
+     Personaggi/Extra/Opzioni dentro lo schermo a ogni
+     larghezza, scorribili col dito su iOS e con la X
+     sempre raggiungibile. A 300px «SCARAFAGGIO» usciva a
+     destra (colonna testo senza min-width:0 e nome a
+     lettere nowrap) e Vespa/X finivano sotto il bordo:
+     ora la colonna si stringe, il nome va a capo se serve
+     e sotto i 380px immagine e lettere si riducono. Lo
+     scroll verticale e dichiarato su carta e figli (il
+     body ha touch-action none per i gesti di gioco), la X
+     resta incollata in basso alla carta mentre scorre. */
+  .panel { touch-action: pan-y; }
+  .sheet .card {
+    overflow-x: hidden; max-width: 100%;
+    scrollbar-width: thin;
+  }
+  .sheet .card * { touch-action: pan-y; }
+  .panel .panel-close {
+    position: sticky; bottom: 2px; z-index: 3;
+  }
+  .char-row > div { flex: 1 1 auto; min-width: 0; }
+  .char-row h3 .word-imgs {
+    flex-wrap: wrap; max-width: 100%;
+  }
+  .char-row .phrase-imgs { max-width: 100%; }
+  .credits-list, .credits-list p {
+    max-width: 100%; overflow-wrap: break-word;
+  }
+  .panel .credits-btn, .panel .extra-btn { max-width: 100%; }
+  #bootScreen.failed { cursor: pointer; }
+  @media (max-width: 380px) {
+    .panel { padding-left: 8px; padding-right: 8px; }
+    .panel .card { width: 100%; padding: 14px 12px 16px; }
+    .panel-head .head-targa { width: min(200px, 68vw); }
+    .char-row { gap: 10px; margin: 10px 0; }
+    .char-row .char-img {
+      flex-basis: 72px; width: 72px; height: 92px;
+    }
+    .char-row h3 .word-imgs { --word-h: 15px; }
+    .char-row p .phrase-imgs { --word-h: 10px !important; }
+    .credits-list { font-size: 12.5px; }
+  }
+  @media (max-width: 320px) {
+    .char-row .char-img {
+      flex-basis: 62px; width: 62px; height: 82px;
+    }
+    .char-row h3 .word-imgs { --word-h: 13.5px; }
+  }
 </style>
 </head>
 <body class="intro menu">
@@ -3099,12 +3534,12 @@
       <div><h3 aria-label="Formica"><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></h3><p aria-label="La nemica: arriva in ondate sempre più fitte e morde da vicino."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     <div class="char-row">
-      <img class="char-img" src="assets/asset90.webp" alt="Vespa" draggable="false">
-      <div><h3 aria-label="Vespa"><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></h3><p aria-label="La nemica volante: dalla terza ondata gira sopra di te e si tuffa per pungere. Tre colpi di laser per abbatterla."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset65.webp" alt="" draggable="false"><img src="assets/asset65.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></span></p></div>
-    </div>
-    <div class="char-row">
       <img class="char-img" src="assets/asset89.webp" alt="Scarafaggio" draggable="false">
       <div><h3 aria-label="Scarafaggio"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span></h3><p aria-label="La cavalcatura: salici da dietro e guidalo, quando muore esplode."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span></span></p></div>
+    </div>
+    <div class="char-row">
+      <img class="char-img" src="assets/asset90.webp" alt="Vespa" draggable="false">
+      <div><h3 aria-label="Vespa"><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></h3><p aria-label="La nemica volante: dalla terza ondata gira sopra di te e si tuffa per pungere. Tre colpi di laser per abbatterla."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset69.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset66.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset70.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset65.webp" alt="" draggable="false"><img src="assets/asset65.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset64.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     <button class="plaque panel-close" data-close aria-label="Torna a Extra"><img src="assets/asset95.webp" alt="" draggable="false"></button>
   </div>
