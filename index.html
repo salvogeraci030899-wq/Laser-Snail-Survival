@@ -1571,7 +1571,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261218h";
+  var CACHE_NAME = "laser-snail-v20261218i";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -4283,6 +4283,122 @@
     }
     #over #again { width: 46%; }
     #over #menuBtn { width: 42%; }
+  }
+
+  /* ===== Mutazione: le 3 carte SEMPRE intere in schermo
+     (2026-12-18, screenshot v37: terza carta fuori a
+     destra). Causa: colonne 1fr con min-width automatico,
+     il contenuto (parole intere nowrap) allargava le
+     colonne oltre lo schermo. Ora colonne minmax(0,1fr)
+     e min-width:0 ovunque: la carta non puo superare la
+     sua cella. Verticale: 2 carte sopra + 1 sotto
+     centrata, larghezza limitata anche dall'altezza
+     disponibile (dvh meno safe area, barra inferiore e
+     titolo), cosi le due righe stanno intere anche con
+     la cornice Muse o la barra del browser. Orizzontale:
+     3 in fila, stessa logica sull'altezza. Niente scroll,
+     niente tagli: icona, nome intero, descrizione e
+     livello scalano con lo schermo ma restano leggibili. */
+  #mutation {
+    box-sizing: border-box; overflow: hidden;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px)
+      calc(env(safe-area-inset-right, 0px) + 12px)
+      calc(max(env(safe-area-inset-bottom, 0px),
+        var(--bottom-padding, 0px)) + 10px)
+      calc(env(safe-area-inset-left, 0px) + 12px);
+  }
+  .mutation-inner {
+    width: min(100%, 440px,
+      calc((100dvh - env(safe-area-inset-top, 0px) -
+        max(env(safe-area-inset-bottom, 0px),
+          var(--bottom-padding, 0px)) - 92px) * 0.64));
+    max-height: 100%; min-width: 0; margin: 0 auto;
+  }
+  .mutation-title { margin: 0 0 2px; }
+  .mutation-title .word-imgs {
+    --word-h: clamp(20px, min(4.2dvh, 7.4vw), 30px); }
+  .mutation-sub { margin: 0 0 12px; }
+  .mutation-sub .word-imgs {
+    --word-h: clamp(10px, min(1.9dvh, 3.4vw), 13px); }
+  .mutation-cards {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px; align-items: stretch; min-width: 0;
+  }
+  .mutation-card {
+    width: auto; min-width: 0; min-height: 0; overflow: hidden;
+    /* Un po' piu alta della cornice sorgente (362x517):
+       in verticale c'e altezza da usare e il contenuto
+       (icona, nome, descrizione, livello) respira senza
+       schiacciarsi contro il bordo inferiore. */
+    aspect-ratio: 362 / 560;
+    border-width: 11px; padding: 6px 2px 8px;
+    -webkit-appearance: none; appearance: none;
+  }
+  .mutation-card:nth-child(3) {
+    grid-column: 1 / -1; justify-self: center;
+    width: calc((100% - 10px) / 2);
+  }
+  .mutation-card:focus-visible {
+    outline: 3px solid #f0d48c; outline-offset: 2px; }
+  .mutation-ico {
+    height: clamp(38px, 7.5dvh, 54px); max-width: 100%; }
+  .mutation-ico img {
+    height: clamp(38px, 7.5dvh, 54px); max-width: 54px; }
+  .mutation-txt { min-width: 0; max-width: 100%; }
+  .mutation-name { margin-top: 5px; }
+  .mutation-name .phrase-imgs {
+    --word-h: clamp(12px, min(2.6dvh, 4.3vw), 16px) !important;
+    max-width: 100%; }
+  .mutation-desc { margin-top: 7px; }
+  .mutation-desc .phrase-imgs {
+    --word-h: clamp(9.5px, min(2dvh, 3.2vw), 12.5px) !important;
+    max-width: 100%; }
+  .mutation-lvl { padding-top: 6px; }
+  .mutation-lvl .word-imgs { --word-h: 9.5px; }
+  .mutation-lvl .brass-num {
+    --digit-h: clamp(15px, 2.6dvh, 19px); }
+  @media (max-width: 340px) {
+    .mutation-card { border-width: 9px; padding: 4px 1px 6px; }
+    .mutation-ico { height: clamp(34px, 6.8dvh, 40px); }
+    .mutation-ico img { height: clamp(34px, 6.8dvh, 40px); }
+    .mutation-name { margin-top: 4px; }
+    .mutation-desc { margin-top: 6px; }
+    .mutation-lvl { padding-top: 4px; }
+    .mutation-lvl .brass-num { --digit-h: 14px; }
+  }
+  /* Orizzontale: 3 in fila intere, larghezza legata
+     all'altezza (titolo + una riga di carte), safe area
+     su tutti i lati gia nel padding qui sopra. */
+  @media (orientation: landscape) {
+    .mutation-inner {
+      width: min(100%, 680px,
+        calc((100dvh - env(safe-area-inset-top, 0px) -
+          max(env(safe-area-inset-bottom, 0px),
+            var(--bottom-padding, 0px)) - 78px) * 2.02));
+    }
+    .mutation-title .word-imgs {
+      --word-h: clamp(18px, 6dvh, 26px); }
+    .mutation-sub { margin-bottom: 8px; }
+    .mutation-sub .word-imgs {
+      --word-h: clamp(9.5px, 3dvh, 12px); }
+    .mutation-cards {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+        minmax(0, 1fr);
+    }
+    .mutation-card { border-width: 12px; padding: 7px 3px 9px;
+      aspect-ratio: 362 / 517; }
+    .mutation-card:nth-child(3) {
+      grid-column: auto; justify-self: stretch; width: auto;
+    }
+    .mutation-ico { height: clamp(36px, 11dvh, 54px); }
+    .mutation-ico img {
+      height: clamp(36px, 11dvh, 54px); max-width: 58px; }
+    .mutation-name .phrase-imgs {
+      --word-h: clamp(11px, 3.6dvh, 15px) !important; }
+    .mutation-desc .phrase-imgs {
+      --word-h: clamp(9px, 2.7dvh, 11.5px) !important; }
+    .mutation-lvl .brass-num {
+      --digit-h: clamp(14px, 4.4dvh, 19px); }
   }
 </style>
 </head>
