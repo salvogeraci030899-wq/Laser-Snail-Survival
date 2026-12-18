@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it">
-<head><script>(function(){var CHUNKS={"assets/musica-1.mp3": 2, "assets/musica-2.mp3": 4, "assets/musica-3.mp3": 2, "assets/musica-4.mp3": 3, "assets/musica-5.mp3": 2, "assets/musica-6.mp3": 2, "assets/musica-7.mp3": 5, "assets/musica-8.mp3": 4, "assets/musica-9.mp3": 7, "assets/musica-10.mp3": 3, "assets/musica-11.mp3": 5, "assets/musica-12.mp3": 4, "assets/musica-13.mp3": 7, "assets/musica-14.mp3": 3, "assets/musica-15.mp3": 3, "assets/musica-16.mp3": 6, "assets/musica-17.mp3": 6, "assets/musica-18.mp3": 9, "assets/musica-19.mp3": 2, "assets/musica-20.mp3": 3, "assets/musica-21.mp3": 3, "assets/musica-22.mp3": 9, "assets/asset6.js": 3, "assets/asset8.glb": 3, "assets/asset9.glb": 3, "assets/asset10.glb": 4, "assets/asset11.glb": 5, "assets/asset12.glb": 5, "assets/asset19.glb": 3, "assets/asset20.glb": 2, "assets/asset21.glb": 2, "assets/asset23.glb": 2, "assets/asset24.jpg": 2, "assets/asset25.jpg": 2, "assets/asset26.jpg": 2, "assets/asset27.jpg": 2, "assets/asset124.js": 2};var f=window.fetch.bind(window);window.fetch=function(u,o){var s=String(u&&u.url||u);var m=s.match(/assets\/(asset\d+\.(?:glb|jpg|png|webp|js)|musica(?:-\d+)?\.mp3)$/);if(m){var base='assets/'+m[1];var cnt=CHUNKS[base]||1;var ps=[];for(var ci=1;ci<=cnt;ci++)ps.push(f(base+'.b64'+(cnt>1?'.'+ci:'')+'?v='+Date.now()).then(function(r){return r.text()}));return Promise.all(ps).then(function(ts){return ts.join('')}).then(function(t){var bin=atob(t.trim());var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Response(a.buffer,{status:200,headers:{'Content-Type':'model/gltf-binary'}})})}return f(u,o)};var OA=window.Audio;window.Audio=function(src){var a=new OA();if(src&&/musica(?:-\d+)?\.mp3$/.test(src)){window.fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}))}).catch(function(){})}else if(src){a.src=src}return a};window.Audio.prototype=OA.prototype})();</script><script>(function(){var cache={};function fix(el){var src=el.getAttribute&&el.getAttribute('src');if(src&&/^assets\/asset\d+\.(jpg|png|webp)$/.test(src)){if(cache[src]){cache[src].then(function(u){if(el.src!==u)el.src=u});return}cache[src]=fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){return URL.createObjectURL(new Blob([new Uint8Array(buf)]))});cache[src].then(function(u){el.src=u}).catch(function(){delete cache[src]})}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==='IMG')fix(n);n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)});if(m.type==='attributes'&&m.target.tagName==='IMG')fix(m.target)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});var os=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:function(){return os.get.call(this)},set:function(v){os.set.call(this,v);if(typeof v==='string'&&/^assets\/asset\d+\.(jpg|png|webp)(\?.*)?$/.test(v))fix(this)}})})();</script>
+<head><script>(function(){var CHUNKS={"assets/musica-1.mp3": 2, "assets/musica-2.mp3": 4, "assets/musica-3.mp3": 2, "assets/musica-4.mp3": 3, "assets/musica-5.mp3": 2, "assets/musica-6.mp3": 2, "assets/musica-7.mp3": 5, "assets/musica-8.mp3": 4, "assets/musica-9.mp3": 7, "assets/musica-10.mp3": 3, "assets/musica-11.mp3": 5, "assets/musica-12.mp3": 4, "assets/musica-13.mp3": 7, "assets/musica-14.mp3": 3, "assets/musica-15.mp3": 3, "assets/musica-16.mp3": 6, "assets/musica-17.mp3": 6, "assets/musica-18.mp3": 9, "assets/musica-19.mp3": 2, "assets/musica-20.mp3": 3, "assets/musica-21.mp3": 3, "assets/musica-22.mp3": 9, "assets/asset6.js": 3, "assets/asset8.glb": 3, "assets/asset9.glb": 3, "assets/asset10.glb": 4, "assets/asset11.glb": 5, "assets/asset12.glb": 5, "assets/asset17.glb": 3, "assets/asset18.glb": 2, "assets/asset19.glb": 2, "assets/asset21.glb": 2, "assets/asset22.jpg": 2, "assets/asset23.jpg": 2, "assets/asset24.jpg": 2, "assets/asset25.jpg": 2, "assets/asset154.glb": 5, "assets/asset170.js": 2};var f=window.fetch.bind(window);window.fetch=function(u,o){var s=String(u&&u.url||u);var m=s.match(/assets\/(asset\d+\.(?:glb|jpg|png|webp|js)|musica(?:-\d+)?\.mp3)$/);if(m){var base='assets/'+m[1];var cnt=CHUNKS[base]||1;var ps=[];for(var ci=1;ci<=cnt;ci++)ps.push(f(base+'.b64'+(cnt>1?'.'+ci:'')+'?v='+Date.now()).then(function(r){return r.text()}));return Promise.all(ps).then(function(ts){return ts.join('')}).then(function(t){var bin=atob(t.trim());var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Response(a.buffer,{status:200,headers:{'Content-Type':'model/gltf-binary'}})})}return f(u,o)};var OA=window.Audio;window.Audio=function(src){var a=new OA();if(src&&/musica(?:-\d+)?\.mp3$/.test(src)){window.fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}))}).catch(function(){})}else if(src){a.src=src}return a};window.Audio.prototype=OA.prototype})();</script><script>(function(){var cache={};function fix(el){var src=el.getAttribute&&el.getAttribute('src');if(src&&/^assets\/asset\d+\.(jpg|png|webp)$/.test(src)){if(cache[src]){cache[src].then(function(u){if(el.src!==u)el.src=u});return}cache[src]=fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){return URL.createObjectURL(new Blob([new Uint8Array(buf)]))});cache[src].then(function(u){el.src=u}).catch(function(){delete cache[src]})}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==='IMG')fix(n);n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)});if(m.type==='attributes'&&m.target.tagName==='IMG')fix(m.target)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});var os=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:function(){return os.get.call(this)},set:function(v){os.set.call(this,v);if(typeof v==='string'&&/^assets\/asset\d+\.(jpg|png|webp)(\?.*)?$/.test(v))fix(this)}})})();</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
@@ -1397,55 +1397,59 @@
     ["assets/asset10.glb", 1264720],
     ["assets/asset11.glb", 1503884],
     ["assets/asset12.glb", 1381584],
-    ["assets/asset13.webp", 26360],
-    ["assets/asset14.webp", 20342],
-    ["assets/asset15.webp", 29108],
-    ["assets/asset16.webp", 20630],
-    ["assets/asset17.webp", 25308],
-    ["assets/asset18.webp", 45256],
-    ["assets/asset19.glb", 798152],
-    ["assets/asset20.glb", 624496],
-    ["assets/asset21.glb", 565072],
-    ["assets/asset22.glb", 56264],
-    ["assets/asset23.glb", 385844],
-    ["assets/asset24.jpg", 347276],
-    ["assets/asset25.jpg", 416866],
-    ["assets/asset26.jpg", 365090],
-    ["assets/asset27.jpg", 341762],
-    ["assets/asset28.jpg", 113461],
-    ["assets/asset29.jpg", 19443],
-    ["assets/asset30.jpg", 53660],
-    ["assets/asset31.jpg", 24751],
-    ["assets/asset32.jpg", 41981],
-    ["assets/asset33.webp", 232536],
-    ["assets/asset34.webp", 236666],
-    ["assets/asset35.webp", 225130],
-    ["assets/asset36.webp", 228560],
-    ["assets/asset37.webp", 6446],
-    ["assets/asset38.webp", 2950],
-    ["assets/asset39.webp", 180710],
-    ["assets/asset40.webp", 103546],
-    ["assets/asset41.webp", 110848],
-    ["assets/asset42.webp", 117000],
-    ["assets/asset43.webp", 36474],
-    ["assets/asset44.webp", 60380],
-    ["assets/asset45.webp", 25340],
-    ["assets/asset46.webp", 79594],
-    ["assets/asset47.webp", 114234],
+    ["assets/asset13.webp", 7268],
+    ["assets/asset13.webp", 7268],
+    ["assets/asset14.webp", 7312],
+    ["assets/asset14.webp", 7312],
+    ["assets/asset15.webp", 25308],
+    ["assets/asset16.webp", 45256],
+    ["assets/asset17.glb", 798152],
+    ["assets/asset18.glb", 624496],
+    ["assets/asset19.glb", 565072],
+    ["assets/asset20.glb", 56264],
+    ["assets/asset21.glb", 385844],
+    ["assets/asset22.jpg", 347276],
+    ["assets/asset23.jpg", 416866],
+    ["assets/asset24.jpg", 365090],
+    ["assets/asset25.jpg", 341762],
+    ["assets/asset26.jpg", 113461],
+    ["assets/asset27.jpg", 19443],
+    ["assets/asset28.jpg", 53660],
+    ["assets/asset29.jpg", 24751],
+    ["assets/asset30.jpg", 41981],
+    ["assets/asset31.webp", 232536],
+    ["assets/asset32.webp", 236666],
+    ["assets/asset33.webp", 225130],
+    ["assets/asset34.webp", 228560],
+    ["assets/asset35.webp", 6446],
+    ["assets/asset36.webp", 2950],
+    ["assets/asset37.webp", 141940],
+    ["assets/asset38.webp", 6582],
+    ["assets/asset39.webp", 7396],
+    ["assets/asset40.webp", 7246],
+    ["assets/asset40.webp", 7246],
+    ["assets/asset41.webp", 8758],
+    ["assets/asset41.webp", 8758],
+    ["assets/asset42.webp", 6936],
+    ["assets/asset43.webp", 70442],
+    ["assets/asset44.webp", 12652],
+    ["assets/asset45.webp", 9414],
+    ["assets/asset46.webp", 14722],
+    ["assets/asset47.webp", 17250],
+    ["assets/asset48.webp", 15978],
     ["assets/asset4.png", 9705],
     ["assets/asset5.png", 52305],
     ["assets/asset3.png", 59235],
     ["assets/asset2.png", 332704],
     ["assets/manifest.webmanifest", 597],
-    ["assets/asset48.webp", 32352],
-    ["assets/asset49.webp", 23122],
-    ["assets/asset50.webp", 11492],
-    ["assets/asset51.webp", 13172],
-    ["assets/asset52.webp", 10128],
-    ["assets/asset53.webp", 11698],
-    ["assets/asset54.webp", 10534],
-    ["assets/asset55.webp", 209896],
-    ["assets/asset56.webp", 177086],
+    ["assets/asset49.webp", 10090],
+    ["assets/asset50.webp", 10206],
+    ["assets/asset51.webp", 10094],
+    ["assets/asset52.webp", 10768],
+    ["assets/asset53.webp", 9994],
+    ["assets/asset54.webp", 10346],
+    ["assets/asset55.webp", 9518],
+    ["assets/asset56.webp", 209896],
     ["assets/asset57.webp", 8110],
     ["assets/asset58.webp", 4462],
     ["assets/asset59.webp", 7992],
@@ -1456,59 +1460,105 @@
     ["assets/asset64.webp", 6238],
     ["assets/asset65.webp", 8586],
     ["assets/asset66.webp", 8446],
-    ["assets/asset67.webp", 6246],
-    ["assets/asset68.webp", 128262],
-    ["assets/asset69.webp", 70846],
-    ["assets/asset70.webp", 66990],
-    ["assets/asset71.webp", 29166],
-    ["assets/asset72.webp", 8304],
-    ["assets/asset73.webp", 8662],
-    ["assets/asset74.webp", 9054],
-    ["assets/asset75.webp", 8692],
-    ["assets/asset76.webp", 7798],
-    ["assets/asset77.webp", 9470],
-    ["assets/asset78.webp", 4500],
-    ["assets/asset79.webp", 11264],
-    ["assets/asset80.webp", 9222],
-    ["assets/asset81.webp", 8924],
-    ["assets/asset82.webp", 7452],
-    ["assets/asset83.webp", 6130],
-    ["assets/asset84.webp", 8042],
-    ["assets/asset85.webp", 3342],
-    ["assets/asset86.webp", 7062],
-    ["assets/asset87.webp", 8678],
-    ["assets/asset88.webp", 5248],
-    ["assets/asset89.webp", 10150],
-    ["assets/asset90.webp", 8670],
-    ["assets/asset91.webp", 9064],
-    ["assets/asset92.webp", 8594],
-    ["assets/asset93.webp", 8174],
-    ["assets/asset94.webp", 3956],
-    ["assets/asset95.webp", 24748],
-    ["assets/asset96.webp", 22090],
-    ["assets/asset97.webp", 18320],
-    ["assets/asset98.webp", 64226],
-    ["assets/asset99.webp", 22056],
-    ["assets/asset100.webp", 21258],
-    ["assets/asset101.webp", 21110],
-    ["assets/asset102.webp", 21086],
-    ["assets/asset103.webp", 239554],
-    ["assets/asset104.webp", 10402],
-    ["assets/asset105.webp", 10502],
-    ["assets/asset106.webp", 12378],
-    ["assets/asset107.webp", 21592],
-    ["assets/asset108.webp", 20704],
-    ["assets/asset109.webp", 5352],
-    ["assets/asset110.webp", 37858],
-    ["assets/asset111.webp", 37814],
-    ["assets/asset112.webp", 41624]
+    ["assets/asset67.webp", 72446],
+    ["assets/asset68.webp", 22284],
+    ["assets/asset69.webp", 21574],
+    ["assets/asset70.webp", 10648],
+    ["assets/asset71.webp", 8304],
+    ["assets/asset72.webp", 8662],
+    ["assets/asset73.webp", 9054],
+    ["assets/asset74.webp", 8692],
+    ["assets/asset75.webp", 7798],
+    ["assets/asset76.webp", 9470],
+    ["assets/asset77.webp", 4500],
+    ["assets/asset78.webp", 11264],
+    ["assets/asset79.webp", 9222],
+    ["assets/asset80.webp", 8924],
+    ["assets/asset81.webp", 7452],
+    ["assets/asset82.webp", 6130],
+    ["assets/asset83.webp", 8042],
+    ["assets/asset84.webp", 7062],
+    ["assets/asset85.webp", 8678],
+    ["assets/asset86.webp", 5248],
+    ["assets/asset87.webp", 10150],
+    ["assets/asset88.webp", 8670],
+    ["assets/asset89.webp", 9064],
+    ["assets/asset90.webp", 8594],
+    ["assets/asset91.webp", 8174],
+    ["assets/asset92.webp", 24748],
+    ["assets/asset93.webp", 22090],
+    ["assets/asset94.webp", 18320],
+    ["assets/asset95.webp", 64226],
+    ["assets/asset96.webp", 67362],
+    ["assets/asset97.webp", 14288],
+    ["assets/asset98.webp", 6648],
+    ["assets/asset99.webp", 6842],
+    ["assets/asset100.webp", 6488],
+    ["assets/asset101.webp", 6798],
+    ["assets/asset102.webp", 6564],
+    ["assets/asset103.webp", 5356],
+    ["assets/asset104.webp", 7686],
+    ["assets/asset105.webp", 7336],
+    ["assets/asset106.webp", 3660],
+    ["assets/asset107.webp", 4808],
+    ["assets/asset108.webp", 7792],
+    ["assets/asset109.webp", 4786],
+    ["assets/asset110.webp", 8528],
+    ["assets/asset111.webp", 7356],
+    ["assets/asset112.webp", 7588],
+    ["assets/asset113.webp", 5592],
+    ["assets/asset114.webp", 7608],
+    ["assets/asset115.webp", 6964],
+    ["assets/asset116.webp", 7126],
+    ["assets/asset117.webp", 4960],
+    ["assets/asset118.webp", 6752],
+    ["assets/asset119.webp", 6408],
+    ["assets/asset120.webp", 9092],
+    ["assets/asset121.webp", 7136],
+    ["assets/asset122.webp", 5938],
+    ["assets/asset123.webp", 6980],
+    ["assets/asset124.webp", 8114],
+    ["assets/asset125.webp", 4074],
+    ["assets/asset126.webp", 7844],
+    ["assets/asset127.webp", 7826],
+    ["assets/asset128.webp", 6456],
+    ["assets/asset129.webp", 8124],
+    ["assets/asset130.webp", 8216],
+    ["assets/asset131.webp", 6234],
+    ["assets/asset132.webp", 8596],
+    ["assets/asset133.webp", 8560],
+    ["assets/asset134.webp", 6144],
+    ["assets/asset135.webp", 7972],
+    ["assets/asset136.webp", 14030],
+    ["assets/asset137.webp", 8428],
+    ["assets/asset138.webp", 12766],
+    ["assets/asset139.webp", 3728],
+    ["assets/asset140.webp", 9812],
+    ["assets/asset141.webp", 1976],
+    ["assets/asset142.webp", 9712],
+    ["assets/asset143.webp", 10034],
+    ["assets/asset144.webp", 10414],
+    ["assets/asset145.webp", 39266],
+    ["assets/asset146.webp", 38944],
+    ["assets/asset147.webp", 38334],
+    ["assets/asset148.webp", 39196],
+    ["assets/asset149.webp", 42102],
+    ["assets/asset150.webp", 41720],
+    ["assets/asset151.webp", 82696],
+    ["assets/asset152.webp", 86134],
+    ["assets/asset153.webp", 90532],
+    ["assets/asset154.glb", 1356704],
+    ["assets/asset155.webp", 81792],
+    ["assets/asset156.webp", 19020],
+    ["assets/asset157.webp", 7152],
+    ["assets/asset13.webp", 7268]
   ];
   // Nome cache nuovo a ogni cambio di asset/numerazione: su
   // Pages gli asset sono rinumerati (asset12.jpg ecc.) e una
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261217e";
+  var CACHE_NAME = "laser-snail-v20261218a";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -1888,33 +1938,17 @@
      obiettivo, scarafaggio, cura piu vicina e nemico piu
      vicino fuori schermo, ognuno con la sua icona. Restano
      anche sulla minimappa. */
-  /* Barile obiettivo: icona direzionale ai bordi con la
-     distanza in cifre in ottone subito sotto, solo quando
-     l'indicatore compare (updateEdgeMarkers). Niente targa
-     barile separata nella pila in alto a sinistra. */
+  /* Barile di ricarica: solo icona direzionale ai bordi,
+     nessuna distanza (updateEdgeMarkers). */
   #objectiveMarker {
     position: fixed; z-index: 5; pointer-events: none;
-    left: 50%; top: 50%; width: 48px; height: 62px;
+    left: 50%; top: 50%; width: 40px; height: 40px;
     opacity: 0; transition: opacity .3s ease;
     filter: drop-shadow(0 0 5px rgba(120,255,90,.45))
       drop-shadow(0 3px 8px rgba(0,0,0,.65));
   }
   #objectiveMarker .objectiveIcon {
     display: block; width: 30px; height: 40px; margin: 0 auto; }
-  #objectiveDistWrap {
-    display: flex; align-items: flex-end; justify-content: center;
-    gap: 2px; width: fit-content; margin: 1px auto 0;
-    padding: 1px 6px 2px; border-radius: 999px;
-    background: rgba(10,16,18,.58);
-    border: 1px solid rgba(168,124,52,.85);
-    box-shadow: 0 3px 8px rgba(0,0,0,.45);
-    color: #f6ecd2;
-    font-family: "Arial Narrow", "Liberation Sans Narrow",
-      Arial, sans-serif; font-weight: 800;
-  }
-  #objectiveDistNum { --digit-h: 16px; }
-  #objectiveDistWrap .objectiveUnit {
-    font-size: 11px; line-height: .95; padding-bottom: 1px; }
   /* Indicatore scarafaggio ai bordi: piccolo, testa girata verso
      di lui; solo da lontano e non in sella (updateEdgeMarkers). */
   #roachMarker {
@@ -1947,6 +1981,16 @@
       drop-shadow(0 3px 8px rgba(0,0,0,.65));
   }
   #waspMarker img { display: block; width: 100%; height: 100%; }
+  /* Indicatore falena ai bordi: ali verso di lei, solo
+     mentre arriva o aspetta a terra (updateEdgeMarkers). */
+  #mothMarker {
+    position: fixed; z-index: 5; pointer-events: none;
+    left: 50%; top: 50%; width: 42px; height: 42px;
+    opacity: 0; transition: opacity .25s ease;
+    filter: drop-shadow(0 0 5px rgba(190,150,255,.55))
+      drop-shadow(0 3px 8px rgba(0,0,0,.65));
+  }
+  #mothMarker img { display: block; width: 100%; height: 100%; }
   /* Indicatori coleotteri ai bordi: testa girata verso di
      loro, pulsano nel telegrafo di carica e spray. */
   #rhinoMarker, #bombMarker {
@@ -1966,7 +2010,8 @@
     display: block; width: 100%; height: 100%; }
   body.intro #objectiveMarker, body.intro #enemyEdges,
   body.intro #roachMarker, body.intro #healMarker,
-  body.intro #waspMarker, body.intro #rhinoMarker,
+  body.intro #waspMarker, body.intro #mothMarker,
+  body.intro #rhinoMarker,
   body.intro #bombMarker {
     opacity: 0 !important; }
   #enemyEdges {
@@ -1983,7 +2028,7 @@
   .enemyAnt img { display: block; width: 100%; height: 100%; }
   @media (prefers-reduced-motion: reduce) {
     #objectiveMarker, .enemyAnt, #roachMarker, #healMarker,
-    #waspMarker, #rhinoMarker, #bombMarker {
+    #waspMarker, #mothMarker, #rhinoMarker, #bombMarker {
       transition: none; } }
   #banner {
     position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.9);
@@ -2791,16 +2836,19 @@
     opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity .5s ease, visibility 0s linear .55s;
   }
-  #bootScreen img {
-    width: min(560px, 96vw); height: auto; display: block;
-    filter: drop-shadow(0 16px 34px rgba(0,0,0,.65));
+  #bootScreen .boot-title {
+    --word-h: clamp(19px, 5.6vw, 32px);
+    flex-wrap: nowrap; max-width: 96vw;
+    filter: drop-shadow(0 10px 22px rgba(0,0,0,.65));
     animation: bootBreath 2.6s ease-in-out infinite;
   }
   @keyframes bootBreath {
     0%, 100% { transform: scale(1); opacity: .96; }
     50% { transform: scale(1.015); opacity: 1; } }
-  #bootScreen.failed img { filter: grayscale(.55) brightness(.75)
-    drop-shadow(0 16px 34px rgba(0,0,0,.65)); animation: none; }
+  #bootScreen.failed .boot-title,
+  #bootScreen.failed .boot-riprova {
+    filter: grayscale(.55) brightness(.75)
+      drop-shadow(0 10px 22px rgba(0,0,0,.65)); animation: none; }
   #bootRetry {
     display: none; font-family: Georgia, 'Times New Roman', serif;
     font-size: 15px; font-weight: 800; letter-spacing: .04em;
@@ -2809,7 +2857,7 @@
   }
   #bootScreen.failed #bootRetry { display: block; }
   @media (prefers-reduced-motion: reduce) {
-    #bootScreen img { animation: none; }
+    #bootScreen .boot-title { animation: none; }
     #bootScreen { transition: none; } }
   .menu-grid {
     margin-top: 14px; width: 74%;
@@ -3082,8 +3130,6 @@
     text-shadow: 1px 1px 0 rgba(0,0,0,.55);
   }
   /* Segni HUD */
-  #objectiveDistWrap .objectiveUnit { height: 12px; width: auto;
-    display: block; padding: 0; }
   #healPopup .heal-plus { height: 20cqw; width: auto;
     display: block; }
   .combo-x { height: 14px; }
@@ -3112,8 +3158,19 @@
   .hurt .char-wounded { opacity: 1; }
   .char-fill { position: absolute; inset: 0; width: 100%;
     height: 100%; display: block; pointer-events: none; }
-  .char-num { position: absolute; left: 50%; top: 89.3%;
-    transform: translate(-50%, -50%); --digit-h: 13.5px;
+  /* Numero vita nella placca: campo interno misurato
+     sui pixel del disegno (entrambi i medaglioni,
+     normali e colpiti): centro 49.85% / 90.35%,
+     campo utile ~31.5x12.8px a medaglione da 100px,
+     tra i due rivetti. La placca e piatta e dritta,
+     quindi cifre su baseline dritta allineata alla
+     placca, nessuna curvatura artificiale e nessuna
+     deformazione. Altezza cifra 11px (86% del campo:
+     prima 13.5px usciva sopra/sotto il campo interno);
+     stessa altezza per 1, 2 e 3 cifre, sempre centrate:
+     3 cifre larghe ~23px, dentro i rivetti con margine. */
+  .char-num { position: absolute; left: 49.85%; top: 90.35%;
+    transform: translate(-50%, -50%); --digit-h: 11px;
     justify-content: center; z-index: 2; }
   @media (prefers-reduced-motion: reduce) {
     .char-wounded { transition: none; } }
@@ -3158,14 +3215,9 @@
   .wave-sub .word-imgs { --word-h: 17px; }
   .wave-sub .brass-num { --digit-h: 23px; }
   #toast { bottom: auto; top: 19%; }
-  /* HUD statistiche in alto a sinistra, rifatto da capo
-     (2026-12-16): cinque righe libere, nessun contenitore,
-     nessun flex. Ogni riga e una sequenza di immagini
-     inline a altezza fissa: le lettere e i due punti
-     misurano 12px in tutte le righe, le cifre 16px, lo
-     spazio dopo i due punti e 6px ovunque (ridotto
-     ~20% il 2026-12-16 per liberare la visuale, stesse
-     proporzioni e allineamenti). Niente puo schiacciarsi
+  /* HUD statistiche in alto a sinistra: cinque righe
+     compatte icona+numero, nessun contenitore. Icone
+     26x23, cifre 16px accanto. Niente puo schiacciarsi
      o sparire: le immagini inline non si comprimono e
      la larghezza segue il contenuto. */
   #hudStats {
@@ -3178,16 +3230,24 @@
     display: block; white-space: nowrap; line-height: 0;
     text-align: left;
   }
-  .stat-line + .stat-line { margin-top: 6px; }
+  .stat-line + .stat-line { margin-top: 4px; }
   .stat-line img {
     display: inline-block; vertical-align: middle;
     user-select: none; -webkit-user-drag: none;
   }
-  .stat-letter { height: 12px; width: auto; margin-right: 1px; }
-  .stat-space { display: inline-block; width: 6px; }
-  .stat-colon { height: 12px; width: auto; margin: 0 6px 0 4px; }
-  .stat-x { height: 12px; width: auto; margin-right: 4px; }
-  .stat-value { --digit-h: 16px; vertical-align: middle; }
+  /* Icone statistiche (artwork Salvatore 2026-12-17):
+     stella=punteggio, fulmine=combo, onde=ondata,
+     formica=nemici in campo, teschio X=sconfitti.
+     Scatola fissa 26x23: numeri allineati in colonna. */
+  .stat-icon { width: 26px; height: 23px; object-fit: contain;
+    margin-right: 6px; }
+  /* Combo vicino al punteggio, stessa riga: visibile solo
+     da x2 in su, nascosta a x1 (updateComboHud). */
+  .stat-combo { display: none; margin-left: 14px;
+    vertical-align: middle; }
+  .stat-combo.show { display: inline-block; }
+  .stat-x { height: 13px; width: auto; margin-right: 4px; }
+  .stat-value { --digit-h: 17px; vertical-align: middle; }
   #hudStats.pop { animation: hudStatsPop .38s ease-out;
     transform-origin: left top; }
   @keyframes hudStatsPop {
@@ -3222,9 +3282,9 @@
      toast era una scatola centrata ma con le lettere
      allineate a sinistra dentro, e la cura si ancorava
      sotto il badge HUD a sinistra. */
-  :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 130px); }
+  :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 154px); }
   @media (orientation: portrait) {
-    :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 166px); }
+    :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 190px); }
   }
   #toast {
     left: 0; right: 0; width: auto; bottom: auto;
@@ -3275,7 +3335,7 @@
     #hud, #roachHud {
       top: calc(env(safe-area-inset-top, 0px) + 46px);
     }
-    :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 166px); }
+    :root { --announce-top: calc(env(safe-area-inset-top, 0px) + 190px); }
   }
 
   /* Correzioni 2026-12-16 (sessione bug): token misti
@@ -3390,48 +3450,402 @@
     }
     .char-row h3 .word-imgs { --word-h: 13.5px; }
   }
+
+  /* Tasti abilita in basso a destra (2026-12-17): due
+     medaglioni tondi ottone/bava come il resto dell'HUD,
+     niente tasto sparo (resta il tap). A destra il
+     fulmine rosso dalle antenne, piu grande; alla sua
+     sinistra e un filo piu in alto lo scatto, che in
+     sella diventa la carica dello scarafaggio e cambia
+     icona. La ricarica si legge sul tasto stesso: il
+     riempimento verde bava gira e cresce finche il
+     tasto e pronto, l'icona si accende con lui e da
+     pronto il bordo brilla piano. Il pollice sinistro
+     resta libero per guidare; questi si premono col
+     destro mentre l'altro dito trascina. */
+  #actionBtns {
+    position: fixed; z-index: 6;
+    right: calc(env(safe-area-inset-right, 0px) + 14px);
+    bottom: calc(max(env(safe-area-inset-bottom, 0px),
+      var(--bottom-padding, 0px)) + 16px);
+    display: flex; align-items: flex-end; gap: 14px;
+    transition: opacity .45s ease, visibility 0s linear 0s;
+  }
+  body.intro #actionBtns, body.menu #actionBtns {
+    opacity: 0 !important; visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  .action-btn {
+    --cd: 1;
+    position: relative; flex: none; padding: 0;
+    border-radius: 50%; cursor: pointer;
+    border: 3px solid #c9973f;
+    background:
+      radial-gradient(circle at 35% 28%,
+        rgba(240,212,140,.35), rgba(240,212,140,0) 46%),
+      radial-gradient(circle at 50% 42%,
+        #2c4a3e, #1d332a 62%, #12211a 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,240,200,.55),
+      inset 0 -7px 13px rgba(0,0,0,.55),
+      inset 0 0 0 2px rgba(69,40,9,.65),
+      0 8px 20px rgba(0,0,0,.55);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none; user-select: none;
+    -webkit-user-select: none;
+  }
+  #boltBtn { width: 80px; height: 80px; }
+  #dashBtn { width: 68px; height: 68px; margin-bottom: 38px; }
+  @media (max-width: 380px) {
+    #boltBtn { width: 74px; height: 74px; }
+    #dashBtn { width: 63px; height: 63px; margin-bottom: 34px; }
+    #actionBtns { gap: 11px; }
+  }
+  /* Rivetti ottone sul bordo e colata di bava in basso */
+  .action-btn::before {
+    content: ""; position: absolute; inset: 4px;
+    border-radius: 50%; pointer-events: none;
+    background:
+      radial-gradient(circle 2.6px at 50% 3px, #f0d48c 98%, transparent),
+      radial-gradient(circle 2.6px at 50% calc(100% - 3px), #a87c34 98%, transparent),
+      radial-gradient(circle 2.6px at 3px 50%, #c9973f 98%, transparent),
+      radial-gradient(circle 2.6px at calc(100% - 3px) 50%, #c9973f 98%, transparent);
+    opacity: .85;
+  }
+  .action-btn::after {
+    content: ""; position: absolute; left: 50%; bottom: -5px;
+    width: 13px; height: 10px; pointer-events: none;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at 50% 0%,
+      #8dff4d, #3fae1e 72%, rgba(63,174,30,0));
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    opacity: .8; filter: blur(.4px);
+  }
+  /* Riempimento ricarica: settore verde che cresce in
+     senso orario da ore 12; il resto resta in ombra. */
+  .ab-fill {
+    position: absolute; inset: 5px; border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(from -90deg,
+      rgba(126,255,74,.34) calc(var(--cd) * 1turn),
+      rgba(4,10,7,.55) 0);
+    box-shadow: inset 0 0 12px rgba(0,0,0,.45);
+  }
+  .action-btn svg {
+    position: absolute; left: 50%; top: 50%;
+    width: 58%; height: 58%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: calc(.38 + var(--cd) * .62);
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.65));
+  }
+  #dashBtn svg { width: 64%; height: 64%; }
+  /* Icona scatto a piedi / carica in sella: una sola
+     visibile, la cambia la classe sul contenitore. */
+  #dashBtn .ico-charge { display: none; }
+  #actionBtns.saddle #dashBtn .ico-dash { display: none; }
+  #actionBtns.saddle #dashBtn .ico-charge { display: block; }
+  .action-btn.ready {
+    box-shadow:
+      inset 0 1px 0 rgba(255,240,200,.55),
+      inset 0 -7px 13px rgba(0,0,0,.55),
+      inset 0 0 0 2px rgba(69,40,9,.65),
+      0 8px 20px rgba(0,0,0,.55),
+      0 0 14px rgba(126,255,74,.38);
+  }
+  #boltBtn.ready {
+    box-shadow:
+      inset 0 1px 0 rgba(255,240,200,.55),
+      inset 0 -7px 13px rgba(0,0,0,.55),
+      inset 0 0 0 2px rgba(69,40,9,.65),
+      0 8px 20px rgba(0,0,0,.55),
+      0 0 16px rgba(255,64,24,.5);
+  }
+  .action-btn:active { transform: scale(.93); }
+  .action-btn.denied { animation: abDenied .3s ease; }
+  @keyframes abDenied {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-3px); }
+    65% { transform: translateX(3px); }
+  }
+  .action-btn.fired { animation: abFired .32s ease-out; }
+  @keyframes abFired {
+    0% { transform: scale(1.14); }
+    100% { transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #actionBtns { transition: none; }
+    .action-btn.denied, .action-btn.fired { animation: none; }
+    .action-btn:active { transform: none; }
+  }
+
+  /* ===== Set nuovo Salvatore (2026-12-17): tasti, carte
+     mutazione, radar, opzioni, lettere/cifre/segni nuovi
+     ovunque tranne medaglione alto a destra e card
+     personaggi, che restano attuali. ===== */
+  .word-imgs > img { height: calc(var(--word-h) * 1.18); }
+  .char-row .word-imgs > img { height: calc(var(--word-h) * 1.05); }
+  .brass-num > img { height: calc(var(--digit-h) * 1.14); }
+  .char-num > img { height: var(--digit-h); }
+  .stat-value > img { height: var(--digit-h); }
+  /* Menu/pausa/pannelli: targhe nuove piu alte (223x130) */
+  /* Targhe sorgente 223px: dimensioni adeguate alla
+     risoluzione (circa meta su retina), nitide, non
+     ingrandite oltre il dettaglio disponibile. */
+  #playBtn { width: min(150px, 44vw); }
+  .menu-grid { width: min(224px, 64%); }
+  #pauseResume { width: min(168px, 52vw); }
+  #pause .pause-row { width: min(224px, 64vw); }
+  .panel-head .head-targa { width: min(150px, 46vw); }
+  .panel .credits-btn, .panel .extra-btn { width: min(140px, 46vw); }
+  .panel-close { width: 64px; height: 64px; min-height: 64px; }
+  /* Boot: scritta composta con le lettere nuove (niente
+     immagine intera sgranata ne pezzi di bianco) + RIPROVA
+     piccolo, adeguato alla risoluzione della targa. */
+  #bootRetry .boot-riprova { display: block; width: 140px;
+    height: auto; margin: 16px auto 0;
+    filter: drop-shadow(0 9px 20px rgba(0,0,0,.55)); }
+  /* Fine partita: RIGIOCA e MENU sono le targhe nuove */
+  #over #again, #over #menuBtn { background: none; border: 0;
+    padding: 0; box-shadow: none; }
+  #over #again { width: min(150px, 46%); }
+  #over #menuBtn { width: min(132px, 42%); }
+  #again img, #menuBtn img { display: block; width: 100%;
+    height: auto; }
+  /* Opzioni: ON/OFF, slider e pomello nuovi, etichette e
+     selettore grafica composti con le lettere nuove */
+  .opt-label { height: auto; }
+  .opt-label .word-imgs { --word-h: 19px; }
+  .opt-toggle { width: 84px; }
+  .brass-slider .slider-track { left: 24px; right: 24px;
+    width: calc(100% - 48px); }
+  .brass-slider .slider-knob { width: 34px; height: auto; }
+  .grafica-seg { display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; filter: none; }
+  .sheet .grafica-seg button { padding: 11px 2px 12px;
+    border-radius: 12px; cursor: pointer;
+    background: linear-gradient(180deg, #3a2c1c, #241a10 60%, #1a120a);
+    border: 2px solid #a87c34; color: #f6ecd2;
+    box-shadow: inset 0 1px 0 rgba(240,212,140,.45),
+      0 5px 12px rgba(0,0,0,.45);
+    -webkit-tap-highlight-color: transparent; }
+  .sheet .grafica-seg button .word-imgs { --word-h: 13px; }
+  .sheet .grafica-seg button.sel { border-color: #8dff4d;
+    background: linear-gradient(180deg, #2c4a3e, #1d332a 60%, #14241d);
+    box-shadow: inset 0 1px 0 rgba(240,212,140,.5),
+      0 0 12px rgba(126,255,74,.35), 0 5px 12px rgba(0,0,0,.45); }
+  .sheet .grafica-seg button:active { transform: scale(.97); }
+  /* Tasti abilita: medaglioni artwork di Salvatore.
+     Niente alone da pronto, niente glow, niente
+     illuminazione/desaturazione dell'artwork: la
+     ricarica si legge solo come settore ottone scuro
+     sobrio dentro il tasto (mai verde). */
+  .action-btn { background: none; border: 0; box-shadow: none;
+    border-radius: 0; overflow: visible; }
+  .action-btn::before, .action-btn::after { content: none; }
+  #boltBtn { width: 86px; height: 86px; }
+  #dashBtn { width: 74px; height: 74px; }
+  @media (max-width: 380px) {
+    #boltBtn { width: 78px; height: 78px; }
+    #dashBtn { width: 67px; height: 67px; }
+  }
+  .action-btn .ab-art { position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: contain;
+    pointer-events: none; user-select: none;
+    -webkit-user-drag: none; opacity: 1;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,.55)); }
+  .action-btn .ab-fill { inset: 7%; z-index: 2;
+    background: conic-gradient(from -90deg,
+      rgba(122,84,32,.42) calc(var(--cd) * 1turn),
+      rgba(8,5,2,.58) 0);
+    box-shadow: none; }
+  #dashBtn .ico-charge { display: none; }
+  #actionBtns.saddle #dashBtn .ico-dash { display: none; }
+  #actionBtns.saddle #dashBtn .ico-charge { display: block; }
+  .action-btn.ready, #boltBtn.ready { box-shadow: none; }
+  .action-btn.ready .ab-art, #boltBtn.ready .ab-art {
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,.55)); }
+  /* Carte mutazione: cornici vuote di Salvatore, contenuto
+     dentro la parte scura, tre affiancate */
+  .mutation-inner { width: min(97vw, 500px); }
+  .mutation-title .word-imgs { --word-h: 30px; }
+  .mutation-cards { display: grid;
+    grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .mutation-card { position: relative; display: flex;
+    flex-direction: column; align-items: center;
+    text-align: center; aspect-ratio: 362 / 517;
+    padding: 15% 10% 12%; border: 0; border-radius: 0;
+    background-color: transparent; background-size: 100% 100%;
+    background-repeat: no-repeat; color: #f6ecd2;
+    box-shadow: none;
+    filter: drop-shadow(0 12px 24px rgba(0,0,0,.55)); }
+  .mutation-ico { flex: none; width: auto; height: auto;
+    border: 0; background: none; box-shadow: none;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 26px; }
+  .mutation-ico .word-imgs { --word-h: 24px; }
+  .mutation-ico .brass-num { --digit-h: 27px; }
+  .mutation-txt { flex: 1 1 auto; display: flex;
+    flex-direction: column; align-items: center; width: 100%; }
+  .mutation-name { margin-top: 4px; }
+  .mutation-name .word-imgs { --word-h: 12px; flex-wrap: wrap;
+    justify-content: center; row-gap: 3px; }
+  .mutation-desc { margin-top: 7px; color: #e6d9b8; }
+  .mutation-desc .phrase-imgs { justify-content: center; }
+  .mutation-lvl { margin-top: auto; display: flex;
+    flex-direction: column; align-items: center; gap: 2px; }
+  .mutation-lvl .word-imgs { --word-h: 8.5px; }
+  .mutation-lvl .brass-num { --digit-h: 17px; margin-top: 0; }
+  /* Indicatori ai bordi: icone nuove quadrate */
+  #objectiveMarker .objectiveIcon { width: 38px; height: 38px; }
+  #roachMarker { width: 34px; height: 34px; }
+  #healMarker { width: 36px; height: 33px; }
+  #waspMarker { width: 38px; height: 38px; }
+  .enemyAnt { width: 34px; height: 34px; }
+  #healPopup .heal-heart { width: 48px; }
+  /* Countdown: cifre a piena altezza; VIA! piu piccolo
+     (78% dell'altezza cifre, stessa base e centro). */
+  #countdown { width: calc(var(--cd-h) * 1.95); }
+  #countdown.go img { height: 78%; max-width: 100%; }
+
+  /* ===== Layout HUD definitivo 2026-12-17 (Salvatore) =====
+     Alto a sinistra SOLO punteggio molto piu grande
+     (stella + cifre grandi), combo sotto il punteggio e
+     solo da x2 in su. Sotto il medaglione in alto a
+     destra: ondata, nemici in campo e sconfitti in fila
+     orizzontale (onde, formica, teschio) con il numero
+     centrato sotto ciascuna icona, due righe in tutto,
+     bordo destro allineato al medaglione, mai fuori
+     schermo. Radar in basso a sinistra e medaglione in alto a destra come prima.
+     Tasti abilita sfalsati: fulmine piu in alto a
+     destra, scatto/carica sotto a sinistra molto vicino.
+     Notifiche centrate sotto medaglione e righe laterali,
+     mai coperte. */
+  #hudStats .stat-icon { width: 46px; height: 40px;
+    margin-right: 8px; }
+  #statScore { --digit-h: 36px; }
+  #hudStats .stat-combo { display: none; margin: 6px 0 0 6px; }
+  #hudStats .stat-combo.show { display: block; }
+  #hudStats .stat-combo .stat-icon { width: 30px; height: 27px;
+    margin-right: 5px; }
+  #hudStats .stat-combo .stat-x { height: 16px; }
+  #statCombo { --digit-h: 25px; }
+  #hudSide {
+    position: fixed; z-index: 6; pointer-events: none;
+    top: calc(env(safe-area-inset-top, 0px) + 118px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+    display: grid; grid-template-columns: 34px 34px 34px;
+    column-gap: 3px;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.75));
+    transition: opacity .55s ease;
+  }
+  /* Icona sopra, numero centrato sotto: tre colonne. */
+  #hudSide .stat-line { margin-top: 0; display: flex;
+    flex-direction: column; align-items: center; }
+  #hudSide .stat-icon { width: 26px; height: 23px;
+    margin-right: 0; }
+  #hudSide .stat-value { --digit-h: 16px; margin-top: 2px; }
+  body.intro #hudSide {
+    opacity: 0 !important; visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  /* Annunci centrati, un po' piu sotto: sotto punteggio
+     e combo a sinistra e sotto medaglione e icone
+     laterali a destra, mai coperti. */
+  :root { --announce-top: calc(env(safe-area-inset-top, 0px) +
+    188px); }
+  @media (orientation: portrait) {
+    /* Medaglione a +46 in verticale: righe e annunci
+       seguono a cascata (+36 rispetto alla base). */
+    #hudSide {
+      top: calc(env(safe-area-inset-top, 0px) + 154px);
+    }
+    :root { --announce-top: calc(env(safe-area-inset-top, 0px) +
+      224px); }
+  }
+  @media (max-width: 380px) {
+    #hudStats .stat-icon { width: 42px; height: 37px; }
+    #statScore { --digit-h: 33px; }
+    #hudSide { grid-template-columns: 32px 32px 32px;
+      column-gap: 2px; }
+  }
+  #actionBtns { gap: 6px; background: transparent; }
+  /* Niente quadrati semitrasparenti sotto i tasti: via
+     l'aspetto di default del button iOS, sfondo e bordo
+     azzerati, fuori dal cerchio solo trasparenza. La
+     ricarica resta un settore tondo ritagliato a cerchio. */
+  .action-btn, #dashBtn, #boltBtn {
+    -webkit-appearance: none; appearance: none;
+    background: transparent; border: 0; box-shadow: none;
+    border-radius: 50%; outline: none; }
+  .action-btn:focus-visible { outline: 3px solid #f0d48c;
+    outline-offset: 3px; }
+  .action-btn .ab-art { background: transparent; }
+  .action-btn .ab-fill { border-radius: 50%;
+    clip-path: circle(50% at 50% 50%); }
+  #dashBtn { margin-bottom: 0; }
+  #boltBtn { margin-bottom: 46px; }
+  @media (max-width: 380px) {
+    #actionBtns { gap: 6px; }
+    #dashBtn { margin-bottom: 0; }
+    #boltBtn { margin-bottom: 42px; }
+  }
 </style>
 </head>
 <body class="intro menu">
 <canvas id="scene"></canvas>
-<canvas id="minimap" width="768" height="768" aria-label="Minimappa: barile obiettivo, cure, scarafaggio, formiche, vespe e coleotteri intorno a te. Tieni premuta per ingrandire"></canvas>
+<canvas id="minimap" width="768" height="768" aria-label="Minimappa: barile di ricarica, cure, scarafaggio, formiche, vespe e coleotteri intorno a te. Tieni premuta per ingrandire"></canvas>
 <div id="hudStats" role="img" aria-label="Punteggio 0, combo per 1, ondata 1, 0 nemici in campo, 0 nemici sconfitti">
-  <div class="stat-line" aria-hidden="true"><img class="stat-letter" src="assets/asset82.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset84.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset80.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset83.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset76.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset77.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset77.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset78.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset81.webp" alt="" draggable="false"><img class="stat-colon" src="assets/asset85.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statScore" aria-hidden="true" data-brass-value="0"><img src="assets/asset57.webp" alt="" draggable="false"></span></div>
-  <div class="stat-line" aria-hidden="true"><img class="stat-letter" src="assets/asset74.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset81.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset79.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset73.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset81.webp" alt="" draggable="false"><img class="stat-colon" src="assets/asset85.webp" alt="" draggable="false"><img class="stat-x" src="assets/asset67.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statCombo" aria-hidden="true" data-brass-value="1"><img src="assets/asset58.webp" alt="" draggable="false"></span></div>
-  <div class="stat-line" aria-hidden="true"><img class="stat-letter" src="assets/asset81.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset80.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset75.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset72.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset83.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset72.webp" alt="" draggable="false"><img class="stat-colon" src="assets/asset85.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statWave" aria-hidden="true" data-brass-value="1"><img src="assets/asset58.webp" alt="" draggable="false"></span></div>
-  <div class="stat-line" aria-hidden="true"><img class="stat-letter" src="assets/asset80.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset76.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset79.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset78.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset74.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset78.webp" alt="" draggable="false"><span class="stat-space"></span><img class="stat-letter" src="assets/asset78.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset80.webp" alt="" draggable="false"><span class="stat-space"></span><img class="stat-letter" src="assets/asset74.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset72.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset79.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset82.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset81.webp" alt="" draggable="false"><img class="stat-colon" src="assets/asset85.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statEnemies" aria-hidden="true" data-brass-value="0"><img src="assets/asset57.webp" alt="" draggable="false"></span></div>
-  <div class="stat-line" aria-hidden="true"><img class="stat-letter" src="assets/asset80.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset76.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset79.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset78.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset74.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset78.webp" alt="" draggable="false"><span class="stat-space"></span><img class="stat-letter" src="assets/asset91.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset74.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset81.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset80.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset86.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset78.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset83.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset83.webp" alt="" draggable="false"><img class="stat-letter" src="assets/asset78.webp" alt="" draggable="false"><img class="stat-colon" src="assets/asset85.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statDefeated" aria-hidden="true" data-brass-value="0"><img src="assets/asset57.webp" alt="" draggable="false"></span></div>
+  <div class="stat-line" aria-hidden="true"><img class="stat-icon" src="assets/asset44.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statScore" aria-hidden="true" data-brass-value="0"><img src="assets/asset124.webp" alt="" draggable="false"></span></div>
+  <div class="stat-line stat-combo" id="statComboLine" aria-hidden="true"><img class="stat-icon" src="assets/asset45.webp" alt="" draggable="false"><img class="stat-x" src="assets/asset136.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statCombo" aria-hidden="true" data-brass-value="1"><img src="assets/asset125.webp" alt="" draggable="false"></span></div>
+</div>
+<div id="hudSide" aria-hidden="true">
+  <div class="stat-line" aria-hidden="true"><img class="stat-icon" src="assets/asset46.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statWave" aria-hidden="true" data-brass-value="1"><img src="assets/asset125.webp" alt="" draggable="false"></span></div>
+  <div class="stat-line" aria-hidden="true"><img class="stat-icon" src="assets/asset47.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statEnemies" aria-hidden="true" data-brass-value="0"><img src="assets/asset124.webp" alt="" draggable="false"></span></div>
+  <div class="stat-line" aria-hidden="true"><img class="stat-icon" src="assets/asset48.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statDefeated" aria-hidden="true" data-brass-value="0"><img src="assets/asset124.webp" alt="" draggable="false"></span></div>
 </div>
 <div id="waveAnnounce" aria-hidden="true">
-  <div class="wave-row wave-main"><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span><span class="brass-num" id="waveNum" data-brass-value="1"><img src="assets/asset58.webp" alt="" draggable="false"></span></div>
-  <div class="wave-row wave-sub"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span><span class="brass-num" id="waveAntsNum" data-brass-value="0"><img src="assets/asset57.webp" alt="" draggable="false"></span></div>
+  <div class="wave-row wave-main"><span class="word-imgs" aria-hidden="true"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset101.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span><span class="brass-num" id="waveNum" data-brass-value="1"><img src="assets/asset125.webp" alt="" draggable="false"></span></div>
+  <div class="wave-row wave-sub"><span class="word-imgs" aria-hidden="true"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span><span class="brass-num" id="waveAntsNum" data-brass-value="0"><img src="assets/asset124.webp" alt="" draggable="false"></span></div>
 </div>
 <div id="enemyEdges" aria-hidden="true"></div>
-<div id="objectiveMarker" aria-hidden="true"><img class="objectiveIcon" src="assets/asset40.webp" alt="" draggable="false"><span id="objectiveDistWrap"><span class="brass-num" id="objectiveDistNum" data-brass-value="0"><img src="assets/asset57.webp" alt="" draggable="false"></span><img class="objectiveUnit" src="assets/asset79.webp" alt="" draggable="false" aria-hidden="true"></span></div>
-<div id="roachMarker" aria-hidden="true"><img src="assets/asset41.webp" alt="" draggable="false"></div>
-<div id="healMarker" aria-hidden="true"><img src="assets/asset47.webp" alt="" draggable="false"></div>
-<div id="waspMarker" aria-hidden="true"><img src="assets/asset45.webp" alt="" draggable="false"></div>
-<div id="rhinoMarker" aria-hidden="true"><img src="assets/asset14.webp" alt="" draggable="false"></div>
-<div id="bombMarker" aria-hidden="true"><img src="assets/asset16.webp" alt="" draggable="false"></div>
+<div id="objectiveMarker" aria-hidden="true"><img class="objectiveIcon" src="assets/asset38.webp" alt="" draggable="false"></div>
+<div id="roachMarker" aria-hidden="true"><img src="assets/asset39.webp" alt="" draggable="false"></div>
+<div id="healMarker" aria-hidden="true"><img src="assets/asset43.webp" alt="" draggable="false"></div>
+<div id="waspMarker" aria-hidden="true"><img src="assets/asset41.webp" alt="" draggable="false"></div>
+<div id="mothMarker" aria-hidden="true"><img src="assets/asset156.webp" alt="" draggable="false"></div>
+<div id="rhinoMarker" aria-hidden="true"><img src="assets/asset13.webp" alt="" draggable="false"></div>
+<div id="bombMarker" aria-hidden="true"><img src="assets/asset14.webp" alt="" draggable="false"></div>
 <div id="toast" aria-live="polite"></div>
-<div id="healPopup" aria-hidden="true"><img class="heal-heart" src="assets/asset47.webp" alt="" draggable="false"><span class="healNum" id="healNum"><img class="heal-plus" src="assets/asset94.webp" alt="" draggable="false"><span class="brass-num" id="healAmount" data-brass-value="30"><img src="assets/asset60.webp" alt="" draggable="false"><img src="assets/asset57.webp" alt="" draggable="false"></span></span></div>
+<div id="healPopup" aria-hidden="true"><img class="heal-heart" src="assets/asset43.webp" alt="" draggable="false"><span class="healNum" id="healNum"><img class="heal-plus" src="assets/asset135.webp" alt="" draggable="false"><span class="brass-num" id="healAmount" data-brass-value="30"><img src="assets/asset127.webp" alt="" draggable="false"><img src="assets/asset124.webp" alt="" draggable="false"></span></span></div>
 <div id="hud" class="hp-ok" aria-label="Vita. Tocca per pausa e impostazioni">
   <div class="char-medal">
-    <img class="char-art" src="assets/asset33.webp" alt="" draggable="false">
-    <img class="char-art char-wounded" src="assets/asset34.webp" alt="" draggable="false">
+    <img class="char-art" src="assets/asset31.webp" alt="" draggable="false">
+    <img class="char-art char-wounded" src="assets/asset32.webp" alt="" draggable="false">
     <canvas class="char-fill" id="hudFill" width="429" height="436" aria-hidden="true"></canvas>
     <div class="char-num brass-num" id="hpnum" aria-hidden="true" data-brass-value="100"><img src="assets/asset58.webp" alt="" draggable="false"><img src="assets/asset57.webp" alt="" draggable="false"><img src="assets/asset57.webp" alt="" draggable="false"></div>
   </div>
 </div>
 <div id="roachHud" class="hp-ok" aria-label="Vita dello scarafaggio. Tocca per pausa e impostazioni" aria-hidden="true">
   <div class="char-medal">
-    <img class="char-art" src="assets/asset35.webp" alt="" draggable="false">
-    <img class="char-art char-wounded" src="assets/asset36.webp" alt="" draggable="false">
+    <img class="char-art" src="assets/asset33.webp" alt="" draggable="false">
+    <img class="char-art char-wounded" src="assets/asset34.webp" alt="" draggable="false">
     <canvas class="char-fill" id="roachFill" width="429" height="436" aria-hidden="true"></canvas>
     <div class="char-num brass-num" id="roachnum" aria-hidden="true" data-brass-value="100"><img src="assets/asset58.webp" alt="" draggable="false"><img src="assets/asset57.webp" alt="" draggable="false"><img src="assets/asset57.webp" alt="" draggable="false"></div>
   </div>
 </div>
-<div id="countdown" aria-hidden="true"><img id="countdownImg" src="assets/asset69.webp" width="445" height="640" decoding="sync" alt="" draggable="false"></div>
+<div id="actionBtns" role="group" aria-label="Abilità">
+  <button id="dashBtn" class="action-btn ready" type="button" aria-label="Scatto in avanti">
+    <img class="ab-art ico-dash" src="assets/asset152.webp" alt="" draggable="false">
+    <img class="ab-art ico-charge" src="assets/asset153.webp" alt="" draggable="false">
+    <span class="ab-fill" aria-hidden="true"></span>
+  </button>
+  <button id="boltBtn" class="action-btn ready" type="button" aria-label="Fulmini rossi dalle antenne: colpisce tutti i nemici vicini">
+    <img class="ab-art ico-bolt" src="assets/asset151.webp" alt="" draggable="false">
+    <span class="ab-fill" aria-hidden="true"></span>
+  </button>
+</div>
+<div id="countdown" aria-hidden="true"><img id="countdownImg" src="assets/asset68.webp" width="209" height="341" decoding="sync" alt="" draggable="false"></div>
 <div id="banner"></div>
 <div id="photoVignette"></div>
 <div id="grain"></div>
@@ -3440,169 +3854,171 @@
 <div id="menu" role="dialog" aria-label="Menu principale">
   <div class="menu-inner">
     <h1 class="sr-only">Laser Snail Survival</h1>
-    <div class="menu-logo" aria-hidden="true"><img src="assets/asset55.webp" alt="" draggable="false"></div>
+    <div class="menu-logo" aria-hidden="true"><img src="assets/asset56.webp" alt="" draggable="false"></div>
     <div class="menu-record" id="menuRecord" role="img" aria-label="Record da stabilire">
-      <div class="menu-record-row"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span><span class="brass-num" id="menuRecordKills" aria-hidden="true" data-brass-value="0"><img src="assets/asset57.webp" alt="" draggable="false"></span></div>
-      <div class="menu-record-row"><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span><span class="brass-num" id="menuRecordWaves" aria-hidden="true" data-brass-value="0"><img src="assets/asset57.webp" alt="" draggable="false"></span></div>
+      <div class="menu-record-row"><span class="word-imgs" aria-hidden="true"><img src="assets/asset113.webp" alt="" draggable="false"><img src="assets/asset118.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset104.webp" alt="" draggable="false"><img src="assets/asset104.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span><span class="brass-num" id="menuRecordKills" aria-hidden="true" data-brass-value="0"><img src="assets/asset124.webp" alt="" draggable="false"></span></div>
+      <div class="menu-record-row"><span class="word-imgs" aria-hidden="true"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset101.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span><span class="brass-num" id="menuRecordWaves" aria-hidden="true" data-brass-value="0"><img src="assets/asset124.webp" alt="" draggable="false"></span></div>
     </div>
-    <button id="playBtn" class="plaque" disabled aria-label="Gioca (download in corso)"><img src="assets/asset48.webp" alt="" draggable="false"></button>
+    <button id="playBtn" class="plaque" disabled aria-label="Gioca (download in corso)"><img src="assets/asset49.webp" alt="" draggable="false"></button>
     <div class="menu-grid">
-      <button class="plaque js-open-options" aria-label="Opzioni"><img src="assets/asset50.webp" alt="" draggable="false"></button>
-      <button class="plaque" id="openExtra" aria-label="Extra"><img src="assets/asset52.webp" alt="" draggable="false"></button>
+      <button class="plaque js-open-options" aria-label="Opzioni"><img src="assets/asset51.webp" alt="" draggable="false"></button>
+      <button class="plaque" id="openExtra" aria-label="Extra"><img src="assets/asset53.webp" alt="" draggable="false"></button>
     </div>
   </div>
 </div>
 <div id="bootScreen" role="progressbar" aria-label="Caricamento in corso"
   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-  <img src="assets/asset56.webp" alt="Caricamento in corso" draggable="false">
-  <div id="bootRetry" aria-label="Scaricamento non riuscito, tocca per riprovare"><span class="phrase-imgs" style="--word-h:13px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span></span></div>
+  <div class="boot-title phrase-imgs" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset116.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset141.webp" alt="" draggable="false"><img src="assets/asset141.webp" alt="" draggable="false"><img src="assets/asset141.webp" alt="" draggable="false"></span></div>
+  <div id="bootRetry" aria-label="Scaricamento non riuscito, tocca per riprovare"><span class="phrase-imgs" style="--word-h:13px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset116.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset118.webp" alt="" draggable="false"><img src="assets/asset116.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset113.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset115.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset113.webp" alt="" draggable="false"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset119.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"></span></span><img class="boot-riprova" src="assets/asset144.webp" alt="" draggable="false"></div>
 </div>
 <div id="err"></div>
 <div id="over"><div class="card">
-  <div class="over-medal" aria-hidden="true"><img src="assets/asset34.webp" alt="" draggable="false"></div>
-  <h1 class="over-title" aria-label="Gli insetti hanno vinto"><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span></h1>
-  <div id="overNewRecord" aria-label="Nuovo record"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span></div>
+  <div class="over-medal" aria-hidden="true"><img src="assets/asset32.webp" alt="" draggable="false"></div>
+  <h1 class="over-title" aria-label="Gli insetti hanno vinto"><span class="word-imgs" aria-hidden="true"><img src="assets/asset104.webp" alt="" draggable="false"><img src="assets/asset109.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset116.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset105.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset119.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"></span></h1>
+  <div id="overNewRecord" aria-label="Nuovo record"><span class="word-imgs" aria-hidden="true"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset118.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset119.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset101.webp" alt="" draggable="false"></span></div>
   <div class="over-score-plaque" id="overScore" role="img" aria-label="Punteggio 0 punti">
-    <span class="over-score-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span></span>
+    <span class="over-score-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset113.webp" alt="" draggable="false"><img src="assets/asset118.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset104.webp" alt="" draggable="false"><img src="assets/asset104.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span></span>
     <span class="over-score-num" id="overScoreNum" aria-hidden="true"></span>
   </div>
   <div class="over-stats">
-    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overKills"></span></div>
-    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overAnts"></span></div>
-    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overWasps"></span></div>
-    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overBeetles"></span></div>
-    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overWave"></span></div>
-    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overCombo"></span></div>
-    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overTime"></span></div>
-    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset85.webp" alt="" draggable="false"></span></span><span class="over-stat-val over-mutations" id="overMutations"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset118.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset116.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overKills"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset103.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset105.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overAnts"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset119.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset116.webp" alt="" draggable="false"><img src="assets/asset113.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overWasps"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset109.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overBeetles"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset101.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overWave"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overCombo"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset113.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span></span><span class="over-stat-val" id="overTime"></span></div>
+    <div class="over-stat"><span class="over-stat-label"><span class="word-imgs" aria-hidden="true"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset118.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset123.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset134.webp" alt="" draggable="false"></span></span><span class="over-stat-val over-mutations" id="overMutations"></span></div>
   </div>
   <p id="overRecord"></p>
   <div class="over-btns">
-    <button id="again" class="btn-main" aria-label="Rigioca"><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span></button>
-    <button id="menuBtn" class="btn-alt" aria-label="Menu"><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"></span></button>
+    <button id="again" class="plaque" aria-label="Rigioca"><img src="assets/asset143.webp" alt="" draggable="false"></button>
+    <button id="menuBtn" class="plaque" aria-label="Menu"><img src="assets/asset142.webp" alt="" draggable="false"></button>
   </div>
 </div></div>
 <div id="mutation" role="dialog" aria-modal="true" aria-label="Scegli una mutazione">
   <div class="mutation-inner">
-    <h2 class="mutation-title" aria-label="Mutazione"><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span></h2>
-    <p class="mutation-sub" aria-label="Scegli un potenziamento"><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span></p>
+    <h2 class="mutation-title" aria-label="Mutazione"><span class="word-imgs" aria-hidden="true"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset118.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset123.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"></span></h2>
+    <p class="mutation-sub" aria-label="Scegli un potenziamento"><span class="word-imgs" aria-hidden="true"><img src="assets/asset116.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset104.webp" alt="" draggable="false"><img src="assets/asset109.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset118.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset113.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset123.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset112.webp" alt="" draggable="false"></span></p>
     <div class="mutation-cards" id="mutationCards"></div>
   </div>
 </div>
 <div id="pause" role="dialog" aria-modal="true" aria-label="Pausa">
   <div class="pause-plaques">
-    <button id="pauseResume" class="plaque" aria-label="Continua"><img src="assets/asset49.webp" alt="" draggable="false"></button>
+    <button id="pauseResume" class="plaque" aria-label="Continua"><img src="assets/asset50.webp" alt="" draggable="false"></button>
     <div class="pause-row">
-      <button id="pauseOptions" class="plaque js-open-options" aria-label="Opzioni"><img src="assets/asset50.webp" alt="" draggable="false"></button>
-      <button id="pauseMenu" class="plaque" aria-label="Esci al menu principale"><img src="assets/asset54.webp" alt="" draggable="false"></button>
+      <button id="pauseOptions" class="plaque js-open-options" aria-label="Opzioni"><img src="assets/asset51.webp" alt="" draggable="false"></button>
+      <button id="pauseMenu" class="plaque" aria-label="Esci al menu principale"><img src="assets/asset55.webp" alt="" draggable="false"></button>
     </div>
   </div>
 </div>
 <div class="panel sheet" id="panelOptions" role="dialog" aria-modal="true" aria-label="Opzioni">
   <div class="card">
     <div class="panel-head">
-      <div class="head-targa" aria-hidden="true"><img src="assets/asset50.webp" alt="" draggable="false"></div>
+      <div class="head-targa" aria-hidden="true"><img src="assets/asset51.webp" alt="" draggable="false"></div>
     </div>
     <h2 class="sr-only">Opzioni</h2>
     <div class="opt-group" id="optMusic">
       <div class="opt-head">
-        <img class="opt-label" src="assets/asset104.webp" alt="Musica" draggable="false">
-        <button type="button" class="opt-toggle js-channel-toggle" data-channel="music" aria-label="Musica attiva. Tocca per disattivare" aria-pressed="true"><img class="js-toggle-img" src="assets/asset99.webp" alt="" draggable="false"></button>
+        <span class="opt-label" role="img" aria-label="Musica"><span class="word-imgs" aria-hidden="true"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset118.webp" alt="" draggable="false"><img src="assets/asset116.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"></span></span>
+        <button type="button" class="opt-toggle js-channel-toggle" data-channel="music" aria-label="Musica attiva. Tocca per disattivare" aria-pressed="true"><img class="js-toggle-img" src="assets/asset145.webp" alt="" draggable="false"></button>
       </div>
       <div class="opt-slider-row">
         <div class="brass-slider">
-          <img class="slider-track" src="assets/asset107.webp" alt="" draggable="false" aria-hidden="true">
-          <img class="slider-knob" id="knobMusic" src="assets/asset109.webp" alt="" draggable="false" aria-hidden="true">
+          <img class="slider-track" src="assets/asset147.webp" alt="" draggable="false" aria-hidden="true">
+          <img class="slider-knob" id="knobMusic" src="assets/asset97.webp" alt="" draggable="false" aria-hidden="true">
           <input id="volMusic" type="range" min="0" max="100" step="1" value="85" aria-label="Volume musica">
         </div>
-        <output id="volMusicOut" aria-label="85"><span class="brass-num" id="volMusicNum" aria-hidden="true" data-brass-value="85"><img src="assets/asset65.webp" alt="" draggable="false"><img src="assets/asset62.webp" alt="" draggable="false"></span></output>
+        <output id="volMusicOut" aria-label="85"><span class="brass-num" id="volMusicNum" aria-hidden="true" data-brass-value="85"><img src="assets/asset132.webp" alt="" draggable="false"><img src="assets/asset129.webp" alt="" draggable="false"></span></output>
       </div>
     </div>
     <div class="opt-group" id="optSfx">
       <div class="opt-head">
-        <img class="opt-label" src="assets/asset105.webp" alt="Effetti" draggable="false">
-        <button type="button" class="opt-toggle js-channel-toggle" data-channel="sfx" aria-label="Effetti attivi. Tocca per disattivare" aria-pressed="true"><img class="js-toggle-img" src="assets/asset101.webp" alt="" draggable="false"></button>
+        <span class="opt-label" role="img" aria-label="Effetti"><span class="word-imgs" aria-hidden="true"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset103.webp" alt="" draggable="false"><img src="assets/asset103.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"></span></span>
+        <button type="button" class="opt-toggle js-channel-toggle" data-channel="sfx" aria-label="Effetti attivi. Tocca per disattivare" aria-pressed="true"><img class="js-toggle-img" src="assets/asset145.webp" alt="" draggable="false"></button>
       </div>
       <div class="opt-slider-row">
         <div class="brass-slider">
-          <img class="slider-track" src="assets/asset108.webp" alt="" draggable="false" aria-hidden="true">
-          <img class="slider-knob" id="knobSfx" src="assets/asset109.webp" alt="" draggable="false" aria-hidden="true">
+          <img class="slider-track" src="assets/asset147.webp" alt="" draggable="false" aria-hidden="true">
+          <img class="slider-knob" id="knobSfx" src="assets/asset97.webp" alt="" draggable="false" aria-hidden="true">
           <input id="volSfx" type="range" min="0" max="100" step="1" value="100" aria-label="Volume effetti">
         </div>
-        <output id="volSfxOut" aria-label="100"><span class="brass-num" id="volSfxNum" aria-hidden="true" data-brass-value="100"><img src="assets/asset58.webp" alt="" draggable="false"><img src="assets/asset57.webp" alt="" draggable="false"><img src="assets/asset57.webp" alt="" draggable="false"></span></output>
+        <output id="volSfxOut" aria-label="100"><span class="brass-num" id="volSfxNum" aria-hidden="true" data-brass-value="100"><img src="assets/asset125.webp" alt="" draggable="false"><img src="assets/asset124.webp" alt="" draggable="false"><img src="assets/asset124.webp" alt="" draggable="false"></span></output>
       </div>
     </div>
     <div class="opt-group">
       <div class="opt-head">
-        <img class="opt-label" src="assets/asset106.webp" alt="Grafica" draggable="false">
+        <span class="opt-label" role="img" aria-label="Grafica"><span class="word-imgs" aria-hidden="true"><img src="assets/asset104.webp" alt="" draggable="false"><img src="assets/asset115.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset103.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"></span></span>
       </div>
       <div class="grafica-seg seg" role="group" aria-label="Qualità grafica">
-        <img id="graficaImg" src="assets/asset112.webp" alt="" draggable="false" aria-hidden="true">
-        <div class="seg-btns">
-          <button type="button" data-q="bassa" aria-pressed="false" aria-label="Grafica bassa"></button>
-          <button type="button" data-q="media" aria-pressed="false" aria-label="Grafica media"></button>
-          <button type="button" data-q="alta" aria-pressed="true" class="sel" aria-label="Grafica alta"></button>
-        </div>
+          <button type="button" data-q="bassa" aria-pressed="false" aria-label="Grafica bassa"><span class="word-imgs" aria-hidden="true"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset116.webp" alt="" draggable="false"><img src="assets/asset116.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"></span></button>
+          <button type="button" data-q="media" aria-pressed="false" aria-label="Grafica media"><span class="word-imgs" aria-hidden="true"><img src="assets/asset110.webp" alt="" draggable="false"><img src="assets/asset102.webp" alt="" draggable="false"><img src="assets/asset101.webp" alt="" draggable="false"><img src="assets/asset106.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"></span></button>
+          <button type="button" data-q="alta" aria-pressed="true" class="sel" aria-label="Grafica alta"><span class="word-imgs" aria-hidden="true"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset109.webp" alt="" draggable="false"><img src="assets/asset117.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"></span></button>
       </div>
     </div>
-    <button class="plaque panel-close" data-close aria-label="Chiudi opzioni"><img src="assets/asset103.webp" alt="" draggable="false"></button>
+    <button class="plaque panel-close" data-close aria-label="Chiudi opzioni"><img src="assets/asset96.webp" alt="" draggable="false"></button>
   </div>
 </div>
 <div class="panel sheet" id="panelCharacters" role="dialog" aria-modal="true" aria-label="Personaggi">
   <div class="card">
     <div class="panel-head">
-      <div class="head-targa" aria-hidden="true"><img src="assets/asset51.webp" alt="" draggable="false"></div>
+      <div class="head-targa" aria-hidden="true"><img src="assets/asset52.webp" alt="" draggable="false"></div>
     </div>
     <h2 class="sr-only">Personaggi</h2>
     <div class="char-row">
-      <img class="char-img" src="assets/asset95.webp" alt="Lumaca" draggable="false">
-      <div><h3 aria-label="Lumaca"><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span></h3><p aria-label="La protagonista: laser dagli occhi, sopravvivi alle ondate, scegli le mutazioni e usa i barili di ricarica."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span></span></p></div>
+      <img class="char-img" src="assets/asset92.webp" alt="Lumaca" draggable="false">
+      <div><h3 aria-label="Lumaca"><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span></h3><p aria-label="La protagonista: laser dagli occhi, sopravvivi alle ondate, scegli le mutazioni e usa i barili di ricarica."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     <div class="char-row">
-      <img class="char-img" src="assets/asset96.webp" alt="Formica" draggable="false">
-      <div><h3 aria-label="Formica"><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span></h3><p aria-label="La nemica: arriva in ondate sempre più fitte e morde da vicino."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span></span></p></div>
+      <img class="char-img" src="assets/asset93.webp" alt="Formica" draggable="false">
+      <div><h3 aria-label="Formica"><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span></h3><p aria-label="La nemica: arriva in ondate sempre più fitte e morde da vicino."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     <div class="char-row">
-      <img class="char-img" src="assets/asset97.webp" alt="Scarafaggio" draggable="false">
-      <div><h3 aria-label="Scarafaggio"><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span></h3><p aria-label="La cavalcatura: salici da dietro e guidalo, quando muore esplode."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span></span></p></div>
+      <img class="char-img" src="assets/asset94.webp" alt="Scarafaggio" draggable="false">
+      <div><h3 aria-label="Scarafaggio"><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span></h3><p aria-label="La cavalcatura: salici da dietro e guidalo, quando muore esplode."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     <div class="char-row">
-      <img class="char-img" src="assets/asset98.webp" alt="Vespa" draggable="false">
-      <div><h3 aria-label="Vespa"><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span></h3><p aria-label="La nemica volante: dalla terza ondata gira sopra di te e si tuffa per pungere. Tre colpi di laser per abbatterla."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span></span></p></div>
+      <img class="char-img" src="assets/asset95.webp" alt="Vespa" draggable="false">
+      <div><h3 aria-label="Vespa"><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span></h3><p aria-label="La nemica volante: dalla terza ondata gira sopra di te e si tuffa per pungere. Tre colpi di laser per abbatterla."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     <div class="char-row">
-      <img class="char-img" src="assets/asset17.webp" alt="Coleottero rinoceronte" draggable="false">
-      <div><h3 aria-label="Rinoceronte"><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span></h3><p aria-label="Il gigante corazzato: dalla quarta ondata raspa a terra e carica in linea retta col corno. Otto colpi di laser per abbatterlo."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span></span></p></div>
+      <img class="char-img" src="assets/asset15.webp" alt="Coleottero rinoceronte" draggable="false">
+      <div><h3 aria-label="Rinoceronte"><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span></h3><p aria-label="Il gigante corazzato: dalla quarta ondata raspa a terra e carica in linea retta col corno. Otto colpi di laser per abbatterlo."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     <div class="char-row">
-      <img class="char-img" src="assets/asset18.webp" alt="Coleottero bombardiere" draggable="false">
-      <div><h3 aria-label="Bombardiere"><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span></h3><p aria-label="Il nemico a distanza: dalla quinta ondata spruzza acido e lascia pozze che bruciano. Cinque colpi di laser per abbatterlo."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span></span></p></div>
+      <img class="char-img" src="assets/asset16.webp" alt="Coleottero bombardiere" draggable="false">
+      <div><h3 aria-label="Bombardiere"><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span></h3><p aria-label="Il nemico a distanza: dalla quinta ondata spruzza acido e lascia pozze che bruciano. Cinque colpi di laser per abbatterlo."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span></span></p></div>
     </div>
-    <button class="plaque panel-close" data-close aria-label="Torna a Extra"><img src="assets/asset103.webp" alt="" draggable="false"></button>
+    <div class="char-row">
+      <img class="char-img" src="assets/asset155.webp" alt="Falena" draggable="false">
+      <div><h3 aria-label="Falena"><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span></h3><p aria-label="La cavalcatura volante: dalla quinta ondata atterra vicino a te. Salici sopra da dietro e vola per venticinque secondi: tre colpi nemici e cadi con una capriola, senza danno."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset73.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset71.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span></span></p></div>
+    </div>
+    <button class="plaque panel-close" data-close aria-label="Torna a Extra"><img src="assets/asset96.webp" alt="" draggable="false"></button>
   </div>
 </div>
 <div class="panel sheet" id="panelExtra" role="dialog" aria-modal="true" aria-label="Extra">
   <div class="card">
     <div class="panel-head">
-      <div class="head-targa" aria-hidden="true"><img src="assets/asset52.webp" alt="" draggable="false"></div>
+      <div class="head-targa" aria-hidden="true"><img src="assets/asset53.webp" alt="" draggable="false"></div>
     </div>
     <h2 class="sr-only">Extra</h2>
-    <button class="plaque extra-btn" id="openCharacters" aria-label="Personaggi"><img src="assets/asset51.webp" alt="" draggable="false"></button>
-    <button class="plaque credits-btn" id="toggleCredits" aria-label="Riconoscimenti" aria-expanded="false"><img src="assets/asset53.webp" alt="" draggable="false"></button>
+    <button class="plaque extra-btn" id="openCharacters" aria-label="Personaggi"><img src="assets/asset52.webp" alt="" draggable="false"></button>
+    <button class="plaque credits-btn" id="toggleCredits" aria-label="Riconoscimenti" aria-expanded="false"><img src="assets/asset54.webp" alt="" draggable="false"></button>
     <div class="credits-list" id="creditsList">
       <p><b>Musica</b> — «Noitavaino» di Woffelson · CC BY</p>
       <p><b>Texture e modelli</b> — Poly Haven · CC0; fragola «Strawberries» di vinish.dev · CC BY 4.0; decal ambientCG «Leaking 001» · CC0</p>
       <p><b>Modello vespa</b> — «Hornet» di absol (Sketchfab) · CC BY 4.0</p>
       <p><b>Modello coleottero rinoceronte</b> — CC0</p>
       <p><b>Modello coleottero bombardiere</b> — fornito da Salvatore</p>
+      <p><b>Modello falena</b> — «Moth» di Amatsukast (Sketchfab) · CC BY-NC-SA 4.0</p>
       <p><b>Grafica menu e HUD</b> — tavole e medaglioni di Salvatore</p>
     </div>
-    <button class="plaque panel-close" data-close aria-label="Chiudi extra"><img src="assets/asset103.webp" alt="" draggable="false"></button>
+    <button class="plaque panel-close" data-close aria-label="Chiudi extra"><img src="assets/asset96.webp" alt="" draggable="false"></button>
   </div>
 </div>
 
 
 
-<script>(function(){var seq=["assets/asset6.js", "assets/asset7.js", "assets/asset124.js"];function next(i){if(i>=seq.length)return;fetch(seq[i]).then(function(r){return r.text()}).then(function(t){(0,eval)(t);next(i+1)}).catch(function(e){console.error("boot",seq[i],e);next(i+1)})}next(0)})();</script>
+<script>(function(){var seq=["assets/asset6.js", "assets/asset7.js", "assets/asset170.js"];function next(i){if(i>=seq.length)return;fetch(seq[i]).then(function(r){return r.text()}).then(function(t){(0,eval)(t);next(i+1)}).catch(function(e){console.error("boot",seq[i],e);next(i+1)})}next(0)})();</script>
 </body>
 </html>
