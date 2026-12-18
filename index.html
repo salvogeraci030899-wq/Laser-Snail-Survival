@@ -1571,7 +1571,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261218g";
+  var CACHE_NAME = "laser-snail-v20261218h";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -3701,35 +3701,52 @@
     filter: drop-shadow(0 8px 16px rgba(0,0,0,.55)); }
   /* Carte mutazione: cornici vuote di Salvatore, contenuto
      dentro la parte scura, tre affiancate */
-  .mutation-inner { width: min(97vw, 500px); }
+  .mutation-inner { width: min(98vw, 560px); }
   .mutation-title .word-imgs { --word-h: 30px; }
   .mutation-cards { display: grid;
-    grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    align-items: stretch; }
   .mutation-card { position: relative; display: flex;
     flex-direction: column; align-items: center;
     text-align: center; aspect-ratio: 362 / 517;
-    padding: 15% 10% 12%; border: 0; border-radius: 0;
-    background-color: transparent; background-size: 100% 100%;
-    background-repeat: no-repeat; color: #f6ecd2;
-    box-shadow: none;
-    filter: drop-shadow(0 12px 24px rgba(0,0,0,.55)); }
-  .mutation-ico { flex: none; width: auto; height: auto;
+    padding: 8px 2px 10px;
+    border: 13px solid transparent; border-radius: 12px;
+    border-image-slice: 64 fill; border-image-repeat: stretch;
+    /* Fondo scuro sotto la cornice: la carta si legge
+       anche se l'immagine cornice tarda o manca. */
+    background-color: #16241d; color: #f6ecd2;
+    box-shadow: inset 0 0 0 2px rgba(201,151,63,.55),
+      0 12px 24px rgba(0,0,0,.55); }
+  .mutation-ico { flex: none; width: auto; height: 46px;
     border: 0; background: none; box-shadow: none;
     display: flex; align-items: center; justify-content: center;
-    min-height: 26px; }
-  .mutation-ico .word-imgs { --word-h: 24px; }
-  .mutation-ico .brass-num { --digit-h: 27px; }
+    gap: 2px; }
+  .mutation-ico img { height: 46px; width: auto; max-width: 52px;
+    object-fit: contain; display: block;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
   .mutation-txt { flex: 1 1 auto; display: flex;
-    flex-direction: column; align-items: center; width: 100%; }
-  .mutation-name { margin-top: 4px; }
-  .mutation-name .word-imgs { --word-h: 12px; flex-wrap: wrap;
-    justify-content: center; row-gap: 3px; }
-  .mutation-desc { margin-top: 7px; color: #e6d9b8; }
-  .mutation-desc .phrase-imgs { justify-content: center; }
-  .mutation-lvl { margin-top: auto; display: flex;
+    flex-direction: column; align-items: center; width: 100%;
+    min-width: 0; }
+  .mutation-name { margin-top: 6px; max-width: 100%; }
+  .mutation-name .phrase-imgs { justify-content: center;
+    max-width: 100%; row-gap: 4px; }
+  .mutation-name .phrase-tok { flex: none; white-space: nowrap; }
+  .mutation-desc { margin-top: 8px; color: #e6d9b8;
+    max-width: 100%; }
+  .mutation-desc .phrase-imgs { justify-content: center;
+    max-width: 100%; row-gap: 4px; }
+  .mutation-desc .phrase-tok { flex: none; white-space: nowrap; }
+  .mutation-lvl { margin-top: auto; padding-top: 8px;
+    display: flex;
     flex-direction: column; align-items: center; gap: 2px; }
-  .mutation-lvl .word-imgs { --word-h: 8.5px; }
-  .mutation-lvl .brass-num { --digit-h: 17px; margin-top: 0; }
+  .mutation-lvl .word-imgs { --word-h: 9px; }
+  .mutation-lvl .brass-num { --digit-h: 18px; margin-top: 0; }
+  @media (max-width: 380px) {
+    .mutation-name .phrase-imgs { --word-h: 11px !important; }
+    .mutation-desc .phrase-imgs { --word-h: 8.5px !important; }
+    .mutation-ico { height: 40px; }
+    .mutation-ico img { height: 40px; max-width: 46px; }
+  }
   /* Indicatori ai bordi: icone nuove quadrate */
   #roachMarker { width: 34px; height: 34px; }
   #healMarker { width: 36px; height: 33px; }
@@ -4168,14 +4185,15 @@
     .mutation-title .word-imgs { --word-h: 26px; }
     .mutation-sub { margin-bottom: 8px; }
     .mutation-sub .word-imgs { --word-h: 12px; }
-    .mutation-cards { gap: 7px; }
-    .mutation-ico { min-height: 22px; }
-    .mutation-ico .word-imgs { --word-h: 20px; }
-    .mutation-ico .brass-num { --digit-h: 23px; }
-    .mutation-name .word-imgs { --word-h: 11px; }
-    .mutation-desc { margin-top: 5px; }
-    .mutation-lvl .word-imgs { --word-h: 8px; }
-    .mutation-lvl .brass-num { --digit-h: 15px; }
+    .mutation-cards { gap: 10px; }
+    .mutation-card { border-width: 16px; padding: 10px 6px 12px; }
+    .mutation-ico { height: 54px; }
+    .mutation-ico img { height: 54px; max-width: 62px; }
+    .mutation-name .phrase-imgs { --word-h: 15px !important; }
+    .mutation-desc { margin-top: 8px; }
+    .mutation-desc .phrase-imgs { --word-h: 11px !important; }
+    .mutation-lvl .word-imgs { --word-h: 9.5px; }
+    .mutation-lvl .brass-num { --digit-h: 19px; }
 
     /* --- Fine partita: risultato a sinistra,
        statistiche a destra, tasti affiancati --- */
@@ -4480,7 +4498,7 @@
     </div>
     <div class="char-row">
       <img class="char-img" src="assets/asset15.webp" alt="Coleottero rinoceronte" draggable="false">
-      <div><h3 aria-label="Rinoceronte"><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span></h3><p aria-label="Il gigante corazzato: dalla quarta ondata raspa a terra e carica in linea retta col corno. Otto colpi di laser per abbatterlo."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span></p></div>
+      <div><h3 aria-label="Rinoceronte"><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span></h3><p aria-label="Il gigante corazzato: dalla quarta ondata raspa a terra e carica in linea retta col corno. Sei colpi di laser per abbatterlo."><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     <div class="char-row">
       <img class="char-img" src="assets/asset16.webp" alt="Coleottero bombardiere" draggable="false">
