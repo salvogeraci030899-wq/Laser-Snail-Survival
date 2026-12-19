@@ -1624,7 +1624,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261219i";
+  var CACHE_NAME = "laser-snail-v20261219j";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -5506,33 +5506,14 @@
       width: auto;
     }
   }
-  /* ===== Vibrazione e orientamento all'avvio
-     (2026-12-19) =====
+  /* ===== Vibrazione (2026-12-19) =====
      Stesso stile testuale della grafica: BASSA/MEDIA/ALTA
-     e VERTICALE/ORIZZONTALE solo lettere, selezionata
-     piena e piu grande, altre attenuate, niente lineette
-     ne riquadri (ereditano le regole .grafica-seg qui
-     sopra, filter/transform sempre none). Le parole
-     dell'orientamento sono lunghe: lettere piu piccole
-     cosi ORIZZONTALE selezionata sta intera in meta
-     scheda anche sul telefono stretto. */
-  #panelOptions .orient-seg.seg {
-    grid-template-columns: 1fr 1fr; }
-  #panelOptions .orient-seg button .word-imgs {
-    --word-h: 13px; }
-  #panelOptions .orient-seg button.sel .word-imgs {
-    --word-h: 15.5px; }
-  #panelOptions .opt-label-long .word-imgs {
-    --word-h: 15.5px; }
-  @media (orientation: landscape) {
-    #panelOptions .orient-seg button .word-imgs {
-      --word-h: 12px; }
-    #panelOptions .orient-seg button.sel .word-imgs {
-      --word-h: 14px; }
-    #panelOptions .opt-label-long .word-imgs {
-      --word-h: 14.5px; }
-  }
-  /* Con cinque gruppi la scheda Opzioni in verticale puo
+     solo lettere, selezionata piena e piu grande, altre
+     attenuate, niente lineette ne riquadri (ereditano le
+     regole .grafica-seg qui sopra, filter/transform
+     sempre none). Nessuna impostazione di orientamento:
+     verticale e orizzontale sono liberi e alla pari. */
+  /* La scheda Opzioni in verticale puo
      superare lo schermo (Space con le barre del telefono):
      titolo fisso in alto e contenuto che scorre sotto,
      come le altre pagine. Tap breve indietro e scroll
@@ -5547,46 +5528,6 @@
     #panelOptions .opt-group { margin-top: 13px; }
     #panelOptions .opt-group:first-of-type {
       margin-top: 4px; }
-  }
-  /* Richiesta di rotazione all'avvio: solo se la
-     preferenza salvata non coincide con come e tenuto il
-     telefono. Stessa sfocatura leggera delle pagine,
-     scena sotto, solo testo. Sparisce ruotando il
-     telefono o con un tap (continua com'e). */
-  #rotatePrompt {
-    position: fixed; inset: 0; z-index: 19;
-    display: none; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 22px; text-align: center;
-    padding: calc(env(safe-area-inset-top, 0px) + 24px)
-      calc(env(safe-area-inset-right, 0px) + 24px)
-      calc(max(env(safe-area-inset-bottom, 0px),
-        var(--bottom-padding, 0px)) + 24px)
-      calc(env(safe-area-inset-left, 0px) + 24px);
-    background: radial-gradient(ellipse at 50% 42%,
-      rgba(3,8,6,.34) 0%, rgba(2,6,5,.66) 100%);
-    backdrop-filter: blur(6px) saturate(.95);
-    -webkit-backdrop-filter: blur(6px) saturate(.95);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  #rotatePrompt.show { display: flex; }
-  #rotatePrompt .rotate-line .word-imgs {
-    --word-h: 21px; filter: none; }
-  #rotatePrompt .rotate-word .word-imgs {
-    --word-h: 30px; filter: none; }
-  #rotatePrompt .rotate-hint .word-imgs {
-    --word-h: 11px; filter: none; opacity: .72; }
-  #rotatePrompt .rotate-word { display: none; }
-  #rotatePrompt.want-verticale #rotateWordV,
-  #rotatePrompt.want-orizzontale #rotateWordO {
-    display: block; }
-  @media (orientation: landscape) {
-    #rotatePrompt { gap: 14px; }
-    #rotatePrompt .rotate-line .word-imgs {
-      --word-h: 17px; }
-    #rotatePrompt .rotate-word .word-imgs {
-      --word-h: 24px; }
   }
   /* ===== Statistiche fine partita solo testo
      (2026-12-19, bug R/M giganti) =====
@@ -5736,8 +5677,8 @@
      sfocata sotto, titolo fisso, niente riquadri ne X,
      tap fuori dai controlli per tornare a Extra.
      Dentro, sezione GUSCI in lista verticale: CLASSICO
-     (default) e ORO selezionabili, gli altri quattro
-     BLOCCATO e non selezionabili. Selezionata piena e
+     (default) selezionabile, gli altri cinque BLOCCATO
+     finche la loro missione non e completata. Selezionata piena e
      piu grande con SELEZIONATO a destra; le altre
      attenuate. Niente filter/transform sulle righe
      (Safari iOS col backdrop-filter puo scartare il
@@ -5995,12 +5936,6 @@
     </div>
   </div>
 </div>
-<div id="rotatePrompt" role="dialog" aria-modal="true" aria-label="Ruota il telefono">
-  <div class="rotate-line" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></div>
-  <div class="rotate-word" id="rotateWordV" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span></div>
-  <div class="rotate-word" id="rotateWordO" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span></div>
-  <div class="rotate-hint" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span></div>
-</div>
 <div class="panel sheet" id="panelOptions" role="dialog" aria-modal="true" aria-label="Opzioni">
   <div class="card">
     <div class="panel-head">
@@ -6056,15 +5991,6 @@
           <button type="button" data-vib="bassa" aria-pressed="false" aria-label="Vibrazione bassa"><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span></button>
           <button type="button" data-vib="media" aria-pressed="true" class="sel" aria-label="Vibrazione media"><span class="word-imgs" aria-hidden="true"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span></button>
           <button type="button" data-vib="alta" aria-pressed="false" aria-label="Vibrazione alta"><span class="word-imgs" aria-hidden="true"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span></button>
-      </div>
-    </div>
-    <div class="opt-group">
-      <div class="opt-head">
-        <span class="opt-label opt-label-long" role="img" aria-label="Orientamento all'avvio"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><span class="word-space"></span><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset166.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span>
-      </div>
-      <div class="grafica-seg seg orient-seg" role="group" aria-label="Orientamento all'avvio">
-          <button type="button" data-orient="verticale" aria-pressed="true" class="sel" aria-label="Orientamento all'avvio verticale"><span class="word-imgs" aria-hidden="true"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span></button>
-          <button type="button" data-orient="orizzontale" aria-pressed="false" aria-label="Orientamento all'avvio orizzontale"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span></button>
       </div>
     </div>
     </div>
@@ -6139,7 +6065,7 @@
       <h3 class="unlock-section" aria-label="Gusci"><span class="word-imgs" aria-hidden="true"><img src="assets/asset79.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span></h3>
       <div class="shell-list" role="group" aria-label="Gusci selezionabili">
       <button class="shell-row sel" type="button" data-shell="classico" aria-label="Guscio classico, selezionato. Guscio di sempre" aria-pressed="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
-      <button class="shell-row" type="button" data-shell="oro" aria-label="Guscio oro. Disponibile per la prova" aria-pressed="false"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
+      <button class="shell-row locked" type="button" data-shell="oro" aria-label="Guscio oro, bloccato. Controlla ratto e falena e raggiungi ondata 10 nella stessa partita. Progresso missione: ratto non fatto, falena non fatta, ondata 10 non raggiunta, 0 su 3 nella stessa partita." aria-pressed="false" disabled aria-disabled="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
       <button class="shell-row locked" type="button" data-shell="radioattivo" aria-label="Guscio radioattivo, bloccato. Raggiungi ondata 8" aria-pressed="false" disabled aria-disabled="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset77.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
       <button class="shell-row locked" type="button" data-shell="noir" aria-label="Guscio noir, bloccato. 250 uccisioni in una partita" aria-pressed="false" disabled aria-disabled="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
       <button class="shell-row locked" type="button" data-shell="vetro" aria-label="Guscio vetro, bloccato. Sopravvivi 10 minuti" aria-pressed="false" disabled aria-disabled="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
