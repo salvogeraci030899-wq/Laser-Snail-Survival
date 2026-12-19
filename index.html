@@ -1454,7 +1454,7 @@
     ["assets/asset2.png", 413432],
     ["assets/asset59.webp", 105370],
     ["assets/manifest.webmanifest", 597],
-    ["assets/asset60.webp", 284410],
+    ["assets/asset60.webp", 239046],
     ["assets/asset61.webp", 6406],
     ["assets/asset62.webp", 3230],
     ["assets/asset63.webp", 5972],
@@ -1612,7 +1612,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261219c";
+  var CACHE_NAME = "laser-snail-v20261219d";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -2953,9 +2953,11 @@
     position: fixed; inset: 0; z-index: 20;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px;
-    padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px
+    padding: calc(env(safe-area-inset-top, 0px) + 20px)
+      calc(env(safe-area-inset-right, 0px) + 24px)
       calc(max(env(safe-area-inset-bottom, 0px),
-        var(--bottom-padding, 0px)) + 20px);
+        var(--bottom-padding, 0px)) + 20px)
+      calc(env(safe-area-inset-left, 0px) + 24px);
     background: radial-gradient(ellipse at 50% 42%,
       #101a14 0%, #070d0a 62%, #04070a 100%);
     opacity: 1; visibility: visible;
@@ -2965,9 +2967,15 @@
     opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity .5s ease, visibility 0s linear .55s;
   }
+  /* CARICAMENTO IN CORSO... su una riga sola, ~79% della
+     larghezza schermo: margini veri ai lati in verticale
+     e orizzontale, mai a filo bordo (Salvatore 2026-12-19).
+     Larghezza frase = 14,6 x --word-h + 18px di gap. */
   #bootScreen .boot-title {
-    --word-h: clamp(19px, 5.6vw, 32px);
-    flex-wrap: nowrap; max-width: 96vw;
+    --word-h: clamp(15px, 5.05vw, 28px);
+    flex-wrap: nowrap;
+    max-width: calc(100vw - env(safe-area-inset-left, 0px)
+      - env(safe-area-inset-right, 0px) - 48px);
     filter: drop-shadow(0 10px 22px rgba(0,0,0,.65));
     animation: bootBreath 2.6s ease-in-out infinite;
   }
@@ -4153,7 +4161,7 @@
       gap: 12px;
     }
     #bootScreen .boot-title {
-      --word-h: clamp(16px, 5dvh, 30px);
+      --word-h: clamp(14px, min(5dvh, 5.05vw), 28px);
     }
     #bootRetry .boot-riprova { width: 122px; margin-top: 10px; }
 
