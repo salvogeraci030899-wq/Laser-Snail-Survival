@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it">
-<head><script>(function(){var CHUNKS={"assets/asset2.png": 2, "assets/musica-1.mp3": 2, "assets/musica-2.mp3": 4, "assets/musica-3.mp3": 2, "assets/musica-4.mp3": 3, "assets/musica-5.mp3": 2, "assets/musica-6.mp3": 2, "assets/musica-7.mp3": 5, "assets/musica-8.mp3": 4, "assets/musica-9.mp3": 7, "assets/musica-10.mp3": 3, "assets/musica-11.mp3": 5, "assets/musica-12.mp3": 4, "assets/musica-13.mp3": 7, "assets/musica-14.mp3": 3, "assets/musica-15.mp3": 3, "assets/musica-16.mp3": 6, "assets/musica-17.mp3": 6, "assets/musica-18.mp3": 9, "assets/musica-19.mp3": 2, "assets/musica-20.mp3": 3, "assets/musica-21.mp3": 3, "assets/musica-22.mp3": 9, "assets/asset6.js": 3, "assets/asset8.glb": 3, "assets/asset9.glb": 3, "assets/asset10.glb": 4, "assets/asset11.glb": 5, "assets/asset12.glb": 5, "assets/asset17.glb": 4, "assets/asset20.glb": 3, "assets/asset21.glb": 2, "assets/asset22.glb": 2, "assets/asset26.jpg": 2, "assets/asset27.jpg": 2, "assets/asset28.jpg": 2, "assets/asset29.jpg": 2, "assets/asset115.glb": 5, "assets/asset118.glb": 20, "assets/asset179.js": 3};var f=window.fetch.bind(window);window.fetch=function(u,o){var s=String(u&&u.url||u);var m=s.match(/assets\/(asset\d+\.(?:glb|jpg|png|webp|js)|musica[\w-]*\.mp3)$/);if(m){var base='assets/'+m[1];var cnt=CHUNKS[base]||1;var ps=[];for(var ci=1;ci<=cnt;ci++)ps.push(f(base+'.b64'+(cnt>1?'.'+ci:'')+'?v='+Date.now()).then(function(r){return r.text()}));return Promise.all(ps).then(function(ts){return ts.join('')}).then(function(t){var bin=atob(t.trim());var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Response(a.buffer,{status:200,headers:{'Content-Type':'model/gltf-binary'}})})}return f(u,o)};var OA=window.Audio;window.Audio=function(src){var a=new OA();if(src&&/musica[\w-]*\.mp3$/.test(src)){window.fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}))}).catch(function(){})}else if(src){a.src=src}return a};window.Audio.prototype=OA.prototype})();</script><script>(function(){var cache={};function fix(el){var src=el.getAttribute&&el.getAttribute('src');if(src&&/^assets\/asset\d+\.(jpg|png|webp)$/.test(src)){if(cache[src]){cache[src].then(function(u){if(el.src!==u)el.src=u});return}cache[src]=fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){return URL.createObjectURL(new Blob([new Uint8Array(buf)]))});cache[src].then(function(u){el.src=u}).catch(function(){delete cache[src]})}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==='IMG')fix(n);n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)});if(m.type==='attributes'&&m.target.tagName==='IMG')fix(m.target)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});var os=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:function(){return os.get.call(this)},set:function(v){os.set.call(this,v);if(typeof v==='string'&&/^assets\/asset\d+\.(jpg|png|webp)(\?.*)?$/.test(v))fix(this)}})})();</script>
+<head><script>(function(){var CHUNKS={"assets/icon-512-20261219.png": 2, "assets/asset2.png": 2, "assets/musica-1.mp3": 2, "assets/musica-2.mp3": 4, "assets/musica-3.mp3": 2, "assets/musica-4.mp3": 3, "assets/musica-5.mp3": 2, "assets/musica-6.mp3": 2, "assets/musica-7.mp3": 5, "assets/musica-8.mp3": 4, "assets/musica-9.mp3": 7, "assets/musica-10.mp3": 3, "assets/musica-11.mp3": 5, "assets/musica-12.mp3": 4, "assets/musica-13.mp3": 7, "assets/musica-14.mp3": 3, "assets/musica-15.mp3": 3, "assets/musica-16.mp3": 6, "assets/musica-17.mp3": 6, "assets/musica-18.mp3": 9, "assets/musica-19.mp3": 2, "assets/musica-20.mp3": 3, "assets/musica-21.mp3": 3, "assets/musica-22.mp3": 9, "assets/asset6.js": 3, "assets/asset8.glb": 3, "assets/asset9.glb": 3, "assets/asset10.glb": 4, "assets/asset11.glb": 5, "assets/asset12.glb": 5, "assets/asset17.glb": 4, "assets/asset20.glb": 3, "assets/asset21.glb": 2, "assets/asset22.glb": 2, "assets/asset26.jpg": 2, "assets/asset27.jpg": 2, "assets/asset28.jpg": 2, "assets/asset29.jpg": 2, "assets/asset115.glb": 5, "assets/asset118.glb": 20, "assets/asset179.js": 3};var f=window.fetch.bind(window);window.fetch=function(u,o){var s=String(u&&u.url||u);var m=s.match(/assets\/(asset\d+\.(?:glb|jpg|png|webp|js)|musica[\w-]*\.mp3)$/);if(m){var base='assets/'+m[1];var cnt=CHUNKS[base]||1;var ps=[];for(var ci=1;ci<=cnt;ci++)ps.push(f(base+'.b64'+(cnt>1?'.'+ci:'')+'?v='+Date.now()).then(function(r){return r.text()}));return Promise.all(ps).then(function(ts){return ts.join('')}).then(function(t){var bin=atob(t.trim());var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Response(a.buffer,{status:200,headers:{'Content-Type':'model/gltf-binary'}})})}return f(u,o)};var OA=window.Audio;window.Audio=function(src){var a=new OA();if(src&&/musica[\w-]*\.mp3$/.test(src)){window.fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}))}).catch(function(){})}else if(src){a.src=src}return a};window.Audio.prototype=OA.prototype})();</script><script>(function(){var cache={};function fix(el){var src=el.getAttribute&&el.getAttribute('src');if(src&&/^assets\/asset\d+\.(jpg|png|webp)$/.test(src)){if(cache[src]){cache[src].then(function(u){if(el.src!==u)el.src=u});return}cache[src]=fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){return URL.createObjectURL(new Blob([new Uint8Array(buf)]))});cache[src].then(function(u){el.src=u}).catch(function(){delete cache[src]})}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==='IMG')fix(n);n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)});if(m.type==='attributes'&&m.target.tagName==='IMG')fix(m.target)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});var os=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:function(){return os.get.call(this)},set:function(v){os.set.call(this,v);if(typeof v==='string'&&/^assets\/asset\d+\.(jpg|png|webp)(\?.*)?$/.test(v))fix(this)}})})();</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
@@ -1624,7 +1624,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261219g";
+  var CACHE_NAME = "laser-snail-v20261219h";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -3957,9 +3957,11 @@
 
   /* Tasti controllo falena/ratto: il medaglione vero,
      compare solo vicino a lei atterrata in campo. Va
-     TENUTO PREMUTO ~2 s: l'anello rosso intorno si
-     riempie col progresso (--hold), rilasciare prima
-     annulla e il progresso cala. Sta sopra i tasti
+     TENUTO PREMUTO ~2 s: si riempie la pista circolare
+     vuota gia disegnata nel medaglione (anello scuro
+     segmentato tra i due cerchi d'ottone), progresso
+     in --hold; rilasciare prima annulla e la carica
+     cala dentro la stessa pista. Sta sopra i tasti
      abilita a destra, stessa colonna del pollice. */
   #mothTakeBtn, #ratTakeBtn {
     --hold: 0;
@@ -3984,33 +3986,40 @@
     transform: scale(1);
     transition: opacity .28s ease, transform .28s ease,
       visibility 0s;
-    animation: mothTakePulse 1.15s ease-in-out infinite;
   }
   #mothTakeBtn.holding, #ratTakeBtn.holding {
-    animation: none; transform: scale(.95);
-  }
-  @keyframes mothTakePulse {
-    0%, 100% { filter: drop-shadow(0 8px 16px rgba(0,0,0,.55)); }
-    50% { filter: drop-shadow(0 8px 22px rgba(255,42,18,.65)); }
+    transform: scale(.95);
   }
   #mothTakeBtn img, #ratTakeBtn img {
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: contain; pointer-events: none;
     user-select: none; -webkit-user-drag: none;
   }
-  /* Progresso: anello rosso che si riempie in senso
-     orario da ore 12, ritagliato a corona sul bordo. */
+  /* Carica: riempimento rosso fulmine SOLO dentro la
+     pista vuota disegnata nel medaglione. Misurato sui
+     PNG 512 (stessa cornice per ratto e falena, centro
+     al centro del tasto): pista scura tra raggio 203 e
+     233 su 256 di semilato, cioe 79,3%-91,0%; dentro e
+     fuori restano i cerchi d'ottone (fino a 77,7% e da
+     92,2%), mai coperti. Stesso riquadro dell'immagine
+     (inset 0), quindi centro/raggio/spessore restano
+     allineati a ogni misura, verticale e orizzontale.
+     Resto trasparente: si vede la pista vuota del
+     disegno, niente seconda barra o alone. Alfa .82:
+     i segmenti della pista restano appena visibili
+     sotto il rosso. Senso orario da ore 12. */
   #mothTakeBtn .hold-ring, #ratTakeBtn .hold-ring {
-    position: absolute; inset: -4px; border-radius: 50%;
+    position: absolute; inset: 0; border-radius: 50%;
     pointer-events: none;
     background: conic-gradient(from -90deg,
-      #ff2a12 calc(var(--hold) * 1turn),
-      rgba(255,255,255,.16) 0);
-    -webkit-mask: radial-gradient(farthest-side,
-      transparent calc(100% - 8px), #000 calc(100% - 7px));
-    mask: radial-gradient(farthest-side,
-      transparent calc(100% - 8px), #000 calc(100% - 7px));
-    filter: drop-shadow(0 0 6px rgba(255,42,18,.8));
+      rgba(255,42,18,.82) calc(var(--hold) * 1turn),
+      transparent 0);
+    -webkit-mask: radial-gradient(circle farthest-side
+      at 50% 50%, transparent 78.9%, #000 79.3%,
+      #000 91%, transparent 91.4%);
+    mask: radial-gradient(circle farthest-side
+      at 50% 50%, transparent 78.9%, #000 79.3%,
+      #000 91%, transparent 91.4%);
   }
   #mothTakeBtn:focus-visible, #ratTakeBtn:focus-visible {
     outline: 3px solid #f0d48c; outline-offset: 3px;
@@ -4022,7 +4031,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     #mothTakeBtn, #ratTakeBtn { transition: none; }
-    #mothTakeBtn.show, #ratTakeBtn.show { animation: none; }
   }
   @media (orientation: landscape) {
     #mothTakeBtn, #ratTakeBtn {
