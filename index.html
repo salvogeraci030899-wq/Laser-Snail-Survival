@@ -1624,7 +1624,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261219j";
+  var CACHE_NAME = "laser-snail-v20261220a";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -1642,13 +1642,16 @@
     state.sizes[f[0].split(/[?#]/)[0]] = f[1];
   });
   // Segnale di quiete per le verifiche automatiche: 1 finche
-  // download e menu non sono pronti, 0 quando il menu e
-  // visibile e GIOCA attivo (mai prima: precaricamento
-  // obbligatorio approvato).
+  // download e scena non sono pronti, 0 quando compare
+  // TOCCA PER INIZIARE (o il menu, dopo il tocco): mai
+  // prima, precaricamento obbligatorio approvato.
   window.__hatchAuditSettle = function () {
     var menu = document.getElementById("menu");
-    var ready = state.finished && menu &&
-      menu.classList.contains("show");
+    var boot = document.getElementById("bootScreen");
+    var ready = state.finished && (
+      (boot && (boot.classList.contains("ready") ||
+        boot.classList.contains("gone"))) ||
+      (menu && menu.classList.contains("show")));
     return ready ? 0 : 1;
   };
   function mb(n) {
@@ -1656,9 +1659,9 @@
   }
   function paint() {
     // Nessuna barra/percentuale visibile: durante il download
-    // si vede solo la schermata CARICAMENTO IN CORSO, poi il
-    // menu col logo e GIOCA gia attivo. Qui si aggiorna solo
-    // lo stato accessibile e l'eventuale riprova.
+    // si vede solo la schermata CARICAMENTO IN CORSO, poi
+    // TOCCA PER INIZIARE e al tocco il menu. Qui si aggiorna
+    // solo lo stato accessibile e l'eventuale riprova.
     var boot = document.getElementById("bootScreen");
     var pct = state.finished ? 100 : Math.min(99,
       Math.floor(state.bytesDone / state.bytesTotal * 100));
@@ -2994,6 +2997,23 @@
   @keyframes bootBreath {
     0%, 100% { transform: scale(1); opacity: .96; }
     50% { transform: scale(1.015); opacity: 1; } }
+  /* Caricamento finito: CARICAMENTO IN CORSO... sparisce e
+     al suo posto, stessa posizione e stessa misura, compare
+     TOCCA PER INIZIARE col font del gioco e respiro sobrio.
+     Il tocco sblocca l'audio, fa partire la musica del menu
+     e mostra subito il menu principale. */
+  #bootTap {
+    display: none;
+    --word-h: clamp(15px, 5.05vw, 28px);
+    flex-wrap: nowrap;
+    max-width: calc(100vw - env(safe-area-inset-left, 0px)
+      - env(safe-area-inset-right, 0px) - 48px);
+    filter: drop-shadow(0 10px 22px rgba(0,0,0,.65));
+    animation: bootBreath 2.8s ease-in-out infinite;
+  }
+  #bootScreen.ready { cursor: pointer; }
+  #bootScreen.ready .boot-title { display: none; }
+  #bootScreen.ready #bootTap { display: inline-flex; }
   #bootScreen.failed .boot-title,
   #bootScreen.failed .boot-riprova {
     filter: grayscale(.55) brightness(.75)
@@ -3006,7 +3026,7 @@
   }
   #bootScreen.failed #bootRetry { display: block; }
   @media (prefers-reduced-motion: reduce) {
-    #bootScreen .boot-title { animation: none; }
+    #bootScreen .boot-title, #bootTap { animation: none; }
     #bootScreen { transition: none; } }
   .menu-grid {
     margin-top: 14px; width: 74%;
@@ -4180,7 +4200,7 @@
         calc(var(--safe-left) + 16px);
       gap: 12px;
     }
-    #bootScreen .boot-title {
+    #bootScreen .boot-title, #bootScreen #bootTap {
       --word-h: clamp(14px, min(5dvh, 5.05vw), 28px);
     }
     #bootRetry .boot-riprova { width: 122px; margin-top: 10px; }
@@ -5284,6 +5304,41 @@
     #pause .pause-row .text-btn { padding: 9px 22px; }
   }
 
+  /* Conferma uscita dalla pausa: SEI SICURO? con SI/NO,
+     solo testo col font del gioco sullo stesso velo
+     sfocato della pausa, nessun contenitore. La partita
+     resta congelata dietro: NO torna alla pausa com'era,
+     SI esce al menu. */
+  #pause .pause-confirm {
+    display: none; flex-direction: column;
+    align-items: center; gap: 20px;
+    width: min(94vw, 420px); text-align: center;
+  }
+  #pause.confirming .pause-textbtns { display: none; }
+  #pause.confirming .pause-confirm { display: flex; }
+  #pause .confirm-title {
+    --word-h: clamp(26px, 8vw, 36px);
+    flex-wrap: nowrap; max-width: 94vw;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,.65));
+  }
+  #pause .confirm-row {
+    display: flex; gap: 26px; align-items: center;
+    justify-content: center;
+  }
+  #pause .confirm-row .text-btn {
+    width: auto; min-width: 108px; padding: 14px 30px;
+  }
+  #pause .confirm-row .word-imgs { --word-h: 28px; }
+  @media (orientation: landscape) {
+    #pause .pause-confirm { gap: 10px; }
+    #pause .confirm-title {
+      --word-h: clamp(22px, 7dvh, 32px); }
+    #pause .confirm-row { gap: 18px; }
+    #pause .confirm-row .text-btn {
+      min-width: 96px; padding: 10px 24px; }
+    #pause .confirm-row .word-imgs { --word-h: 24px; }
+  }
+
   /* ===== Scena sfocata, pagina precedente nascosta =====
      Salvatore (correzione 2026-12-19): sotto la pagina si
      deve vedere la scena di gioco con la sequenza di
@@ -5892,6 +5947,7 @@
   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
   <img class="boot-logo" src="assets/asset59.webp" alt="" draggable="false" aria-hidden="true">
   <div class="boot-title phrase-imgs" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"><img src="assets/asset111.webp" alt="" draggable="false"></span></div>
+  <div id="bootTap" class="phrase-imgs" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span></div>
   <div id="bootRetry" aria-label="Scaricamento non riuscito, tocca per riprovare"><span class="phrase-imgs" style="--word-h:13px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"></span></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset74.webp" alt="" draggable="false"></span></div>
 </div>
 <div id="err"></div>
@@ -5933,6 +5989,13 @@
     <div class="pause-row">
       <button id="pauseOptions" class="text-btn js-open-options" aria-label="Opzioni"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span></button>
       <button id="pauseMenu" class="text-btn" aria-label="Esci al menu principale"><span class="word-imgs" aria-hidden="true"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span></button>
+    </div>
+  </div>
+  <div class="pause-confirm" role="group" aria-label="Sei sicuro di voler uscire dalla partita?">
+    <div class="confirm-title phrase-imgs" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset78.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"><img src="assets/asset76.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img class="sign-img" src="assets/asset108.webp" alt="" draggable="false"></span></div>
+    <div class="confirm-row">
+      <button id="pauseExitYes" class="text-btn" aria-label="Si, esci dalla partita"><span class="word-imgs" aria-hidden="true"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset80.webp" alt="" draggable="false"></span></button>
+      <button id="pauseExitNo" class="text-btn" aria-label="No, resta in pausa"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"></span></button>
     </div>
   </div>
 </div>
