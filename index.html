@@ -38,7 +38,59 @@
 <meta name="application-name" content="Laser Snail Survival" />
 <title>Laser Snail Survival</title>
 <script>
-/* Musica subito all'avvio, gia al menu: pack djent
+/* Niente placeholder del browser all'apertura: su iPhone
+   Safari, finche un <img> non e arrivato (prima apertura
+   PWA/Pages/Space, cache vuota), disegna il riquadro vuoto
+   con l'icona "?" al centro -- si vedeva per un istante su
+   logo e lettere CARICAMENTO IN CORSO. Ogni immagine resta
+   invisibile (visibility, layout invariato) finche non e
+   davvero caricata, poi compare: prima schermata solo
+   sfondo scuro, poi logo e scritta appena pronti. Vale
+   anche per le immagini create dopo (cifre/lettere ottone
+   composte a runtime, spesso caricate fuori dal DOM e
+   inserite gia pronte): l'osservatore le sblocca
+   all'inserimento se complete, altrimenti al loro load.
+   Un'immagine rotta resta nascosta, mai "?". */
+(function () {
+  function mark(img) {
+    if (img && img.tagName === "IMG")
+      img.classList.add("ls-img-ready");
+  }
+  function check(img) {
+    if (!img || img.tagName !== "IMG") return;
+    if (img.complete && img.naturalWidth > 0) mark(img);
+    else if (!img._lsWatch) {
+      img._lsWatch = true;
+      img.addEventListener("load", function () {
+        mark(img);
+      });
+    }
+  }
+  document.addEventListener("load", function (e) {
+    mark(e.target);
+  }, true);
+  if (window.MutationObserver) {
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        m.addedNodes.forEach(function (n) {
+          if (n.nodeType !== 1) return;
+          check(n);
+          if (n.querySelectorAll)
+            n.querySelectorAll("img").forEach(check);
+        });
+      });
+    }).observe(document.documentElement,
+      { childList: true, subtree: true });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    for (var i = 0; i < document.images.length; i++)
+      check(document.images[i]);
+  });
+})();
+</script>
+<script>
+/* Musica del menu solo dal tap su TOCCA PER INIZIARE:
+   pack djent
    «Noitavaino» di Woffelson (CC BY), 22 loop MP3 128k
    normalizzati -14 LUFS, 28:33 totali. Nel menu suonano
    intro/theme/tranquil/transition; in partita action,
@@ -77,13 +129,18 @@
    asset esistono solo come .b64 ricomposti dall'hook su
    fetch): fetch dalla cache locale, poi rete con URL
    pulito, byte verificati esatti, blob URL come src.
-   Avvio: si prova subito all'apertura (in PWA iOS lo
-   lascia fare, nella scheda Safari puo essere rifiutato);
-   i listener del tocco restano sempre armati e a ogni
-   tocco, finche la musica non risulta in riproduzione,
-   si richiama play() in sincrono nel gesto, sbloccando
-   anche l'elemento B per i crossfade. Un rifiuto non
-   blocca mai per sempre: si riprova al tocco dopo.
+   Avvio: MAI automatico e mai prima del tap su TOCCA
+   PER INIZIARE. Le tracce scaricano in sottofondo, ma
+   nessun play() (autoplay, watchdog, ritorno in app,
+   tocco generico durante il caricamento) parte finche
+   il gate e chiuso. Al tap su TOCCA, in sincrono nel
+   gesto, __lsMusicStartFromGate apre il gate, sblocca
+   entrambi gli elementi e avvia la traccia del menu;
+   se la musica e OFF resta spenta. Da li in poi i
+   listener del tocco restano armati: finche la musica
+   non risulta in riproduzione, a ogni tocco si richiama
+   play() nel gesto. Un rifiuto non blocca mai per
+   sempre: si riprova al tocco dopo.
    Una traccia che fallisce (caricamento, byte sbagliati,
    errore elemento) si salta e si passa alla successiva;
    il download in sottofondo la riprova piu tardi.
@@ -263,7 +320,10 @@
     }
     var userPaused = false;      // pausa voluta dal gioco
     var zeroPaused = vol <= 0;   // toggle spento / volume 0
-    var starting = true, lastPlayAttempt = 0;
+    // Gate TOCCA PER INIZIARE: chiuso all'apertura, lo apre
+    // solo il tap su TOCCA (mai autoplay/tocchi generici).
+    var gateOpen = false;
+    var starting = false, lastPlayAttempt = 0;
     var retryTimer = null;
     // Prossima posizione da suonare in ciascuna playlist:
     // tornando al menu o rientrando in partita si prosegue
@@ -283,7 +343,12 @@
       return !!(d && d.el && !d.el.paused && !d.el.ended);
     }
     function isPlaying() {
-      return deckPlaying(decks[0]) || deckPlaying(decks[1]);
+      // Un deck in sblocco silenzioso (play a volume zero
+      // nel gesto) non conta come musica in riproduzione:
+      // altrimenti al tap su TOCCA resume() si fermerebbe
+      // qui e la traccia partirebbe solo col watchdog.
+      return (deckPlaying(decks[0]) && !decks[0].unlocking) ||
+        (deckPlaying(decks[1]) && !decks[1].unlocking);
     }
     function audible() {
       return isPlaying() && window.__lsMusicVol > 0;
@@ -714,7 +779,7 @@
     // --- Riproduzione ---
     function tryPlayDeck(slot, name) {
       var deck = decks[slot];
-      if (!deck || userPaused || zeroPaused) {
+      if (!deck || !gateOpen || userPaused || zeroPaused) {
         note(name + "-held");
         return null;
       }
@@ -810,7 +875,8 @@
     // pausa, fade gia in corso): ci pensa lo scheduler.
     function startCrossfade(target, name) {
       ensureDecks();
-      if (fade || userPaused || zeroPaused) return false;
+      if (!gateOpen || fade || userPaused || zeroPaused)
+        return false;
       if (!blobUrls[target] || target === trackIdx)
         return false;
       if (!deckPlaying(decks[active])) return false;
@@ -1019,6 +1085,7 @@
     }
     function unlockDeck(slot) {
       var deck = decks[slot];
+      if (!gateOpen) return; // sblocco solo dal tap su TOCCA
       if (!deck || deck.unlocked || deck.unlocking) return;
       if (fade && (slot === fade.to || slot === fade.from))
         return;
@@ -1082,6 +1149,7 @@
     }
     function resume(name) {
       ensureDecks();
+      if (!gateOpen) { note(name + "-gate-closed"); return; }
       if (userPaused || zeroPaused) {
         note(name + "-held");
         return;
@@ -1100,12 +1168,11 @@
       }
       var idx = startedOnce ? trackIdx : desiredIdx;
       if (blobUrls[idx]) {
-        if (decks[active].idx !== idx)
-          startDirect(idx, name);
-        else {
-          decks[active].el.volume = window.__lsMusicVol;
-          tryPlayDeck(active, name);
-        }
+        // Sempre startDirect, anche se il deck e gia
+        // agganciato alla traccia dallo sblocco nel gesto:
+        // segna startedOnce, cosi lo sblocco silenzioso non
+        // lo rimette in pausa e la traccia suona dal tap.
+        startDirect(idx, name);
       } else {
         starting = true;
         desiredIdx = idx;
@@ -1116,6 +1183,9 @@
     function kick(e) {
       ensureDecks();
       clearMediaSession();
+      // Prima del tap su TOCCA nessun tocco generico (e
+      // nessun ritorno in app) sblocca o avvia la musica.
+      if (!gateOpen) { note("gate-closed"); return; }
       var trusted = !!(e && e.isTrusted);
       var name = trusted ? "gesture" : "kick";
       // Primo tocco vero: si sbloccano ENTRAMBI gli
@@ -1177,6 +1247,24 @@
         startCrossfade(desiredIdx, "mode");
     }
     window.__lsMusicKick = function () { kick(null); };
+    // Tap su TOCCA PER INIZIARE: chiamato in sincrono nel
+    // gesto. Apre il gate, sblocca entrambi gli elementi e
+    // avvia subito la traccia del menu; musica OFF (toggle
+    // spento o volume 0) resta spenta. Se la traccia non e
+    // ancora scaricata parte appena pronta (starting), ma
+    // l'ingresso nel menu non aspetta mai l'audio.
+    window.__lsMusicStartFromGate = function () {
+      gateOpen = true;
+      ensureDecks();
+      clearMediaSession();
+      userPaused = false;
+      if (zeroPaused || window.__lsMusicVol <= 0) {
+        note("gate-music-off");
+        return;
+      }
+      unlockBoth();
+      resume("gate");
+    };
     window.__lsMusicPause = pause;
     window.__lsMusicMode = setMode;
     window.__lsMusicAudible = audible;
@@ -1223,8 +1311,9 @@
         playing: isPlaying(),
         paused: deck.el.paused,
         starting: starting,
-        pending: !!(starting ||
-          (!isPlaying() && !userPaused && !zeroPaused)),
+        gateOpen: gateOpen,
+        pending: !!(gateOpen && (starting ||
+          (!isPlaying() && !userPaused && !zeroPaused))),
         errors: trackErrors,
         ctxState: null,
         mode: mode,
@@ -1283,6 +1372,7 @@
       // in sottofondo riprende da sola.
       if (downloadingIdx < 0 && downloadQueue.length)
         pumpDownloads();
+      if (!gateOpen) return; // mai musica prima di TOCCA
       if (fade) {
         if (fade.pending &&
             Date.now() - fade.pendingSince > 4000) {
@@ -1309,9 +1399,9 @@
       }
       if (userPaused || zeroPaused) return;
       if (!isPlaying()) {
-        // Anti-silenzio ogni circa 2,5 secondi: prima del
-        // primo tocco il play() puo essere rifiutato
-        // ancora, nessun danno, il tocco vero la sblocca.
+        // Anti-silenzio ogni circa 2,5 secondi, solo dopo
+        // il tap su TOCCA: se il play() viene rifiutato si
+        // riprova, e il prossimo tocco vero la sblocca.
         if (document.hidden) return;
         if (Date.now() - lastPlayAttempt < 2500) return;
         resume("watchdog");
@@ -1340,23 +1430,25 @@
       window.addEventListener(ev, kick,
         { capture: true, passive: true });
     });
-    // Ritorno nell'app / focus: nuovo tentativo; se iOS lo
-    // rifiuta, il primo tocco sblocca. Se l'utente ha messo
-    // in pausa dal gioco, non riparte da sola.
+    // Ritorno nell'app / focus: nuovo tentativo, ma solo
+    // dopo il tap su TOCCA; prima del gate non parte nulla
+    // da solo. Se l'utente ha messo in pausa dal gioco,
+    // non riparte da sola.
     window.addEventListener("pageshow", function () {
-      if (!userPaused) kick(null);
+      if (gateOpen && !userPaused) kick(null);
     });
     window.addEventListener("focus", function () {
-      if (!userPaused) kick(null);
+      if (gateOpen && !userPaused) kick(null);
     });
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && !userPaused) kick(null);
+      if (gateOpen && !document.hidden && !userPaused)
+        kick(null);
     });
-    // Subito, gia nel menu: intro in download con priorita
-    // massima e montata appena pronta; suona appena il
-    // browser lo permette (autoplay dove concesso,
-    // altrimenti primo tocco vero). Il resto del pack
-    // scarica in sottofondo, fuori dal precaricamento.
+    // Solo precaricamento: intro in download con priorita
+    // massima, cosi al tap su TOCCA parte subito. Niente
+    // autoplay: la riproduzione inizia esclusivamente in
+    // quel gesto. Il resto del pack scarica in sottofondo,
+    // fuori dal precaricamento.
     ensureDecks();
     openCache().then(function (cache) {
       if (!cache) return;
@@ -1379,7 +1471,8 @@
     window.__lsMusicCacheReady = migrateLegacyMusicCache();
     prioritize(0);
     pumpDownloads();
-    resume("autoplay");
+    // Nessun resume qui: gate chiuso finche l'utente non
+    // tocca TOCCA PER INIZIARE.
   } catch (e) { /* il gioco riprova col kick */ }
 })();
 </script>
@@ -1441,7 +1534,7 @@
     ["assets/asset38.webp", 180154],
     ["assets/asset39.webp", 2632],
     ["assets/asset40.webp", 2616],
-    ["assets/asset41.webp", 191880],
+    ["assets/asset41.webp", 185296],
     ["assets/asset42.webp", 18922],
     ["assets/asset43.webp", 19942],
     ["assets/asset43.webp", 19942],
@@ -1631,7 +1724,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261221c";
+  var CACHE_NAME = "laser-snail-v20261221d";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -1968,6 +2061,12 @@
 </script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* Immagini invisibili finche non sono caricate davvero
+     (classe ls-img-ready dallo script in testa): niente
+     riquadro vuoto ne icona "?" di Safari all'apertura,
+     prima schermata solo sfondo scuro e poi logo/scritta
+     di caricamento appena pronti. */
+  img:not(.ls-img-ready) { visibility: hidden !important; }
   :root { --mapSize: 126px; }
   @media (orientation: portrait) { :root { --mapSize: 118px; } }
   html, body {
