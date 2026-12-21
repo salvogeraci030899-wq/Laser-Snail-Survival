@@ -1,0 +1,19 @@
+# Local build output and backups (never commit)
+lumaca-repo/
+lumaca-repo-*-backup/
+backup-*/
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
