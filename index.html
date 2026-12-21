@@ -1631,7 +1631,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261221a";
+  var CACHE_NAME = "laser-snail-v20261221b";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -5139,6 +5139,93 @@
     .credits-section h3 .word-imgs { --word-h: 14px; }
   }
 
+
+  /* ===== Statistiche (2026-12-21) =====
+     Pagina in EXTRA: solo testo col font del gioco e
+     cifre in ottone, niente contenitori ne icone.
+     Etichette a sinistra, valori in colonna allineati a
+     destra, in verticale come in orizzontale (li le
+     sezioni vanno su due colonne). */
+  #panelStats {
+    background: radial-gradient(ellipse at 50% 40%,
+      rgba(3,8,6,.66) 0%, rgba(2,6,5,.92) 100%);
+    padding-left: calc(env(safe-area-inset-left, 0px) + 14px);
+    padding-right: calc(env(safe-area-inset-right, 0px) + 14px);
+    padding-bottom: calc(max(env(safe-area-inset-bottom, 0px),
+      var(--bottom-padding, 0px)) + 14px);
+  }
+  #panelStats .stats-card {
+    width: min(88vw, 360px); height: 100%; max-height: 100%;
+    display: flex; flex-direction: column;
+    overflow: hidden; padding: 6px 4px 4px;
+    margin: 0 auto;
+  }
+  #panelStats .panel-head { flex: 0 0 auto; margin: 0 0 8px; }
+  #panelStats .head-text .word-imgs {
+    --word-h: clamp(20px, 6.2vw, 27px); }
+  .stats-list {
+    flex: 1 1 auto; min-height: 0; width: 100%;
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; scrollbar-width: thin;
+    padding: 4px 6px 28px;
+  }
+  .stats-section { margin: 22px 0 0; width: 100%; }
+  .stats-section:first-child { margin-top: 6px; }
+  .stats-section h3 {
+    margin: 0 0 10px; line-height: 0; text-align: center;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,.7));
+  }
+  .stats-section h3 .word-imgs { --word-h: 15px; }
+  /* Griglia unica: etichette tutte alla stessa x a
+     sinistra, valori tutti alla stessa x a destra,
+     basi allineate in basso. */
+  .stats-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 88px;
+    align-items: end; column-gap: 12px;
+    padding: 6px 0; width: 100%;
+  }
+  .stats-label {
+    display: flex; justify-content: flex-start;
+    align-items: flex-end; text-align: left;
+    line-height: 0; min-width: 0;
+  }
+  .stats-label .phrase-imgs {
+    justify-content: flex-start; flex-wrap: nowrap;
+    max-width: none;
+  }
+  .stats-value {
+    display: inline-flex; align-items: flex-end;
+    justify-content: flex-end; line-height: 0;
+    width: 88px; text-align: right;
+  }
+  #panelStats .panel-back-btn {
+    flex: 0 0 auto; margin-top: 8px;
+  }
+  .stats-value .brass-num { --digit-h: 19px; }
+  .stats-value .sign-img { height: 13px; width: auto; }
+  .stats-note {
+    margin: 24px 0 0; text-align: center; line-height: 0;
+    opacity: .75;
+  }
+  @media (orientation: landscape) {
+    #panelStats .stats-card {
+      width: min(92vw, 700px); padding-top: 2px; }
+    #panelStats .head-text .word-imgs { --word-h: 22px; }
+    #panelStats .panel-head { margin-bottom: 4px; }
+    .stats-list {
+      display: grid; grid-template-columns: 1fr 1fr;
+      column-gap: 64px; align-content: start;
+      padding: 2px 24px 24px;
+    }
+    .stats-section { margin-top: 16px; }
+    .stats-section:first-child { margin-top: 16px; }
+    .stats-note { grid-column: 1 / -1; }
+    .stats-row { padding: 4px 2px; }
+    .stats-value .brass-num { --digit-h: 17px; }
+  }
+
   /* ===== Opzioni tutta testuale (2026-12-19) =====
      Titolo, MUSICA/EFFETTI/GRAFICA, BASSA/MEDIA/ALTA e
      ON/OFF solo testo col font del gioco: niente targhe,
@@ -6113,6 +6200,96 @@
     .opt-text-btn .word-imgs { --word-h: 14.5px; }
     .opt-text-btn.is-on .word-imgs { --word-h: 17px; }
   }
+
+  /* Allineamento Opzioni (2026-12-21, screenshot
+     Salvatore): griglia unica per ogni riga, verticale
+     e orizzontale. Etichette tutte alla stessa x a
+     sinistra, valori ON/OFF/%/tasti tutti alla stessa x
+     a destra (colonna fissa), titoli sezione a sinistra
+     coerenti, slider a tutta larghezza con margini
+     simmetrici, scelte multiple in colonne uguali. */
+  #panelOptions .card { width: min(92vw, 430px); }
+  #panelOptions .panel-scroll { padding: 0 10px 24px; }
+  #panelOptions .opt-section { width: 100%; }
+  #panelOptions .opt-section-title {
+    margin: 0 0 6px; text-align: left;
+  }
+  #panelOptions .opt-group { padding: 0; }
+  #panelOptions .opt-row,
+  #panelOptions .opt-slider-head,
+  #panelOptions .opt-head {
+    display: grid; width: 100%;
+    grid-template-columns: minmax(0, 1fr) 88px;
+    column-gap: 12px; align-items: center;
+    padding: 0; text-align: left;
+  }
+  #panelOptions .opt-text-label,
+  #panelOptions .opt-label {
+    justify-self: start; text-align: left; min-width: 0;
+  }
+  #panelOptions .opt-text-label .phrase-imgs,
+  #panelOptions .opt-section-title .phrase-imgs,
+  #panelOptions .opt-hint .phrase-imgs,
+  #panelOptions .opt-pad-status .phrase-imgs {
+    justify-content: flex-start; text-align: left;
+  }
+  #panelOptions .opt-text-btn,
+  #panelOptions .opt-bind-btn,
+  #panelOptions .opt-toggle {
+    width: 88px; min-width: 88px; max-width: 88px;
+    justify-self: end; padding-left: 0; padding-right: 0;
+    justify-content: flex-end; text-align: right;
+  }
+  #panelOptions .opt-slider-val,
+  #panelOptions .opt-head output {
+    width: 88px; min-width: 88px; justify-self: end;
+    display: flex; align-items: center;
+    justify-content: flex-end; text-align: right;
+  }
+  #panelOptions .opt-slider-val .phrase-imgs {
+    justify-content: flex-end;
+  }
+  #panelOptions .opt-slider-row {
+    display: block; width: 100%; padding: 0; margin-top: 2px;
+  }
+  #panelOptions .opt-slider-row .snail-slider {
+    width: 100%; flex: none;
+  }
+  #panelOptions .grafica-seg.seg {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px; width: 100%; margin: 6px 0 0; padding: 0;
+  }
+  #panelOptions .grafica-seg button {
+    justify-content: center; text-align: center;
+  }
+  #panelOptions .opt-hint,
+  #panelOptions .opt-pad-status {
+    margin-left: 0; margin-right: 0; text-align: left;
+  }
+  /* Musica/Effetti: ON/OFF e % impilati nella stessa
+     colonna destra, etichetta centrata sulle due righe,
+     slider sotto a tutta larghezza come gli altri. */
+  #panelOptions #optMusic .opt-head,
+  #panelOptions #optSfx .opt-head {
+    grid-template-rows: auto auto; row-gap: 0;
+  }
+  #panelOptions #optMusic .opt-label,
+  #panelOptions #optSfx .opt-label {
+    grid-row: 1 / 3; align-self: center;
+  }
+  #panelOptions #optMusic .opt-toggle,
+  #panelOptions #optSfx .opt-toggle {
+    grid-column: 2; grid-row: 1;
+    min-height: 38px; padding-top: 6px; padding-bottom: 2px;
+  }
+  #panelOptions #optMusic output,
+  #panelOptions #optSfx output {
+    grid-column: 2; grid-row: 2; min-height: 30px;
+  }
+  @media (orientation: landscape) {
+    #panelOptions .card { width: min(92vw, 580px); }
+    #panelOptions .panel-scroll { padding: 0 14px 20px; }
+  }
   /* Dimensione e opacita HUD: la proprieta scale e
      separata da transform, cosi animazioni e stati
      esistenti (tocco, espansione radar) restano veri.
@@ -6397,6 +6574,7 @@
       <div class="opt-head">
         <span class="opt-label" role="img" aria-label="Musica"><span class="word-imgs" aria-hidden="true"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span></span>
         <button type="button" class="opt-toggle text-btn js-channel-toggle is-on" data-channel="music" aria-label="Musica attiva. Tocca per disattivare" aria-pressed="true"><span class="toggle-on"><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"></span></span><span class="toggle-off"><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"></span></span></button>
+        <output id="volMusicOut" aria-label="85"><span class="brass-num" id="volMusicNum" aria-hidden="true" data-brass-value="85"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span></output>
       </div>
       <div class="opt-slider-row">
         <div class="snail-slider" id="sliderMusic" style="--vol:0.85">
@@ -6405,13 +6583,14 @@
           <img class="slider-snail" id="knobMusic" src="assets/asset45.webp" alt="" draggable="false" aria-hidden="true">
           <input id="volMusic" type="range" min="0" max="100" step="1" value="85" aria-label="Volume musica">
         </div>
-        <output id="volMusicOut" aria-label="85"><span class="brass-num" id="volMusicNum" aria-hidden="true" data-brass-value="85"><img src="assets/asset75.webp" alt="" draggable="false"><img src="assets/asset72.webp" alt="" draggable="false"></span></output>
+      
       </div>
     </div>
     <div class="opt-group" id="optSfx">
       <div class="opt-head">
         <span class="opt-label" role="img" aria-label="Effetti"><span class="word-imgs" aria-hidden="true"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"></span></span>
         <button type="button" class="opt-toggle text-btn js-channel-toggle is-on" data-channel="sfx" aria-label="Effetti attivi. Tocca per disattivare" aria-pressed="true"><span class="toggle-on"><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"></span></span><span class="toggle-off"><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"><img src="assets/asset94.webp" alt="" draggable="false"></span></span></button>
+        <output id="volSfxOut" aria-label="100"><span class="brass-num" id="volSfxNum" aria-hidden="true" data-brass-value="100"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"></span></output>
       </div>
       <div class="opt-slider-row">
         <div class="snail-slider" id="sliderSfx" style="--vol:1">
@@ -6420,7 +6599,7 @@
           <img class="slider-snail" id="knobSfx" src="assets/asset45.webp" alt="" draggable="false" aria-hidden="true">
           <input id="volSfx" type="range" min="0" max="100" step="1" value="100" aria-label="Volume effetti">
         </div>
-        <output id="volSfxOut" aria-label="100"><span class="brass-num" id="volSfxNum" aria-hidden="true" data-brass-value="100"><img src="assets/asset68.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"><img src="assets/asset67.webp" alt="" draggable="false"></span></output>
+      
       </div>
     </div>
     <div class="opt-group">
@@ -6503,6 +6682,7 @@
     <div class="panel-scroll">
     <button class="text-btn extra-btn" id="openCharacters" aria-label="Personaggi"><span class="word-imgs" aria-hidden="true"><img src="assets/asset91.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"></span></button>
     <button class="text-btn extra-btn" id="openUnlockables" aria-label="Sbloccabili" aria-haspopup="dialog"><span class="word-imgs" aria-hidden="true"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"></span></button>
+    <button class="text-btn extra-btn" id="openStats" aria-label="Statistiche" aria-haspopup="dialog"><span class="word-imgs" aria-hidden="true"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset95.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"></span></button>
     <button class="text-btn credits-btn" id="openCredits" aria-label="Riconoscimenti" aria-haspopup="dialog"><span class="word-imgs" aria-hidden="true"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"></span></button>
     </div>
     <button type="button" class="text-btn panel-back-btn" aria-label="Indietro"><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></button>
@@ -6528,6 +6708,16 @@
       <button class="shell-row locked" type="button" data-shell="lava" aria-label="Guscio lava, bloccato. Record 15000 punti" aria-pressed="false" aria-disabled="true"><img class="shell-medal" src="assets/asset58.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
       </div>
     </div>
+    <button type="button" class="text-btn panel-back-btn" aria-label="Indietro"><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></button>
+  </div>
+</div>
+<div class="panel sheet" id="panelStats" role="dialog" aria-modal="true" aria-label="Statistiche">
+  <div class="card stats-card">
+    <div class="panel-head">
+      <div class="head-text" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset95.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"></span></div>
+    </div>
+    <h2 class="sr-only">Statistiche</h2>
+    <div class="stats-list" id="statsList"></div>
     <button type="button" class="text-btn panel-back-btn" aria-label="Indietro"><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></button>
   </div>
 </div>
