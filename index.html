@@ -292,6 +292,12 @@
     var active = 0;           // deck principale (uscente in fade)
     var fade = null;          // {from,to,fromIdx,toIdx,...}
     var fadeBlockedIdx = -1;  // play B rifiutato: fallback ended
+    // Ritorno al menu dall'uscita partita: crossfade
+    // dedicato sotto la pagina di caricamento (vedi
+    // transitionToMenu). Prende in carico anche un fade
+    // gia in corso, senza tagli ne sovrapposizioni.
+    var menuFade = null;
+    var MENU_FADE_MS = 2400;  // circa il crossfade, non oltre
     var blobUrls = TRACKS.map(function () { return null; });
     var downloaded = TRACKS.map(function () { return false; });
     var downloadAttempts = TRACKS.map(function () { return 0; });
@@ -421,6 +427,14 @@
             deck.unlocked = true;
             deck.playPending = false;
             starting = false;
+            // Play arrivato tardi (dopo un fade di ritorno
+            // gia chiuso): volume pieno, mai traccia muta.
+            if (!menuFade && !fade && !deck.unlocking &&
+                slot === active && deck.idx === trackIdx &&
+                startedOnce && !zeroPaused &&
+                deck.el.volume === 0 &&
+                window.__lsMusicVol > 0)
+              deck.el.volume = window.__lsMusicVol;
             trackErrors = 0;
             clearMediaSession();
             note("playing");
@@ -818,6 +832,7 @@
     // Parte subito una traccia sull'elemento principale,
     // senza crossfade: avvio, fallback ended, ripresa.
     function startDirect(idx, name) {
+      if (menuFade) return; // ritorno al menu in corso
       ensureDecks();
       if (fade) finishFadeInstantly();
       desiredIdx = idx;
@@ -850,6 +865,7 @@
       prioritizeNext();
     }
     function skipDesired(idx, name) {
+      if (menuFade) return; // decide settleMenuFade
       // La traccia desiderata non arriva: si passa alla
       // successiva della sua playlist invece del silenzio.
       trackErrors++;
@@ -875,7 +891,8 @@
     // pausa, fade gia in corso): ci pensa lo scheduler.
     function startCrossfade(target, name) {
       ensureDecks();
-      if (!gateOpen || fade || userPaused || zeroPaused)
+      if (!gateOpen || fade || menuFade || userPaused ||
+          zeroPaused)
         return false;
       if (!blobUrls[target] || target === trackIdx)
         return false;
@@ -986,6 +1003,7 @@
     function onDeckEnded(slot) {
       var deck = decks[slot];
       note("ended");
+      if (menuFade) return; // il fade di ritorno continua
       if (fade && slot === fade.from) {
         // L'uscente e finita durante il fade: se l'entrante
         // suona gia, si chiude subito il fade; se il suo
@@ -1030,6 +1048,13 @@
       }
       downloaded[idx] = false;
       deck.idx = -1;
+      if (menuFade) {
+        // Errore durante il ritorno al menu: niente salti,
+        // a fine fade si riparte puliti dalla traccia menu
+        // (o dal suo nuovo download).
+        if (slot === menuFade.toSlot) starting = true;
+        return;
+      }
       if (fade && slot === fade.to) {
         // Entrante rotta: si resta sull'uscente.
         var fromIdx = fade.fromIdx;
@@ -1085,6 +1110,7 @@
     }
     function unlockDeck(slot) {
       var deck = decks[slot];
+      if (menuFade) return; // niente sblocchi a meta ritorno
       if (!gateOpen) return; // sblocco solo dal tap su TOCCA
       if (!deck || deck.unlocked || deck.unlocking) return;
       if (fade && (slot === fade.to || slot === fade.from))
@@ -1117,6 +1143,10 @@
       catch (e) { p = null; }
       function done(ok) {
         deck.unlocking = false;
+        if (menuFade) { // il deck ora e del fade di ritorno
+          if (ok) deck.unlocked = true;
+          return;
+        }
         if (ok) {
           deck.unlocked = true;
           // Ora anche il secondo elemento puo partire:
@@ -1149,6 +1179,7 @@
     }
     function resume(name) {
       ensureDecks();
+      if (menuFade) { note(name + "-menu-fade"); return; }
       if (!gateOpen) { note(name + "-gate-closed"); return; }
       if (userPaused || zeroPaused) {
         note(name + "-held");
@@ -1204,6 +1235,7 @@
       resume(name);
     }
     function pauseAll() {
+      if (menuFade) settleMenuFade();
       if (fade) finishFadeInstantly();
       decks.forEach(function (deck) {
         if (deck && !deck.el.paused) {
@@ -1219,6 +1251,9 @@
     }
     function setMode(nextMode) {
       if (nextMode !== "menu" && nextMode !== "game") return;
+      // Ritorno al menu in corso: il contesto non si
+      // ribalta a meta crossfade (input bloccato comunque).
+      if (menuFade) return;
       if (mode === nextMode) {
         prioritizeNext();
         return;
@@ -1246,6 +1281,220 @@
       if (!userPaused && !zeroPaused && isPlaying())
         startCrossfade(desiredIdx, "mode");
     }
+    // --- Ritorno al menu (uscita dalla partita) ---
+    // La pagina di caricamento copre questo crossfade:
+    // la traccia di partita sfuma fuori dai volumi veri
+    // del momento (anche a meta di un fade tra tracce,
+    // che viene preso in carico senza tagli) e quella
+    // del menu sfuma dentro, in circa MENU_FADE_MS.
+    // done() scatta solo a transizione chiusa (o subito,
+    // senza attesa, se la musica e spenta o suona gia il
+    // menu pulito): il menu si mostra dopo, mai prima.
+    // Ritorna true se la transizione e asincrona.
+    function updateMenuFade() {
+      if (!menuFade) return;
+      var p = (Date.now() - menuFade.start) / menuFade.dur;
+      if (p >= 1) { settleMenuFade(); return; }
+      if (p < 0) p = 0;
+      var out = Math.cos(p * Math.PI / 2);
+      var inn = Math.sin(p * Math.PI / 2);
+      decks[menuFade.fromSlot].el.volume =
+        Math.min(1, menuFade.fromVol * out);
+      decks[menuFade.toSlot].el.volume = Math.min(1,
+        menuFade.toVolStart +
+        (window.__lsMusicVol - menuFade.toVolStart) * inn);
+    }
+    function settleMenuFade() {
+      if (!menuFade) return;
+      var mf = menuFade;
+      menuFade = null;
+      clearInterval(mf.timer);
+      clearTimeout(mf.hardTimer);
+      var fromDeck = decks[mf.fromSlot];
+      var toDeck = decks[mf.toSlot];
+      try { fromDeck.el.pause(); } catch (e) { /* via */ }
+      fromDeck.el.volume = 0;
+      active = mf.toSlot;
+      trackIdx = mf.toIdx;
+      desiredIdx = mf.toIdx;
+      window.__lsMusicIndex = trackIdx;
+      window.__lsMusicEl = toDeck.el;
+      fade = null;
+      if (deckPlaying(toDeck)) {
+        toDeck.el.volume = window.__lsMusicVol;
+        starting = false;
+        prioritizeNext();
+      } else {
+        // Menu non ancora partita (download in corso o
+        // play rifiutato): silenzio pulito, parte appena
+        // pronta via watchdog/tocco, mai sopra la partita.
+        toDeck.el.volume = 0;
+        if (!zeroPaused && window.__lsMusicVol > 0) {
+          starting = true;
+          prioritize(mf.toIdx);
+        }
+      }
+      note("menu-fade-done");
+      if (mf.done) mf.done();
+    }
+    function transitionToMenu(done, fullVol) {
+      ensureDecks();
+      if (typeof fullVol === "number" && isFinite(fullVol))
+        window.__lsMusicVol =
+          Math.min(1, Math.max(0, fullVol));
+      mode = "menu";
+      userPaused = false;
+      if (menuFade) { // gia in corso: la fine si accoda
+        var prevDone = menuFade.done;
+        menuFade.done = function () {
+          if (prevDone) prevDone();
+          if (done) done();
+        };
+        return true;
+      }
+      // Musica OFF, gate chiuso o mai partita: passaggio
+      // rapido, nessuna attesa inutile sotto caricamento.
+      if (!gateOpen || zeroPaused ||
+          window.__lsMusicVol <= 0 || !startedOnce) {
+        if (poolOf(trackIdx) !== "menu") {
+          desiredIdx = advanceTarget();
+          trackIdx = desiredIdx;
+          window.__lsMusicIndex = trackIdx;
+          prioritize(desiredIdx);
+        }
+        note("menu-fade-skip");
+        if (done) done();
+        return false;
+      }
+      // Un deck suona gia una traccia del menu? (crossfade
+      // verso il menu in corso, o rientro rapido in
+      // partita e nuova uscita): quella resta l'entrante.
+      var menuSlot = -1;
+      for (var ms = 0; ms < 2; ms++) {
+        if (deckPlaying(decks[ms]) && decks[ms].idx >= 0 &&
+            poolOf(decks[ms].idx) === "menu" &&
+            (menuSlot < 0 || decks[ms].el.volume >
+              decks[menuSlot].el.volume))
+          menuSlot = ms;
+      }
+      if (menuSlot >= 0 && !fade &&
+          !deckPlaying(decks[1 - menuSlot])) {
+        // Menu gia pulito (es. statistiche fine partita,
+        // crossfade gia chiuso): niente caricamento.
+        active = menuSlot;
+        trackIdx = desiredIdx = decks[menuSlot].idx;
+        window.__lsMusicIndex = trackIdx;
+        window.__lsMusicEl = decks[menuSlot].el;
+        decks[menuSlot].el.volume = window.__lsMusicVol;
+        decks[1 - menuSlot].el.volume = 0;
+        note("menu-fade-skip");
+        if (done) done();
+        return false;
+      }
+      var toSlot, toIdx, toVolStart = 0;
+      if (menuSlot >= 0) {
+        toSlot = menuSlot;
+        toIdx = decks[toSlot].idx;
+        toVolStart = decks[toSlot].el.volume;
+      } else {
+        toIdx = (poolOf(desiredIdx) === "menu" &&
+            desiredIdx !== trackIdx)
+          ? desiredIdx : advanceTarget();
+        if (!blobUrls[toIdx]) {
+          // Preferisci una traccia menu gia scaricata:
+          // il crossfade deve poter partire subito.
+          var pool = POOLS.menu;
+          var at = pool.indexOf(toIdx);
+          for (var i = 0; i < pool.length; i++) {
+            var cand = pool[(at + i) % pool.length];
+            if (blobUrls[cand]) { toIdx = cand; break; }
+          }
+        }
+        // Deck da riusare per il menu: quello che suona
+        // meno; l'altro porta fuori la partita.
+        var v0 = deckPlaying(decks[0])
+          ? decks[0].el.volume : 0;
+        var v1 = deckPlaying(decks[1])
+          ? decks[1].el.volume : 0;
+        toSlot = v0 <= v1 ? 0 : 1;
+      }
+      var fromSlot = 1 - toSlot;
+      var vFrom = deckPlaying(decks[fromSlot])
+        ? decks[fromSlot].el.volume : 0;
+      if (!deckPlaying(decks[0]) && !deckPlaying(decks[1]) &&
+          menuSlot < 0 && !blobUrls[toIdx]) {
+        // Silenzio e traccia menu non pronta: niente
+        // attesa, parte appena scaricata.
+        desiredIdx = trackIdx = toIdx;
+        window.__lsMusicIndex = toIdx;
+        starting = true;
+        prioritize(toIdx);
+        note("menu-fade-skip");
+        if (done) done();
+        return false;
+      }
+      // La partita recede in modo monotono dal suo volume
+      // vero: mai un rigonfiamento per compensare il
+      // layer riusato per il menu a meta fade.
+      var fromVol = vFrom;
+      fade = null; // preso in carico da questo fade
+      desiredIdx = toIdx;
+      trackIdx = toIdx;
+      window.__lsMusicIndex = toIdx;
+      markStarted(toIdx);
+      if (menuSlot < 0) {
+        var toDeck = decks[toSlot];
+        toDeck.el.volume = 0;
+        if (blobUrls[toIdx]) {
+          attach(toDeck, toIdx);
+          toDeck.el.volume = 0;
+          startedOnce = true;
+          // Play sincrono nel gesto di uscita (SI/MENU):
+          // su iOS parte senza bisogno di un altro tocco.
+          clearMediaSession();
+          lastPlayAttempt = Date.now();
+          var p = null;
+          try { p = toDeck.el.play(); } catch (e) { p = null; }
+          if (p && p.then) {
+            toDeck.playPending = true;
+            toDeck.playPendingSince = Date.now();
+            p.then(function () {
+              toDeck.playPending = false;
+              toDeck.unlocked = true;
+              clearMediaSession();
+              note("menu-fade-play-ok");
+              if (!menuFade && active === toSlot &&
+                  trackIdx === toIdx && !zeroPaused) {
+                toDeck.el.volume = window.__lsMusicVol;
+                starting = false;
+              }
+            }, function () {
+              toDeck.playPending = false;
+              fadeBlockedIdx = toIdx;
+              note("menu-fade-play-rejected");
+            });
+          }
+        } else {
+          starting = true;
+          prioritize(toIdx);
+        }
+      }
+      menuFade = {
+        fromSlot: fromSlot, toSlot: toSlot, toIdx: toIdx,
+        fromVol: fromVol, toVolStart: toVolStart,
+        start: Date.now(), dur: MENU_FADE_MS, done: done,
+        timer: null, hardTimer: null
+      };
+      note("menu-fade-start");
+      updateMenuFade();
+      menuFade.timer = setInterval(updateMenuFade, 50);
+      // Timeout di sicurezza: il caricamento non resta
+      // mai appeso a un timer o a un play() in volo.
+      menuFade.hardTimer =
+        setTimeout(settleMenuFade, MENU_FADE_MS + 1500);
+      return true;
+    }
+    window.__lsMusicToMenu = transitionToMenu;
     window.__lsMusicKick = function () { kick(null); };
     // Tap su TOCCA PER INIZIARE: chiamato in sincrono nel
     // gesto. Apre il gate, sblocca entrambi gli elementi e
@@ -1281,6 +1530,14 @@
         }
         decks[0].el.volume = 0;
         decks[1].el.volume = 0;
+        return;
+      }
+      if (menuFade) {
+        // Volume cambiato a meta ritorno: la curva del
+        // fade di ritorno segue il nuovo pieno, senza
+        // schiacciare i deck a valori pieni.
+        zeroPaused = false;
+        updateMenuFade();
         return;
       }
       if (fade && !fade.pending) updateFade();
@@ -1330,6 +1587,11 @@
         userPaused: userPaused,
         zeroPaused: zeroPaused,
         fade: fadeInfo,
+        menuFade: menuFade ? {
+          toTrack: menuFade.toIdx,
+          progress: Math.min(1, (Date.now() -
+            menuFade.start) / menuFade.dur)
+        } : null,
         fadeBlocked: fadeBlockedIdx,
         downloaded: downloaded.filter(Boolean).length,
         tracksTotal: TRACKS.length,
@@ -1373,6 +1635,7 @@
       if (downloadingIdx < 0 && downloadQueue.length)
         pumpDownloads();
       if (!gateOpen) return; // mai musica prima di TOCCA
+      if (menuFade) { updateMenuFade(); return; }
       if (fade) {
         if (fade.pending &&
             Date.now() - fade.pendingSince > 4000) {
@@ -1724,7 +1987,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261221d";
+  var CACHE_NAME = "laser-snail-v20261221e";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
