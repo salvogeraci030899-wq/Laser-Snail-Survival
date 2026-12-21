@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it">
-<head><script>(function(){var CHUNKS={"assets/asset2.png": 2, "assets/musica-1.mp3": 2, "assets/musica-2.mp3": 4, "assets/musica-3.mp3": 2, "assets/musica-4.mp3": 3, "assets/musica-5.mp3": 2, "assets/musica-6.mp3": 2, "assets/musica-7.mp3": 5, "assets/musica-8.mp3": 4, "assets/musica-9.mp3": 7, "assets/musica-10.mp3": 3, "assets/musica-11.mp3": 5, "assets/musica-12.mp3": 4, "assets/musica-13.mp3": 7, "assets/musica-14.mp3": 3, "assets/musica-15.mp3": 3, "assets/musica-16.mp3": 6, "assets/musica-17.mp3": 6, "assets/musica-18.mp3": 9, "assets/musica-19.mp3": 2, "assets/musica-20.mp3": 3, "assets/musica-21.mp3": 3, "assets/musica-22.mp3": 9, "assets/asset6.js": 3, "assets/asset8.glb": 3, "assets/asset9.glb": 3, "assets/asset10.glb": 4, "assets/asset11.glb": 5, "assets/asset12.glb": 5, "assets/asset17.glb": 4, "assets/asset20.glb": 3, "assets/asset21.glb": 2, "assets/asset22.glb": 2, "assets/asset26.jpg": 2, "assets/asset27.jpg": 2, "assets/asset28.jpg": 2, "assets/asset29.jpg": 2, "assets/asset122.glb": 5, "assets/asset125.glb": 20, "assets/asset186.js": 3};var f=window.fetch.bind(window);window.fetch=function(u,o){var s=String(u&&u.url||u);var m=s.match(/assets\/(asset\d+\.(?:glb|jpg|png|webp|js)|musica[\w-]*\.mp3)$/);if(m){var base='assets/'+m[1];var cnt=CHUNKS[base]||1;var ps=[];for(var ci=1;ci<=cnt;ci++)ps.push(f(base+'.b64'+(cnt>1?'.'+ci:'')+'?v='+Date.now()).then(function(r){return r.text()}));return Promise.all(ps).then(function(ts){return ts.join('')}).then(function(t){var bin=atob(t.trim());var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Response(a.buffer,{status:200,headers:{'Content-Type':'model/gltf-binary'}})})}return f(u,o)};var OA=window.Audio;window.Audio=function(src){var a=new OA();if(src&&/musica[\w-]*\.mp3$/.test(src)){window.fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}))}).catch(function(){})}else if(src){a.src=src}return a};window.Audio.prototype=OA.prototype})();</script><script>(function(){var cache={};function fix(el){var src=el.getAttribute&&el.getAttribute('src');if(src&&/^assets\/asset\d+\.(jpg|png|webp)$/.test(src)){if(cache[src]){cache[src].then(function(u){if(el.src!==u)el.src=u});return}cache[src]=fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){return URL.createObjectURL(new Blob([new Uint8Array(buf)]))});cache[src].then(function(u){el.src=u}).catch(function(){delete cache[src]})}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==='IMG')fix(n);n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)});if(m.type==='attributes'&&m.target.tagName==='IMG')fix(m.target)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});var os=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:function(){return os.get.call(this)},set:function(v){os.set.call(this,v);if(typeof v==='string'&&/^assets\/asset\d+\.(jpg|png|webp)(\?.*)?$/.test(v))fix(this)}})})();</script>
+<head><script>(function(){var CHUNKS={"assets/asset2.png": 2, "assets/musica-1.mp3": 2, "assets/musica-2.mp3": 4, "assets/musica-3.mp3": 2, "assets/musica-4.mp3": 3, "assets/musica-5.mp3": 2, "assets/musica-6.mp3": 2, "assets/musica-7.mp3": 5, "assets/musica-8.mp3": 4, "assets/musica-9.mp3": 7, "assets/musica-10.mp3": 3, "assets/musica-11.mp3": 5, "assets/musica-12.mp3": 4, "assets/musica-13.mp3": 7, "assets/musica-14.mp3": 3, "assets/musica-15.mp3": 3, "assets/musica-16.mp3": 6, "assets/musica-17.mp3": 6, "assets/musica-18.mp3": 9, "assets/musica-19.mp3": 2, "assets/musica-20.mp3": 3, "assets/musica-21.mp3": 3, "assets/musica-22.mp3": 9, "assets/asset6.js": 3, "assets/asset8.glb": 3, "assets/asset9.glb": 3, "assets/asset10.glb": 4, "assets/asset11.glb": 5, "assets/asset12.glb": 5, "assets/asset17.glb": 4, "assets/asset20.glb": 3, "assets/asset21.glb": 2, "assets/asset22.glb": 2, "assets/asset26.jpg": 2, "assets/asset27.jpg": 2, "assets/asset28.jpg": 2, "assets/asset29.jpg": 2, "assets/asset122.glb": 5, "assets/asset125.glb": 20, "assets/asset186.js": 4};var f=window.fetch.bind(window);window.fetch=function(u,o){var s=String(u&&u.url||u);var m=s.match(/assets\/(asset\d+\.(?:glb|jpg|png|webp|js)|musica[\w-]*\.mp3)$/);if(m){var base='assets/'+m[1];var cnt=CHUNKS[base]||1;var ps=[];for(var ci=1;ci<=cnt;ci++)ps.push(f(base+'.b64'+(cnt>1?'.'+ci:'')+'?v='+Date.now()).then(function(r){return r.text()}));return Promise.all(ps).then(function(ts){return ts.join('')}).then(function(t){var bin=atob(t.trim());var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Response(a.buffer,{status:200,headers:{'Content-Type':'model/gltf-binary'}})})}return f(u,o)};var OA=window.Audio;window.Audio=function(src){var a=new OA();if(src&&/musica[\w-]*\.mp3$/.test(src)){window.fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}))}).catch(function(){})}else if(src){a.src=src}return a};window.Audio.prototype=OA.prototype})();</script><script>(function(){var cache={};function fix(el){var src=el.getAttribute&&el.getAttribute('src');if(src&&/^assets\/asset\d+\.(jpg|png|webp)$/.test(src)){if(cache[src]){cache[src].then(function(u){if(el.src!==u)el.src=u});return}cache[src]=fetch(src.split('?')[0]).then(function(r){return r.arrayBuffer()}).then(function(buf){return URL.createObjectURL(new Blob([new Uint8Array(buf)]))});cache[src].then(function(u){el.src=u}).catch(function(){delete cache[src]})}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.tagName==='IMG')fix(n);n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)});if(m.type==='attributes'&&m.target.tagName==='IMG')fix(m.target)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});var os=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:function(){return os.get.call(this)},set:function(v){os.set.call(this,v);if(typeof v==='string'&&/^assets\/asset\d+\.(jpg|png|webp)(\?.*)?$/.test(v))fix(this)}})})();</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
@@ -1631,7 +1631,7 @@
   // rinumerazione riusa le stesse chiavi per file diversi;
   // con la cache vecchia il terreno caricava texture di una
   // numerazione precedente e sembrava peggio che nello space.
-  var CACHE_NAME = "laser-snail-v20261220c";
+  var CACHE_NAME = "laser-snail-v20261221a";
   var totalBytes = FILES.reduce(function (a, f) { return a + f[1]; }, 0);
   var resolveDone = null;
   var state = window.__lsPreload = {
@@ -5260,11 +5260,12 @@
      verde sotto ON/OFF e sotto la grafica selezionata
      (selezionata solo piu luminosa, altre attenuate), via
      riquadro ottone intorno a BASSA/MEDIA/ALTA. Si torna
-     indietro con tap breve ovunque fuori dai controlli
-     (vedi JS: distinto da scroll e trascinamento slider).
-     Titoli fissi in alto: la card e una colonna, il titolo
-     resta fermo e il contenuto scorre sotto in
-     .panel-scroll (Riconoscimenti usa .credits-list). */
+     indietro solo col tasto testuale INDIETRO in fondo a
+     ogni pagina secondaria (2026-12-21): niente tap sullo
+     sfondo, niente contenitore. Titoli fissi in alto: la
+     card e una colonna, il titolo resta fermo, il contenuto
+     scorre sotto in .panel-scroll (Riconoscimenti usa
+     .credits-list) e INDIETRO resta fisso in fondo. */
   #panelOptions .grafica-seg.seg {
     border: 0; background: none; box-shadow: none;
     border-radius: 0; overflow: visible;
@@ -5289,9 +5290,23 @@
   }
   #panelCharacters .card { height: 100%; }
   #panelCredits .credits-list { padding-bottom: 26px; }
+  /* INDIETRO: solo testo col font del gioco, centrato in
+     fondo a ogni pagina secondaria, fuori dallo scroll e
+     sempre raggiungibile. Stessa posizione ovunque. */
+  .panel .panel-back-btn {
+    flex: 0 0 auto; align-self: center;
+    padding: 10px 24px; margin: 2px auto 0;
+    min-height: 48px;
+  }
+  .panel .panel-back-btn .word-imgs { --word-h: 20px; }
+  @media (orientation: landscape) {
+    .panel .panel-back-btn {
+      padding: 6px 20px; min-height: 40px; }
+    .panel .panel-back-btn .word-imgs { --word-h: 17px; }
+  }
   /* Pausa: CONTINUA / OPZIONI / ESCI in verticale,
      uno sotto l'altro e centrati, solo testo;
-     CONTINUA piu grande. Tap fuori dai tasti riprende. */
+     CONTINUA piu grande. Solo CONTINUA riprende. */
   #pause .pause-textbtns { gap: 4px; }
   #pause .pause-row {
     flex-direction: column; gap: 2px;
@@ -5738,10 +5753,18 @@
      Voce in Extra e pagina dedicata SBLOCCABILI, stessa
      lingua testuale di Personaggi/Riconoscimenti: scena
      sfocata sotto, titolo fisso, niente riquadri ne X,
-     tap fuori dai controlli per tornare a Extra.
-     Dentro, sezione GUSCI in lista verticale: CLASSICO
-     (default) selezionabile, gli altri cinque BLOCCATO
-     finche la loro missione non e completata. Ogni riga ha
+     INDIETRO in fondo per tornare a Extra.
+     Sotto il titolo centrato, al posto della scritta
+     GUSCI, il modellino 3D della lumaca (stesso modello e
+     stessi materiali del gioco): ruota piano da solo, si
+     trascina in orizzontale e verticale e riprende da solo
+     dopo qualche secondo di inattivita. Toccando un
+     medaglione sbloccato il guscio cambia sul modellino e
+     viene selezionato; un bloccato si prova sul modellino
+     per qualche secondo, senza selezionarlo. Sotto, la
+     lista verticale: CLASSICO (default) selezionabile,
+     gli altri cinque BLOCCATO finche la loro missione non
+     e completata. Ogni riga ha
      il suo medaglione (artwork Salvatore 2026-12-20) a
      sinistra, libero senza contenitori: bloccato
      desaturato e spento, selezionato piu grande con alone
@@ -5753,12 +5776,50 @@
   #openUnlockables .word-imgs {
     --word-h: clamp(18px, 5.4vw, 22px); }
   #panelUnlockables .card { width: min(94vw, 460px); }
+  #panelUnlockables .panel-head { margin-bottom: 2px; }
   #panelUnlockables .head-text .word-imgs { --word-h: 25px; }
-  .unlock-section {
-    margin: 2px 0 8px; padding: 0 10px;
-    display: flex; justify-content: flex-start;
+  /* Modellino 3D centrato sotto il titolo, fisso mentre la
+     lista dei gusci scorre sotto. Niente riquadro: solo la
+     lumaca e la sua ombra morbida sulla scena sfocata. */
+  .shell-preview-wrap {
+    flex: 0 0 auto; position: relative;
+    width: min(340px, 86vw);
+    height: clamp(148px, 23dvh, 196px);
+    margin: 0 auto 2px;
   }
-  .unlock-section .word-imgs { --word-h: 17px; }
+  .shell-preview-wrap::after {
+    content: ""; position: absolute; left: 16%; right: 16%;
+    bottom: 4%; height: 15%; border-radius: 50%;
+    background: radial-gradient(ellipse at center,
+      rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 68%);
+    pointer-events: none;
+  }
+  #shellPreview {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block; touch-action: none; cursor: grab;
+    opacity: 0; transition: opacity .35s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #shellPreview:active { cursor: grabbing; }
+  #shellPreview:focus-visible {
+    outline: 3px solid #f0d48c; outline-offset: 2px;
+    border-radius: 12px;
+  }
+  .shell-preview-wrap.ready #shellPreview { opacity: 1; }
+  /* Finche il modello non e pronto (prima apertura) si vede
+     il medaglione del guscio mostrato, poi svanisce. */
+  #shellPreviewFallback {
+    position: absolute; left: 50%; top: 50%;
+    width: 118px; height: 118px; object-fit: contain;
+    transform: translate(-50%, -52%);
+    opacity: .92; transition: opacity .3s ease;
+    pointer-events: none; user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .6));
+  }
+  .shell-preview-wrap.ready #shellPreviewFallback {
+    opacity: 0;
+  }
   .shell-list {
     display: flex; flex-direction: column;
     align-items: stretch; gap: 2px;
@@ -5818,10 +5879,19 @@
     border-radius: 10px;
   }
   .shell-row.locked {
-    opacity: .58; cursor: default; filter: none;
+    opacity: .58; cursor: pointer; filter: none;
   }
   .shell-row.locked .shell-medal {
     filter: grayscale(.92) brightness(.72) contrast(.96);
+  }
+  /* Anteprima temporanea di un bloccato sul modellino: la
+     riga si accende un poco, ma resta BLOCCATO e la
+     selezione non si muove. */
+  .shell-row.preview { opacity: .94; }
+  .shell-row.preview .shell-medal {
+    filter: grayscale(.2) brightness(.98)
+      drop-shadow(0 0 9px rgba(240, 212, 140, .5))
+      drop-shadow(0 3px 5px rgba(0, 0, 0, .65));
   }
   .shell-row.locked .shell-name .word-imgs { --word-h: 20px; }
   .shell-row.locked .shell-status .word-imgs { --word-h: 10.5px; }
@@ -5830,10 +5900,14 @@
   @media (orientation: landscape) {
     #openUnlockables .word-imgs { --word-h: 19px; }
     #panelUnlockables .card { width: min(92vw, 520px); }
-    #panelUnlockables .panel-head { margin-bottom: 4px; }
+    #panelUnlockables .panel-head { margin-bottom: 0; }
     #panelUnlockables .head-text .word-imgs { --word-h: 21px; }
-    .unlock-section { margin-bottom: 3px; }
-    .unlock-section .word-imgs { --word-h: 14px; }
+    .shell-preview-wrap {
+      width: min(300px, 62vw);
+      height: clamp(96px, 25dvh, 128px);
+      margin-bottom: 0;
+    }
+    #shellPreviewFallback { width: 76px; height: 76px; }
     .shell-list { gap: 0; }
     .shell-row {
       min-height: 52px; padding: 4px 10px;
@@ -5858,13 +5932,37 @@
     }
     .shell-medal { width: 50px; height: 50px; }
     .shell-row.sel .shell-medal { width: 58px; height: 58px; }
+    /* Nome + stato sempre dentro lo schermo in verticale:
+       lettere fluide con la larghezza, RADIOATTIVO (il nome
+       piu lungo) piu piccolo in ogni stato, cosi BLOCCATO /
+       SBLOCCATO / SELEZIONATO non escono mai a destra. */
+    .shell-main { gap: 10px; }
+    .shell-row .shell-name .word-imgs {
+      --word-h: min(20px, 5.4vw); }
+    .shell-row.locked .shell-name .word-imgs {
+      --word-h: min(20px, 5.4vw); }
+    .shell-row.sel .shell-name .word-imgs {
+      --word-h: min(23px, 6.1vw); }
+    .shell-row .shell-status .word-imgs {
+      --word-h: min(10px, 2.75vw); }
+    .shell-row.locked .shell-status .word-imgs {
+      --word-h: min(10.5px, 2.9vw); }
+    .shell-row[data-shell="radioattivo"]
+      .shell-name .word-imgs {
+      --word-h: min(18px, 4.85vw); }
     .shell-row[data-shell="radioattivo"].sel
-      .shell-name .word-imgs { --word-h: 19px; }
-    .shell-row .shell-name .word-imgs { --word-h: 20px; }
-    .shell-row.sel .shell-name .word-imgs { --word-h: 23px; }
+      .shell-name .word-imgs {
+      --word-h: min(17px, 4.5vw); }
+  }
+  @media (orientation: portrait) and (max-height: 720px) {
+    .shell-preview-wrap { height: 132px; }
+    #shellPreviewFallback { width: 96px; height: 96px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .shell-row { transition: none; }
+    #shellPreview, #shellPreviewFallback {
+      transition: none;
+    }
   }
   /* Sblocco guscio a fine partita: una riga sobria nelle
      statistiche, solo se in quella partita si e sbloccato
@@ -5890,10 +5988,249 @@
   body.intro.menu #toast.show {
     opacity: 1; visibility: visible;
   }
+
+  /* ===== Opzioni complete (2026-12-21) =====
+     Pagina Opzioni tutta testuale e scorrevole: sezioni
+     Schermo/Grafica/HUD/Audio/Comandi/Tastiera/Gamepad/
+     Accessibilita, solo testo crema/ottone sullo stesso
+     velo sfocato, niente contenitori ne pillole. Titolo
+     fisso in alto e INDIETRO fisso in fondo come le altre
+     pagine; il contenuto scorre in .panel-scroll. */
+  :root {
+    --hudScale: 1; --hudOpacity: 1; --radarScale: 1;
+  }
+  #gammaVeil {
+    position: fixed; inset: 0; z-index: 2;
+    pointer-events: none; display: none;
+    mix-blend-mode: soft-light; background: #fff;
+    opacity: 0;
+  }
+  #panelOptions .card { width: min(94vw, 460px); }
+  #panelOptions .panel-scroll {
+    flex: 1 1 auto; min-height: 0;
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; scrollbar-width: thin;
+    padding: 0 4px 18px;
+  }
+  .opt-section { margin-top: 26px; }
+  .opt-section:first-child { margin-top: 8px; }
+  /* Tutto il testo nuovo col font del gioco: lettere e
+     cifre disegnate di Salvatore (makePhrase/makeWord/
+     makeBrassNumber), nessun font di sistema visibile.
+     Qui solo layout e allineamento delle frasi. */
+  .opt-section-title {
+    margin: 0 2px 4px; padding: 0; text-align: left;
+  }
+  .opt-section-title .phrase-imgs,
+  .opt-text-label .phrase-imgs,
+  .opt-hint .phrase-imgs,
+  .opt-pad-status .phrase-imgs {
+    justify-content: flex-start; max-width: 100%;
+  }
+  .opt-hint { margin: 8px 2px 0; padding: 0; opacity: .82; }
+  .opt-hint .phrase-imgs { row-gap: 7px; }
+  #panelOptions .opt-group { margin: 10px 0 0; padding: 0 2px; }
+  .opt-row {
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 14px;
+    min-height: 48px; margin-top: 4px; padding: 0 2px;
+  }
+  .opt-text-label { flex: 1 1 auto; min-width: 0; }
+  .opt-text-btn {
+    flex: 0 0 auto; min-width: 76px; min-height: 48px;
+    margin: 0; padding: 10px 4px;
+    background: none; border: 0; box-shadow: none;
+    cursor: pointer; text-align: right;
+    display: flex; align-items: center;
+    justify-content: flex-end;
+    opacity: .5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .opt-text-btn .word-imgs { --word-h: 16px; }
+  .opt-text-btn.is-on { opacity: 1; }
+  .opt-text-btn.is-on .word-imgs { --word-h: 19px; }
+  .opt-text-btn:active { opacity: 1; }
+  .opt-text-btn:focus-visible,
+  .opt-bind-btn:focus-visible,
+  .opt-reset-btn:focus-visible {
+    outline: 3px solid #f0d48c; outline-offset: 2px;
+    border-radius: 10px;
+  }
+  .opt-bind-btn {
+    flex: 0 0 auto; min-width: 104px; max-width: 48%;
+    min-height: 48px; margin: 0; padding: 10px 4px;
+    background: none; border: 0; box-shadow: none;
+    cursor: pointer; text-align: right;
+    display: flex; align-items: center;
+    justify-content: flex-end;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .opt-bind-btn .phrase-imgs {
+    justify-content: flex-end; max-width: 100%;
+    row-gap: 6px;
+  }
+  .opt-bind-btn.capturing {
+    outline: 2px solid rgba(141,255,77,.75);
+    outline-offset: 2px; border-radius: 10px;
+  }
+  .opt-slider-head {
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 14px;
+    min-height: 34px; padding: 0 2px;
+  }
+  .opt-slider-val {
+    flex: 0 0 auto; min-width: 62px; text-align: right;
+  }
+  .opt-slider-val .phrase-imgs {
+    justify-content: flex-end; max-width: 100%;
+  }
+  #panelOptions .opt-slider-row .snail-slider { flex: 1 1 auto; }
+  #panelOptions .fps-seg button .brass-num {
+    --digit-h: 19px;
+  }
+  #panelOptions .fps-seg button.sel .brass-num {
+    --digit-h: 23px;
+  }
+  .opt-reset-btn {
+    display: block; margin: 18px auto 4px;
+    min-height: 52px; padding: 12px 22px;
+    background: none; border: 0; box-shadow: none;
+    cursor: pointer; opacity: .85;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .opt-reset-btn .phrase-imgs {
+    justify-content: center; max-width: 100%;
+  }
+  .opt-reset-btn.confirming { opacity: 1; scale: 1.06; }
+  .opt-pad-status { margin: 6px 2px 0; opacity: .9; }
+  .opt-pad-status .phrase-imgs { row-gap: 7px; }
+  @media (orientation: landscape) {
+    #panelOptions .card { width: min(92vw, 580px); }
+    .opt-section { margin-top: 20px; }
+    .opt-row { min-height: 42px; }
+    .opt-text-btn, .opt-bind-btn { min-height: 42px; }
+    .opt-text-btn .word-imgs { --word-h: 14.5px; }
+    .opt-text-btn.is-on .word-imgs { --word-h: 17px; }
+  }
+  /* Dimensione e opacita HUD: la proprieta scale e
+     separata da transform, cosi animazioni e stati
+     esistenti (tocco, espansione radar) restano veri.
+     Origine sull'angolo ancorato di ogni elemento. */
+  #hud, #roachHud, #ratHud, #mothHud {
+    scale: var(--hudScale); transform-origin: top right;
+    opacity: var(--hudOpacity);
+  }
+  #hudStats {
+    scale: var(--hudScale); transform-origin: top left;
+    opacity: var(--hudOpacity);
+  }
+  #hudSide {
+    scale: var(--hudScale); transform-origin: top right;
+    opacity: var(--hudOpacity);
+  }
+  #activeMutations {
+    scale: var(--hudScale); transform-origin: bottom left;
+    opacity: var(--hudOpacity);
+    bottom: calc(max(env(safe-area-inset-bottom, 0px),
+      var(--bottom-padding, 0px)) + 14px +
+      var(--mapSize) * var(--radarScale) + 10px);
+  }
+  #actionBtns {
+    scale: var(--hudScale); transform-origin: bottom right;
+    opacity: var(--hudOpacity);
+  }
+  #mothTakeBtn, #ratTakeBtn {
+    scale: var(--hudScale); transform-origin: bottom right;
+  }
+  #minimap {
+    width: calc(var(--mapSize) * var(--radarScale));
+    height: calc(var(--mapSize) * var(--radarScale));
+    opacity: var(--hudOpacity);
+  }
+  #minimap.expanded {
+    width: min(96vw, 88dvh); height: min(96vw, 88dvh);
+    opacity: 1;
+  }
+  @media (orientation: landscape) {
+    #activeMutations {
+      bottom: calc(max(env(safe-area-inset-bottom, 0px),
+        var(--bottom-padding, 0px)) + 10px +
+        var(--mapSize) * var(--radarScale) + 8px);
+    }
+    #minimap.expanded {
+      width: min(92vw, 86dvh); height: min(92vw, 86dvh);
+    }
+  }
+  /* Mancino: tasti abilita e controllo a sinistra,
+     radar e potenziamenti a destra, speculari. */
+  body.left-handed #actionBtns {
+    right: auto;
+    left: calc(env(safe-area-inset-left, 0px) + 14px);
+    flex-direction: row-reverse;
+    transform-origin: bottom left;
+  }
+  body.left-handed #mothTakeBtn,
+  body.left-handed #ratTakeBtn {
+    right: auto;
+    left: calc(env(safe-area-inset-left, 0px) + 10px);
+    transform-origin: bottom left;
+  }
+  body.left-handed #minimap {
+    left: auto;
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+  }
+  body.left-handed #minimap.expanded {
+    left: 50%; right: auto;
+  }
+  body.left-handed #activeMutations {
+    left: auto;
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+    align-items: flex-end;
+    transform-origin: bottom right;
+  }
+  @media (orientation: landscape) {
+    body.left-handed #actionBtns {
+      left: calc(env(safe-area-inset-left, 0px) + 12px);
+    }
+    body.left-handed #mothTakeBtn,
+    body.left-handed #ratTakeBtn {
+      left: calc(env(safe-area-inset-left, 0px) + 12px);
+    }
+    body.left-handed #minimap {
+      right: calc(env(safe-area-inset-right, 0px) + 10px);
+    }
+    body.left-handed #activeMutations {
+      right: calc(env(safe-area-inset-right, 0px) + 10px);
+    }
+  }
+  body.reduce-motion #grain { animation: none; }
+  #hudSide {
+    top: calc(env(safe-area-inset-top, 0px) +
+      118px * var(--hudScale));
+  }
+  @media (orientation: portrait) {
+    #hudSide {
+      top: calc(env(safe-area-inset-top, 0px) +
+        154px * var(--hudScale));
+    }
+  }
+  @media (orientation: landscape) {
+    #hudSide {
+      top: calc(var(--safe-top, 0px) + 12px +
+        var(--ls-medal, 80px) * var(--hudScale));
+    }
+  }
+  body.hide-touch-btns #actionBtns,
+  body.hide-touch-btns #mothTakeBtn,
+  body.hide-touch-btns #ratTakeBtn {
+    display: none !important;
+  }
 </style>
 </head>
 <body class="intro menu">
 <canvas id="scene"></canvas>
+<div id="gammaVeil" aria-hidden="true"></div>
 <canvas id="minimap" width="768" height="768" aria-label="Minimappa: cure, scarafaggio, formiche, vespe, coleotteri e ragni intorno a te. Tieni premuta per ingrandire"></canvas>
 <div id="hudStats" role="img" aria-label="Punteggio 0, combo per 1, ondata 1, 0 nemici in campo, 0 nemici sconfitti">
   <div class="stat-line" aria-hidden="true"><img class="stat-icon" src="assets/asset48.webp" alt="" draggable="false"><span class="brass-num stat-value" id="statScore" aria-hidden="true" data-brass-value="0"><img src="assets/asset67.webp" alt="" draggable="false"></span></div>
@@ -6107,6 +6444,7 @@
       </div>
     </div>
     </div>
+    <button type="button" class="text-btn panel-back-btn" aria-label="Indietro"><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></button>
   </div>
 </div>
 <div class="panel sheet" id="panelCharacters" role="dialog" aria-modal="true" aria-label="Personaggi">
@@ -6153,6 +6491,7 @@
       <div><h3 aria-label="Ratto"><span class="word-imgs" aria-hidden="true"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></h3><p aria-label="Compare in campo tieni premuto e diventi ratto per venticinque secondi corri e travolgi le formiche la lumaca resta protetta dai fulmini"><span class="phrase-imgs" style="--word-h:11.5px" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset158.webp" alt="" draggable="false"><img src="assets/asset155.webp" alt="" draggable="false"><img src="assets/asset159.webp" alt="" draggable="false"><img src="assets/asset140.webp" alt="" draggable="false"><img src="assets/asset161.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset151.webp" alt="" draggable="false"><img src="assets/asset156.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset142.webp" alt="" draggable="false"><img src="assets/asset140.webp" alt="" draggable="false"><img src="assets/asset155.webp" alt="" draggable="false"><img src="assets/asset159.webp" alt="" draggable="false"><img src="assets/asset158.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"><img src="assets/asset156.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset159.webp" alt="" draggable="false"><img src="assets/asset161.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"><img src="assets/asset155.webp" alt="" draggable="false"><img src="assets/asset165.webp" alt="" draggable="false"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset158.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset146.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset143.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"><img src="assets/asset166.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"><img src="assets/asset156.webp" alt="" draggable="false"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset161.webp" alt="" draggable="false"><img src="assets/asset140.webp" alt="" draggable="false"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset158.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset159.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"><img src="assets/asset161.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset166.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"><img src="assets/asset156.webp" alt="" draggable="false"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"><img src="assets/asset142.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"><img src="assets/asset156.webp" alt="" draggable="false"><img src="assets/asset160.webp" alt="" draggable="false"><img src="assets/asset165.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset162.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"><img src="assets/asset142.webp" alt="" draggable="false"><img src="assets/asset158.webp" alt="" draggable="false"><img src="assets/asset156.webp" alt="" draggable="false"><img src="assets/asset143.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset142.webp" alt="" draggable="false"><img src="assets/asset158.webp" alt="" draggable="false"><img src="assets/asset161.webp" alt="" draggable="false"><img src="assets/asset161.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset146.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset161.webp" alt="" draggable="false"><img src="assets/asset140.webp" alt="" draggable="false"><img src="assets/asset166.webp" alt="" draggable="false"><img src="assets/asset158.webp" alt="" draggable="false"><img src="assets/asset154.webp" alt="" draggable="false"><img src="assets/asset148.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset154.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset147.webp" alt="" draggable="false"><img src="assets/asset158.webp" alt="" draggable="false"><img src="assets/asset161.webp" alt="" draggable="false"><img src="assets/asset155.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"><img src="assets/asset142.webp" alt="" draggable="false"><img src="assets/asset149.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset154.webp" alt="" draggable="false"><img src="assets/asset140.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset154.webp" alt="" draggable="false"><img src="assets/asset165.webp" alt="" draggable="false"><img src="assets/asset155.webp" alt="" draggable="false"><img src="assets/asset140.webp" alt="" draggable="false"><img src="assets/asset142.webp" alt="" draggable="false"><img src="assets/asset140.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset161.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"><img src="assets/asset162.webp" alt="" draggable="false"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset140.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset159.webp" alt="" draggable="false"><img src="assets/asset161.webp" alt="" draggable="false"><img src="assets/asset158.webp" alt="" draggable="false"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset146.webp" alt="" draggable="false"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset163.webp" alt="" draggable="false"><img src="assets/asset140.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset143.webp" alt="" draggable="false"><img src="assets/asset140.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"></span><span class="word-imgs" aria-hidden="true"><img src="assets/asset147.webp" alt="" draggable="false"><img src="assets/asset165.webp" alt="" draggable="false"><img src="assets/asset154.webp" alt="" draggable="false"><img src="assets/asset155.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"><img src="assets/asset156.webp" alt="" draggable="false"><img src="assets/asset151.webp" alt="" draggable="false"></span></span></p></div>
     </div>
     </div>
+    <button type="button" class="text-btn panel-back-btn" aria-label="Indietro"><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></button>
   </div>
 </div>
 <div class="panel sheet" id="panelExtra" role="dialog" aria-modal="true" aria-label="Extra">
@@ -6166,6 +6505,7 @@
     <button class="text-btn extra-btn" id="openUnlockables" aria-label="Sbloccabili" aria-haspopup="dialog"><span class="word-imgs" aria-hidden="true"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"></span></button>
     <button class="text-btn credits-btn" id="openCredits" aria-label="Riconoscimenti" aria-haspopup="dialog"><span class="word-imgs" aria-hidden="true"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset88.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"></span></button>
     </div>
+    <button type="button" class="text-btn panel-back-btn" aria-label="Indietro"><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></button>
   </div>
 </div>
 <div class="panel sheet" id="panelUnlockables" role="dialog" aria-modal="true" aria-label="Sbloccabili">
@@ -6174,17 +6514,21 @@
       <div class="head-text" aria-hidden="true"><span class="word-imgs" aria-hidden="true"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"></span></div>
     </div>
     <h2 class="sr-only">Sbloccabili</h2>
+    <div class="shell-preview-wrap" id="shellPreviewWrap">
+      <img id="shellPreviewFallback" src="assets/asset53.webp" alt="" draggable="false" aria-hidden="true">
+      <canvas id="shellPreview" tabindex="0" role="img" aria-label="Modellino 3D della lumaca con guscio Classico. Trascina per ruotarla, oppure usa le frecce."></canvas>
+    </div>
     <div class="panel-scroll">
-      <h3 class="unlock-section" aria-label="Gusci"><span class="word-imgs" aria-hidden="true"><img src="assets/asset86.webp" alt="" draggable="false"><img src="assets/asset93.webp" alt="" draggable="false"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"></span></h3>
       <div class="shell-list" role="group" aria-label="Gusci selezionabili">
       <button class="shell-row sel" type="button" data-shell="classico" aria-label="Guscio classico, selezionato. Guscio di sempre" aria-pressed="true"><img class="shell-medal" src="assets/asset53.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset99.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset101.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
-      <button class="shell-row locked" type="button" data-shell="oro" aria-label="Guscio oro, bloccato. Controlla ratto e falena e raggiungi ondata 10 nella stessa partita. Progresso missione: ratto non fatto, falena non fatta, ondata 10 non raggiunta, 0 su 3 nella stessa partita." aria-pressed="false" disabled aria-disabled="true"><img class="shell-medal" src="assets/asset54.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
-      <button class="shell-row locked" type="button" data-shell="radioattivo" aria-label="Guscio radioattivo, bloccato. Raggiungi ondata 8" aria-pressed="false" disabled aria-disabled="true"><img class="shell-medal" src="assets/asset55.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
-      <button class="shell-row locked" type="button" data-shell="noir" aria-label="Guscio noir, bloccato. 250 uccisioni in una partita" aria-pressed="false" disabled aria-disabled="true"><img class="shell-medal" src="assets/asset56.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
-      <button class="shell-row locked" type="button" data-shell="vetro" aria-label="Guscio vetro, bloccato. Sopravvivi 10 minuti" aria-pressed="false" disabled aria-disabled="true"><img class="shell-medal" src="assets/asset57.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
-      <button class="shell-row locked" type="button" data-shell="lava" aria-label="Guscio lava, bloccato. Record 15000 punti" aria-pressed="false" disabled aria-disabled="true"><img class="shell-medal" src="assets/asset58.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
+      <button class="shell-row locked" type="button" data-shell="oro" aria-label="Guscio oro, bloccato. Controlla ratto e falena e raggiungi ondata 10 nella stessa partita. Progresso missione: ratto non fatto, falena non fatta, ondata 10 non raggiunta, 0 su 3 nella stessa partita." aria-pressed="false" aria-disabled="true"><img class="shell-medal" src="assets/asset54.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
+      <button class="shell-row locked" type="button" data-shell="radioattivo" aria-label="Guscio radioattivo, bloccato. Raggiungi ondata 8" aria-pressed="false" aria-disabled="true"><img class="shell-medal" src="assets/asset55.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
+      <button class="shell-row locked" type="button" data-shell="noir" aria-label="Guscio noir, bloccato. 250 uccisioni in una partita" aria-pressed="false" aria-disabled="true"><img class="shell-medal" src="assets/asset56.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
+      <button class="shell-row locked" type="button" data-shell="vetro" aria-label="Guscio vetro, bloccato. Sopravvivi 10 minuti" aria-pressed="false" aria-disabled="true"><img class="shell-medal" src="assets/asset57.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
+      <button class="shell-row locked" type="button" data-shell="lava" aria-label="Guscio lava, bloccato. Record 15000 punti" aria-pressed="false" aria-disabled="true"><img class="shell-medal" src="assets/asset58.webp" alt="" draggable="false" aria-hidden="true"><span class="shell-main"><span class="shell-name"><span class="word-imgs" aria-hidden="true"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset100.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"></span></span><span class="shell-status"><span class="word-imgs" aria-hidden="true"><img src="assets/asset82.webp" alt="" draggable="false"><img src="assets/asset96.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset83.webp" alt="" draggable="false"><img src="assets/asset81.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></span></span><span class="shell-detail" aria-hidden="true"></span></button>
       </div>
     </div>
+    <button type="button" class="text-btn panel-back-btn" aria-label="Indietro"><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></button>
   </div>
 </div>
 <div class="panel sheet" id="panelCredits" role="dialog" aria-modal="true" aria-label="Riconoscimenti">
@@ -6216,6 +6560,7 @@
         <p class="credit"><span class="credit-name">Grafica menu e HUD</span><span class="credit-detail">Tavole e medaglioni di&nbsp;Salvatore</span></p>
       </section>
     </div>
+    <button type="button" class="text-btn panel-back-btn" aria-label="Indietro"><span class="word-imgs" aria-hidden="true"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset89.webp" alt="" draggable="false"><img src="assets/asset84.webp" alt="" draggable="false"><img src="assets/asset87.webp" alt="" draggable="false"><img src="assets/asset85.webp" alt="" draggable="false"><img src="assets/asset92.webp" alt="" draggable="false"><img src="assets/asset98.webp" alt="" draggable="false"><img src="assets/asset90.webp" alt="" draggable="false"></span></button>
   </div>
 </div>
 
