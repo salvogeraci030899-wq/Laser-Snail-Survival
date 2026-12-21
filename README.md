@@ -62,7 +62,7 @@ sensibilità, accessibilità e audio.
 
 ## Stato del progetto
 
-Versione corrente: **v54** (21 dicembre 2026). Sviluppo attivo: gameplay,
+Versione corrente: **v57** (21 dicembre 2026). Sviluppo attivo: gameplay,
 grafica e contenuti sono completi; in corso prestazioni, tutorial e verifica
 licenze prima di un'eventuale pubblicazione commerciale.
 
