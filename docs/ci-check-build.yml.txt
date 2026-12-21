@@ -1,0 +1,19 @@
+name: Check build integrity
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify references, manifest and PWA icons
+        run: python3 tools/check-build.py
+      - name: Verify index.html is served structure
+        run: |
+          test -s index.html
+          grep -q "laser-snail-v" index.html
